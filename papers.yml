@@ -16,9 +16,9 @@ papers:
     status: verified
     paper_url: "https://ejde.math.txstate.edu/Volumes/2026/04/abstr.html"
     repo_url: "https://github.com/drspoulsen/ergodic-plane-lean"
-    commit: "PENDING_INITIAL_PUSH"
-    blueprint_url: "https://drspoulsen.github.io/ergodic-plane-lean/blueprint/"
-    docs_url: "https://drspoulsen.github.io/ergodic-plane-lean/docs/"
+    commit: "7d7e37b5223be3df58f91293587ec01ab8d6cee1"
+    blueprint_url: "https://dylanpoulsen.com/ergodic-plane-lean/blueprint/"
+    docs_url: "https://dylanpoulsen.com/ergodic-plane-lean/docs/"
     doi: "10.5281/zenodo.PENDING"
     code_license: "Apache-2.0"
     text_license: "CC-BY-4.0"
