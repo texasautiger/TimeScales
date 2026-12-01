@@ -61,12 +61,12 @@ at most countable.
 \uses{def:classification, lem:jump_props}
 \lean{TimeScale.induction_filter, TimeScale.induction, TimeScale.induction_Icc, TimeScale.induction_left}
 \leanok
-Let $t_0 \in \T$ and let $S(t)$ be a statement for $t \in [t_0, \infty)_\T$ such that:
+Let $t_0 \in \T$ and let $S(t)$ be a statement for $t \in [t_0, \infty)_{\T}$ such that:
 (I) $S(t_0)$ holds;
 (II) if $t$ is right-scattered and $S(t)$ holds, then $S(\sigma(t))$ holds;
-(III) if $t$ is right-dense and $S(t)$ holds, then $S(s)$ holds on a right neighborhood $[t, t+\delta)_\T$;
-(IV) if $t > t_0$ is left-dense and $S(s)$ holds for all $s \in [t_0, t)_\T$, then $S(t)$ holds.
-Then $S(t)$ holds for all $t \in [t_0, \infty)_\T$ (and analogously on $[a, b]_\T$ and backwards).
+(III) if $t$ is right-dense and $S(t)$ holds, then $S(s)$ holds on a right neighborhood $[t, t+\delta)_{\T}$;
+(IV) if $t > t_0$ is left-dense and $S(s)$ holds for all $s \in [t_0, t)_{\T}$, then $S(t)$ holds.
+Then $S(t)$ holds for all $t \in [t_0, \infty)_{\T}$ (and analogously on $[a, b]_{\T}$ and backwards).
 \end{theorem}
 
 \section{Differentiation on Time Scales (\S 1.2)}
@@ -110,13 +110,13 @@ whenever $g(t) g(\sigma(t)) \ne 0$.
 \uses{thm:induction, thm:delta_deriv_char}
 \lean{TimeScale.norm_sub_le_of_hasDeltaDerivAt, TimeScale.eq_of_hasDeltaDerivAt_zero, TimeScale.sub_eq_of_hasDeltaDerivAt_eq}
 \leanok
-If $\|f^\ddelta(t)\| \le M$ for all $t \in [a, b)_\T$, then $\|f(b) - f(a)\| \le M(b - a)$.
+If $\|f^\ddelta(t)\| \le M$ for all $t \in [a, b)_{\T}$, then $\|f(b) - f(a)\| \le M(b - a)$.
 In particular, if $f^\ddelta \equiv 0$ on $\Tk$, then $f$ is constant on $\T$.
 \end{theorem}
 
 \section{Canonical Examples (\S 1.3)}
 
-\begin{example}[Standard time scales: $\R$, $[a, b]$, $\Z$, $h\Z$, $q^{\N_0}$]
+\begin{example}[Standard time scales: $\R$, ${[a, b]}$, $\Z$, $h\Z$, $q^{\N_0}$]
 \label{ex:canonical_scales}
 \uses{thm:delta_deriv_char}
 \lean{TimeScale.reals, TimeScale.closedIcc, TimeScale.integers, TimeScale.hIntegers, TimeScale.qNumbers, TimeScale.hasDeltaDerivAt_reals_iff, TimeScale.hasDeltaDerivAt_integers, TimeScale.hasDeltaDerivAt_hIntegers, TimeScale.hasDeltaDerivAt_qNumbers}
@@ -126,7 +126,7 @@ $\Delta f(n) = f(n+1) - f(n)$ on $\Z$, $h$-difference on $h\Z$, and the Jackson
 $q$-derivative on $q^{\N_0}$.
 \end{example}
 
-\section{Rd-Continuity and the $\ddelta$-Integral (\S 1.4)}
+\section{Rd-Continuity and the Delta Integral (\S 1.4)}
 
 \begin{definition}[Regulated and rd-continuous functions (Definitions~1.57--1.58)]
 \label{def:rd_cont}
@@ -145,7 +145,7 @@ and algebraic operations.
 \uses{def:rd_cont, thm:countable_scattered}
 \lean{TimeScale.IsRegulated.exists_norm_le_on_Icc, TimeScale.IsRdContinuous.exists_norm_le_on_Icc, TimeScale.IsRdContinuous.measurable_indicator}
 \leanok
-Every regulated (hence every rd-continuous) function is bounded on compact intervals $[a, b]_\T$,
+Every regulated (hence every rd-continuous) function is bounded on compact intervals $[a, b]_{\T}$,
 and its indicator on $\T$ is Borel measurable.
 \end{theorem}
 
@@ -157,7 +157,7 @@ and its indicator on $\T$ is Borel measurable.
 The Lebesgue $\ddelta$-measure is
 $\mub = \mathcal{L}|_{\T} + \sum_{t \in R(\T)} \mu(t)\,\delta_t$, satisfying
 $\mub([a, b)) = b - a$ for all $a \le b$ in $\T$.
-Every $f \in \Crd(\T, E)$ is Bochner integrable on $[a, b)_\T$ with respect to $\mub$,
+Every $f \in \Crd(\T, E)$ is Bochner integrable on $[a, b)_{\T}$ with respect to $\mub$,
 defining the signed $\ddelta$-integral $\int_a^b f(t)\,\ddelta t$.
 \end{definition}
 

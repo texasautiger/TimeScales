@@ -31,39 +31,56 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install pyyaml leanblueprint
+      - run: pip install pyyaml
 
-      - name: Run zero-sorry & standard-axioms audit
-        run: python3 scripts/audit_repo.py
-
-      - name: Build doc-gen4 API documentation
-        working-directory: docbuild
+      - name: Run zero-sorry, standard-axioms, and blueprint declaration audit
         run: |
-          lake exe cache get || true
-          lake build TimeScales:docs
-
-      - name: Install TeX Live for leanblueprint
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            texlive-latex-base texlive-latex-recommended texlive-latex-extra \
-            texlive-fonts-recommended texlive-science graphviz
+          python3 scripts/audit_repo.py
+          python3 - <<'PY'
+          import pathlib, subprocess
+          decls = [l.strip() for l in pathlib.Path("blueprint/lean_decls").read_text().splitlines() if l.strip()]
+          code = "import TimeScales\n" + "\n".join(f"#check @{d}" for d in decls) + "\n"
+          p = subprocess.run(["lake", "env", "lean", "--stdin"], input=code, text=True, capture_output=True)
+          if p.returncode != 0:
+              print(p.stdout, p.stderr)
+              raise SystemExit(1)
+          print(f"Verified all {len(decls)} blueprint declarations.")
+          PY
 
       - name: Build interactive leanblueprint (web + PDF)
-        run: |
-          leanblueprint web
-          leanblueprint pdf || true
-
-      - name: Assemble unified _site/ (portal + /blueprint/ + /docs/)
-        run: |
-          rm -rf _site
-          python3 scripts/build_site.py --out _site
-          mkdir -p _site/blueprint _site/docs
-          cp -r blueprint/web/* _site/blueprint/
-          if [ -f blueprint/print/print.pdf ]; then
+        uses: xu-cheng/texlive-action@v2
+        with:
+          docker_image: ghcr.io/xu-cheng/texlive-full:20250401
+          run: |
+            apk update
+            apk add --update make py3-pip git pkgconfig graphviz graphviz-dev gcc musl-dev
+            git config --global --add safe.directory "$GITHUB_WORKSPACE"
+            git config --global --add safe.directory "$(pwd)"
+            python3 -m venv /tmp/bp-venv
+            source /tmp/bp-venv/bin/activate
+            pip install --upgrade pip requests wheel
+            pip install pygraphviz --config-settings="--global-option=build_ext" --config-settings="--global-option=-L/usr/lib/graphviz/" --config-settings="--global-option=-R/usr/lib/graphviz/"
+            pip install leanblueprint
+            leanblueprint pdf
+            leanblueprint web
+            mkdir -p _site/blueprint
+            cp -r blueprint/web/* _site/blueprint/
             cp blueprint/print/print.pdf _site/blueprint/blueprint.pdf
-          fi
-          cp -r docbuild/.lake/build/doc/* _site/docs/
+
+      - name: Fix permissions after Docker blueprint build
+        run: sudo chown -R runner:runner _site blueprint
+
+      - name: Build doc-gen4 API documentation into _site/docs
+        uses: leanprover-community/docgen-action@main
+        with:
+          api-docs: true
+          blueprint: false
+          build-page: false
+          deploy: false
+          homepage: _site
+
+      - name: Build AFTS static portal into _site/
+        run: python3 scripts/build_site.py --out _site
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
