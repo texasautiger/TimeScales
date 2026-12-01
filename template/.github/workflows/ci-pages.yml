@@ -58,6 +58,36 @@ jobs:
         if: github.event_name != 'pull_request'
         run: sudo chown -R runner:runner _site blueprint
 
+      - name: Free disk space and add swap for doc-gen4
+        if: github.event_name != 'pull_request'
+        run: |
+          docker system prune -af || true
+          df -h
+          SWAP_DIR="/"
+          MNT_AVAIL=$(df -BG --output=avail /mnt 2>/dev/null | tail -1 | tr -dc '0-9' || echo 0)
+          ROOT_AVAIL=$(df -BG --output=avail / 2>/dev/null | tail -1 | tr -dc '0-9' || echo 0)
+          if [ "${MNT_AVAIL:-0}" -ge "${ROOT_AVAIL:-0}" ] && [ "${MNT_AVAIL:-0}" -ge 10 ]; then
+            SWAP_DIR="/mnt"
+            AVAIL="$MNT_AVAIL"
+          else
+            AVAIL="$ROOT_AVAIL"
+          fi
+          SWAP_GB=16
+          if [ "$AVAIL" -lt 20 ]; then
+            SWAP_GB=$((AVAIL - 4))
+          fi
+          if [ "$SWAP_GB" -ge 4 ]; then
+            SWAP_FILE="${SWAP_DIR%/}/swapfile-docgen"
+            echo "Creating ${SWAP_GB}G swapfile at ${SWAP_FILE} (${AVAIL}G free)"
+            sudo fallocate -l "${SWAP_GB}G" "$SWAP_FILE" || sudo dd if=/dev/zero of="$SWAP_FILE" bs=1M count=$((SWAP_GB * 1024)) status=none
+            sudo chmod 600 "$SWAP_FILE"
+            sudo mkswap "$SWAP_FILE"
+            sudo swapon "$SWAP_FILE"
+          fi
+          sudo sysctl -w vm.overcommit_memory=1
+          sudo sysctl -w vm.swappiness=20
+          free -h
+
       - name: Build doc-gen4 API documentation
         if: github.event_name != 'pull_request'
         uses: leanprover-community/docgen-action@main
