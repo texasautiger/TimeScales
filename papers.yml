@@ -1,0 +1,52 @@
+# Archive of Formalized Time Scales (AFTS) Registry
+#
+# Each entry records an opt-in, machine-verified Lean 4 formalization built on top of
+# the canonical `timescales-lean/TimeScales` library. Authors retain 100% copyright and
+# face zero publication embargo. See `policies.html` for full verification scope and terms.
+
+papers:
+  - id: AFTS-2026-001
+    title: "Ergodic Complex Plane and Cylinder Transformation on a Periodic Time Scale"
+    authors:
+      - "John M. Davis"
+      - "Billy J. Jackson"
+      - "Dylan Poulsen"
+    venue: "Electronic Journal of Differential Equations, Vol. 2026, No. 04, pp. 1–20"
+    year: 2026
+    status: verified
+    paper_url: "https://ejde.math.txstate.edu/Volumes/2026/04/abstr.html"
+    repo_url: "https://github.com/drspoulsen/ergodic-plane-lean"
+    commit: "PENDING_INITIAL_PUSH"
+    blueprint_url: "https://drspoulsen.github.io/ergodic-plane-lean/blueprint/"
+    docs_url: "https://drspoulsen.github.io/ergodic-plane-lean/docs/"
+    doi: "10.5281/zenodo.PENDING"
+    code_license: "Apache-2.0"
+    text_license: "CC-BY-4.0"
+    lean_version: "v4.36.0"
+    timescales_version: "0.1.0"
+    summary: >
+      Complete Lean 4 formalization of the ergodic complex plane, Noshiro–Warschawski
+      analytic univalence, branch-cut extension and saddle-point structure, stability
+      boundary geometry, Nyquist frequency bound Ω = π/a, the box-plus operation ⊞_T,
+      and the rectangular ergodic decomposition z = Re_T(z) ⊞_T ⊙ι Im_T(z).
+    notes: >
+      All main theorems of the paper verified cleanly with 0 sorrys and standard axioms
+      only (6,181 lines across 6 Lean modules). Formalization also surfaced and resolved
+      a minor modular-arithmetic oversight in the self-contained motivational aside
+      Proposition 4.2: the period average of ξ_{μ(t)}(z ⊕_{μ(t)} w) equals
+      ξ̄_{B^c}(z) + ξ̄_{B^c}(w) modulo 2πi/L in general rather than modulo 2iΩ on
+      nonuniform periodic scales (for example, on 𝕋_{1,4,4} where L = 9 and 2Ω = 2π/3,
+      z = w = -0.3 + 0.1i yields a discrepancy of -4πi/9). All downstream results
+      (Definition 4.3, Proposition 4.4, and the ergodic decomposition in Proposition 4.8)
+      verified intact with the exact Nyquist modulus 2iΩ. Propositions 4.5–4.6 are
+      verified on Γ₀ ∩ B^c, matching Proposition 4.4(8).
+    bibtex: |
+      @article{davis2026ergodic,
+        author  = {Davis, John M. and Jackson, Billy J. and Poulsen, Dylan},
+        title   = {Ergodic Complex Plane and Cylinder Transformation on a Periodic Time Scale},
+        journal = {Electronic Journal of Differential Equations},
+        year    = {2026},
+        volume  = {2026},
+        number  = {04},
+        pages   = {1--20}
+      }

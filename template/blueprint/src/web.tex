@@ -1,0 +1,25 @@
+\documentclass{report}
+
+\usepackage{amssymb, amsthm, amsmath}
+\usepackage{hyperref}
+\usepackage[showmore, dep_graph]{blueprint}
+
+\input{macros/common}
+
+\home{https://YOUR_GITHUB_USER.github.io/YOUR_REPO}
+\github{https://github.com/YOUR_GITHUB_USER/YOUR_REPO}
+\dochome{https://YOUR_GITHUB_USER.github.io/YOUR_REPO/docs}
+
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\title{My Time Scales Paper — Lean 4 Blueprint}
+\author{Your Name}
+
+\begin{document}
+\maketitle
+\input{content}
+\end{document}

@@ -1,0 +1,77 @@
+\chapter{Open Community Roadmap (Bohner \& Peterson, Ch.~3--8)}
+
+The nodes in this chapter intentionally omit \texttt{\textbackslash leanok} to chart
+open formalization targets for community contributors. Every node connects directly to the
+verified Chapters~1--2 foundation above.
+
+\section{Second-Order Linear Dynamic Equations (Ch.~3)}
+
+\begin{definition}[Wronskian on time scales (Definition~3.6)]
+\label{def:wronskian}
+\uses{def:delta_deriv}
+For delta-differentiable functions $y_1, y_2 : \T \to \mathbb{K}$, the Wronskian is
+$W(y_1, y_2)(t) := y_1(t) y_2^\ddelta(t) - y_1^\ddelta(t) y_2(t)$.
+\end{definition}
+
+\begin{theorem}[Abel's formula on time scales (Theorem~3.7)]
+\label{thm:abel}
+\uses{def:wronskian, thm:delta_exp_props}
+If $y_1, y_2$ solve the regressive second-order equation
+$y^{\ddelta\ddelta} + p(t) y^{\sigma\ddelta} + q(t) y^\sigma = 0$, then
+$W(y_1, y_2)(t) = e_{r}(t, t_0) W(y_1, y_2)(t_0)$ where $r = -p + \mu q$.
+\end{theorem}
+
+\begin{theorem}[Reduction of order and hyperbolic/trigonometric functions (\S 3.2--3.3)]
+\label{thm:reduction_of_order}
+\uses{thm:abel, thm:voc}
+Given a nonvanishing solution $y_1$ of a regressive second-order linear dynamic equation,
+a linearly independent second solution is obtained by integrating $W / (y_1 y_1^\sigma)$.
+On constant-coefficient equations, time-scale $\cosh_p, \sinh_p, \cos_p, \sin_p$ satisfy the
+generalized Pythagorean and angle-addition identities.
+\end{theorem}
+
+\section{Self-Adjoint Equations and Sturm--Liouville Theory (Ch.~4)}
+
+\begin{theorem}[Lagrange's identity and Green's formula (Theorems~4.5--4.6)]
+\label{thm:lagrange_green}
+\uses{thm:ftc, def:wronskian}
+For the self-adjoint operator $L y = (p y^\ddelta)^\ddelta + q y^\sigma$,
+$x^\sigma L y - y^\sigma L x = \bigl(p(x y^\ddelta - x^\ddelta y)\bigr)^\ddelta$, yielding
+Green's boundary identity upon $\ddelta$-integration.
+\end{theorem}
+
+\begin{theorem}[Sturm separation and comparison theorems (\S 4.3)]
+\label{thm:sturm}
+\uses{thm:lagrange_green, thm:abel}
+Between any two consecutive generalized zeros of a nontrivial solution of $Ly = 0$, every
+linearly independent solution has a generalized zero; solutions of a majorizing equation
+oscillate at least as fast.
+\end{theorem}
+
+\section{Linear Systems, Nabla Calculus, and Laplace Transform (Ch.~5--8)}
+
+\begin{theorem}[Matrix exponential and Liouville's formula (Ch.~5)]
+\label{thm:matrix_exp}
+\uses{thm:voc, thm:gronwall}
+For a regressive $n \times n$ matrix function $A \in \Crd(\T, M_n(\C))$ (meaning
+$I + \mu(t)A(t)$ is invertible for all $t \in \Tk$), the matrix IVP
+$Y^\ddelta = A(t) Y$, $Y(t_0) = I$ has a unique solution $e_A(t, t_0)$ satisfying
+Liouville's determinant formula.
+\end{theorem}
+
+\begin{definition}[Nabla ($\nabla$) calculus and $\diamond_\alpha$-derivative (Ch.~8)]
+\label{def:nabla_calculus}
+\uses{def:jump_operators, def:delta_deriv}
+Dualizing the forward jump $\sigma$ to the backward jump $\rho$ with backward graininess
+$\nu(t) := t - \rho(t)$ yields the $\nabla$-derivative, ld-continuity, the $\nabla$-integral,
+and the convex combination $\diamond_\alpha = \alpha \ddelta + (1 - \alpha)\nabla$.
+\end{definition}
+
+\begin{theorem}[Time-scale Laplace transform and convolution theorem (\S 3.10)]
+\label{thm:laplace}
+\uses{thm:delta_exp_props, thm:ftc}
+For $f$ of exponential type on an unbounded time scale $\T$ with $0 \in \T$, the Hilger--Laplace
+transform $\mathcal{L}\{f\}(z) = \int_0^\infty f(t) e_{\cminus z}(\sigma(t), 0)\,\ddelta t$
+satisfies the operational differentiation rule
+$\mathcal{L}\{f^\ddelta\}(z) = z \mathcal{L}\{f\}(z) - f(0)$.
+\end{theorem}

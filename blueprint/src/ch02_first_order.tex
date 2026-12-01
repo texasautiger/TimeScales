@@ -1,0 +1,110 @@
+\chapter{First-Order Linear Dynamic Equations (Bohner \& Peterson, Ch.~2)}
+
+This chapter mirrors Chapter~2 (plus Gronwall's inequality from Chapter~6) of
+Bohner and Peterson. Every result below is formally verified in Lean~4 with zero \texttt{sorry}s.
+
+\section{The Regressive Group $(\Reg, \cplus)$ (\S 2.1--2.2)}
+
+\begin{definition}[Regressivity and circle operations (Definitions~2.25, 2.34)]
+\label{def:regressive}
+\uses{def:rd_cont}
+\lean{TimeScale.IsRegressive, TimeScale.circlePlus, TimeScale.circleMinus, TimeScale.circleSub, TimeScale.IsPosRegressive}
+\leanok
+A function $p \in \Crd(\T, \mathbb{K})$ ($\mathbb{K} = \R$ or $\C$) is \emph{regressive}
+($p \in \Reg$) if $1 + \mu(t)p(t) \ne 0$ for all $t \in \Tk$, and \emph{positively regressive}
+($p \in \RegPos$) if $1 + \mu(t)p(t) > 0$.
+The circle operations are $(p \cplus q)(t) = p(t) + q(t) + \mu(t)p(t)q(t)$ and
+$(\cminus p)(t) = -p(t)/(1 + \mu(t)p(t))$.
+\end{definition}
+
+\begin{theorem}[The regressive Abelian group (Theorem~2.26)]
+\label{thm:regressive_group}
+\uses{def:regressive}
+\lean{TimeScale.Regressive, TimeScale.Regressive.instAddCommGroup, TimeScale.Regressive.posSubgroup}
+\leanok
+$(\Reg(\T, \mathbb{K}), \cplus)$ forms a commutative group with identity $0$ and inverse
+$\cminus$, and $\RegPos(\T)$ is a subgroup of $\Reg(\T, \R)$.
+\end{theorem}
+
+\section{The Generalized Exponential Function $e_p(t, t_0)$ (\S 2.2)}
+
+\begin{definition}[Cylinder transformation (Definition~2.21)]
+\label{def:cylinder}
+\uses{def:regressive}
+\lean{TimeScale.cylinder, TimeScale.tendsto_cylinder, TimeScale.isRdContinuous_cylinder}
+\leanok
+For $h \ge 0$ and $z \in \C$ with $1 + hz \ne 0$, the Hilger cylinder transformation is
+$\xi_h(z) = \frac{1}{h}\mathrm{Log}(1 + hz)$ for $h > 0$ and $\xi_0(z) = z$.
+For every $p \in \Reg$, the function $t \mapsto \xi_{\mu(t)}(p(t))$ is rd-continuous on $\T$.
+\end{definition}
+
+\begin{definition}[Generalized exponential function (Definition~2.30)]
+\label{def:delta_exp}
+\uses{def:cylinder, def:delta_integral}
+\lean{TimeScale.deltaExp, TimeScale.deltaExpReal}
+\leanok
+For $p \in \Reg(\T, \C)$ and $t, t_0 \in \T$, the generalized exponential function is
+\[
+  e_p(t, t_0) := \exp\!\left(\int_{t_0}^{t} \xi_{\mu(\tau)}(p(\tau))\,\ddelta\tau\right).
+\]
+For real $p \in \Reg(\T, \R)$, $e_p(t, t_0)$ is real-valued (\texttt{TimeScale.deltaExpReal}).
+\end{definition}
+
+\begin{theorem}[IVP existence, uniqueness, and algebraic identities (Theorems~2.33, 2.36)]
+\label{thm:delta_exp_props}
+\uses{def:delta_exp, thm:ftc, thm:regressive_group}
+\lean{TimeScale.hasDeltaDerivAt_deltaExp, TimeScale.eq_mul_deltaExp_of_hasDeltaDerivAt, TimeScale.deltaExp_ne_zero, TimeScale.deltaExp_self, TimeScale.deltaExp_mul_deltaExp, TimeScale.deltaExp_circlePlus, TimeScale.deltaExp_circleMinus, TimeScale.deltaExp_circleSub, TimeScale.hasDeltaDerivAt_deltaExp_second}
+\leanok
+For $p, q \in \Reg$, $y(t) = e_p(t, t_0)$ is the unique solution of the initial value problem
+$y^\ddelta = p(t) y$, $y(t_0) = 1$. It is everywhere nonzero and satisfies the semigroup law
+$e_p(t, s) e_p(s, r) = e_p(t, r)$, product law $e_p e_q = e_{p \cplus q}$, and reciprocal law
+$1 / e_p(t, t_0) = e_{\cminus p}(t, t_0) = e_p(t_0, t)$.
+\end{theorem}
+
+\begin{theorem}[Positivity and concrete evaluations (Theorem~2.48)]
+\label{thm:delta_exp_pos}
+\uses{thm:delta_exp_props}
+\lean{TimeScale.deltaExp_ofReal_im_eq_zero, TimeScale.deltaExpReal_pos, TimeScale.reals_deltaExp_const, TimeScale.integers_deltaExp_const}
+\leanok
+If $p \in \RegPos(\T)$, then $e_p(t, t_0) > 0$ for all $t, t_0 \in \T$.
+For constant $c$, $e_c(t, t_0) = e^{c(t - t_0)}$ on $\T = \R$ and
+$e_c(n, m) = (1 + c)^{n - m}$ on $\T = \Z$.
+\end{theorem}
+
+\section{Variation of Constants and Gronwall's Inequality (\S 2.3--2.4, \S 6.1)}
+
+\begin{theorem}[Variation of constants (Theorem~2.77)]
+\label{thm:voc}
+\uses{thm:delta_exp_props, thm:ftc}
+\lean{TimeScale.variationOfConstants, TimeScale.hasDeltaDerivAt_variationOfConstants, TimeScale.eq_variationOfConstants_of_hasDeltaDerivAt, TimeScale.variationOfConstantsReal, TimeScale.hasDeltaDerivAt_variationOfConstantsReal, TimeScale.eq_variationOfConstantsReal_of_hasDeltaDerivAt}
+\leanok
+For $p \in \Reg$ and $f \in \Crd$, the unique solution to $y^\ddelta = p(t)y + f(t)$, $y(t_0) = y_0$
+is given by
+\[
+  y(t) = e_p(t, t_0) y_0 + \int_{t_0}^t e_p(t, \sigma(\tau)) f(\tau)\,\ddelta\tau.
+\]
+\end{theorem}
+
+\begin{theorem}[Adjoint variation of constants (Theorem~2.74)]
+\label{thm:voc_adjoint}
+\uses{thm:delta_exp_props, thm:ftc}
+\lean{TimeScale.variationOfConstantsAdjoint, TimeScale.hasDeltaDerivAt_variationOfConstantsAdjoint, TimeScale.eq_variationOfConstantsAdjoint_of_hasDeltaDerivAt}
+\leanok
+For $p \in \Reg$ and $f \in \Crd$, the unique solution to the adjoint equation
+$y^\ddelta = -p(t)y^\sigma + f(t)$, $y(t_0) = y_0$ is
+\[
+  y(t) = e_{\cminus p}(t, t_0) y_0 + \int_{t_0}^t e_{\cminus p}(t, \tau) f(\tau)\,\ddelta\tau.
+\]
+\end{theorem}
+
+\begin{theorem}[Gronwall's inequality on time scales (Theorem~6.4)]
+\label{thm:gronwall}
+\uses{thm:voc, thm:delta_exp_pos}
+\lean{TimeScale.gronwall, TimeScale.gronwall_const}
+\leanok
+If $y, f \in \Crd(\T, \R)$ and $p \in \RegPos(\T)$ with $p \ge 0$ satisfy
+$y(t) \le f(t) + \int_{t_0}^t p(\tau) y(\tau)\,\ddelta\tau$ for all $t \ge t_0$, then
+\[
+  y(t) \le f(t) + \int_{t_0}^t e_p(t, \sigma(\tau)) p(\tau) f(\tau)\,\ddelta\tau.
+\]
+\end{theorem}

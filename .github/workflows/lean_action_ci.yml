@@ -1,0 +1,28 @@
+name: Lean Action CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml
+      - name: Audit zero sorrys and standard axioms
+        run: python3 scripts/audit_repo.py
+      - name: Verify live sandbox files compile
+        run: |
+          lake env lean examples/live/02_DeltaDerivative.lean
+          lake env lean examples/live/03_GeneralizedExponential.lean
+      - name: Verify portal builds cleanly
+        run: python3 scripts/build_site.py --out _site

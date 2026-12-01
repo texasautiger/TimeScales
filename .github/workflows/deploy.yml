@@ -1,0 +1,86 @@
+name: Deploy AFTS Portal, Blueprint & API Docs
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build-portal:
+    name: Build portal, blueprint & doc-gen4
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Build & verify core TimeScales library
+        uses: leanprover/lean-action@v1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml leanblueprint
+
+      - name: Run zero-sorry & standard-axioms audit
+        run: python3 scripts/audit_repo.py
+
+      - name: Build doc-gen4 API documentation
+        working-directory: docbuild
+        run: |
+          lake exe cache get || true
+          lake build TimeScales:docs
+
+      - name: Install TeX Live for leanblueprint
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            texlive-latex-base texlive-latex-recommended texlive-latex-extra \
+            texlive-fonts-recommended texlive-science graphviz
+
+      - name: Build interactive leanblueprint (web + PDF)
+        run: |
+          leanblueprint web
+          leanblueprint pdf || true
+
+      - name: Assemble unified _site/ (portal + /blueprint/ + /docs/)
+        run: |
+          rm -rf _site
+          python3 scripts/build_site.py --out _site
+          mkdir -p _site/blueprint _site/docs
+          cp -r blueprint/web/* _site/blueprint/
+          if [ -f blueprint/print/print.pdf ]; then
+            cp blueprint/print/print.pdf _site/blueprint/blueprint.pdf
+          fi
+          cp -r docbuild/.lake/build/doc/* _site/docs/
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build-portal
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy artifact
+        id: deployment
+        uses: actions/deploy-pages@v4

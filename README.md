@@ -1,0 +1,64 @@
+# TimeScales & Archive of Formalized Time Scales (AFTS)
+
+A canonical, versioned Lean 4 / Mathlib formalization of Martin Bohner and Allan Peterson's
+*Dynamic Equations on Time Scales: An Introduction with Applications* (Birkhäuser, 2001),
+covering **Chapters 1 and 2** (plus Gronwall's inequality) with zero `sorry`s and standard axioms
+only — paired with the **Archive of Formalized Time Scales (AFTS)** community portal.
+
+- **Web Portal:** `https://timescales-lean.github.io/TimeScales/`
+- **Interactive Blueprint:** `https://timescales-lean.github.io/TimeScales/blueprint/`
+- **Searchable API Docs:** `https://timescales-lean.github.io/TimeScales/docs/`
+- **Flagship Tier-2 Formalized Paper (`AFTS-2026-001`):** [`drspoulsen/ergodic-plane-lean`](https://github.com/drspoulsen/ergodic-plane-lean)
+
+## Two-Tier Ecosystem
+
+1. **Tier 1 — Core Foundation (`TimeScales`, this repository):** Clean, versioned Lake package for
+   Bohner & Peterson Chapters 1–2, plus the AFTS registry (`papers.yml`), automated verification CI
+   gate, opt-in community project scraper (`timescales-lean`), starter template (`template/`),
+   browser sandboxes (`examples/live/`), and static portal (`site/`).
+2. **Tier 2 — Individual Formalized Papers:** Independent, author-owned repositories importing
+   `TimeScales` via Lake and publishing their own `leanblueprint` dependency graphs — with **zero
+   copyright claim** and **zero publication embargo**.
+
+## Core Library Structure (`TimeScales`)
+
+| Module | Book Section | Key Contents |
+| --- | --- | --- |
+| `TimeScales/Basic.lean` | §1.1 | `TimeScale` (`SetLike TimeScale ℝ`), jump operators `σ` / `ρ`, graininess `μ`, point classifications, truncated set `T^κ`, countability of scattered points |
+| `TimeScales/Induction.lean` | §1.1 (Thm. 1.7) | Time Scale Induction Principle (filter, `ε`-`δ`, interval `[a, b]`, and backward variants) |
+| `TimeScales/DeltaDeriv.lean` | §1.2 (Thms. 1.16, 1.20) | `HasDeltaDerivAt` into arbitrary real normed spaces `E`, `σ`-shift identity, linearity, both symmetric product rules, quotient rule, Mean Value Inequality, Constant Function Theorem |
+| `TimeScales/Examples.lean` | §1.3 | Concrete instances: `ℝ`, `[a, b]`, `ℤ`, `hℤ` (`h > 0`), and `q^ℕ₀` (`q > 1`) |
+| `TimeScales/RdContinuous.lean` | §1.4 (Thms. 1.60, 1.65) | Regulated and rd-continuous functions (`C_rd`), rd-continuity of `σ` and `μ`, algebraic closure, boundedness on `[a, b] ∩ T`, Borel measurability |
+| `TimeScales/DeltaIntegral.lean` | §1.4 (Thms. 1.74–1.77) | Lebesgue `Δ`-measure `μ_Δ`, `μ_Δ([a, b)) = b - a`, signed `Δ`-integral, FTC Parts I & II, integration by parts, specializations to `ℝ` and `ℤ` |
+| `TimeScales/Regressive.lean` | §2.1–2.2 (Thms. 2.26, 2.46) | Regressive functions `ℛ`, circle operations `⊕` / `⊖`, bundled `AddCommGroup (Regressive T 𝕂)`, positively regressive subgroup `ℛ^+` |
+| `TimeScales/Exponential.lean` | §2.2 (Thms. 2.33, 2.36, 2.48) | Hilger cylinder transformation `ξ_h`, generalized exponential `e_p(t, t₀)`, IVP existence & uniqueness, algebraic identities, positivity on `ℛ^+` |
+| `TimeScales/LinearEquations.lean` | §2.3–2.4, §6.1 (Thms. 2.74, 2.77, 6.4) | Variation of constants for `y^Δ = p y + f` and adjoint `y^Δ = -p y^σ + f`, Gronwall's inequality |
+
+## Building, Auditing & Local Portal Preview
+
+```bash
+lake exe cache get
+lake build
+python3 scripts/audit_repo.py
+python3 scripts/build_site.py --out _site
+python3 -m http.server -d _site 8000
+```
+
+## Importing `TimeScales` in Your Paper
+
+Add to your `lakefile.toml` (or copy the ready-to-use [`template/`](template/)):
+
+```toml
+[[require]]
+name = "TimeScales"
+git = "https://github.com/timescales-lean/TimeScales.git"
+rev = "main"
+```
+
+## Licensing & Governance
+
+- Lean code: **Apache-2.0** (`LICENSE`).
+- Blueprint prose: **CC-BY-4.0** (`blueprint/LICENSE`).
+- AFTS claims **zero copyright** over archived papers and imposes **zero publication embargo**.
+  Automated verification certifies only clean compilation (`0 sorry`s, standard axioms only) at the
+  recorded commit and does not constitute peer review or mathematical endorsement.

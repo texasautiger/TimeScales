@@ -1,0 +1,122 @@
+name: Submit Formalized Paper to AFTS
+description: Submit a Lean 4 formalized time-scales paper to the Archive of Formalized Time Scales (`papers.yml`).
+title: "[AFTS Submission] "
+labels: ["afts-submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Welcome to the **Archive of Formalized Time Scales (AFTS)**!
+        AFTS is a machine-refereed overlay archive with **zero copyright claim** and **zero publication embargo**.
+        Fill in the fields below; a maintainer (or automated bot) will open the `papers.yml` PR and run the verification gate.
+
+  - type: input
+    id: title
+    attributes:
+      label: Paper Title
+      placeholder: "Ergodic Complex Plane and Cylinder Transformation on a Periodic Time Scale"
+    validations:
+      required: true
+
+  - type: input
+    id: authors
+    attributes:
+      label: Authors
+      description: Comma-separated list of author names.
+      placeholder: "John M. Davis, Billy J. Jackson, Dylan Poulsen"
+    validations:
+      required: true
+
+  - type: input
+    id: venue
+    attributes:
+      label: Venue / Preprint Info
+      placeholder: "Electronic Journal of Differential Equations, Vol. 2026, No. 04 (or arXiv:2601.XXXXX)"
+    validations:
+      required: false
+
+  - type: input
+    id: paper_url
+    attributes:
+      label: Paper / Preprint URL
+      placeholder: "https://arxiv.org/abs/..."
+    validations:
+      required: true
+
+  - type: input
+    id: repo_url
+    attributes:
+      label: Formalization GitHub Repository URL
+      description: Must be a public repository depending on `timescales-lean/TimeScales`.
+      placeholder: "https://github.com/username/my-timescales-paper"
+    validations:
+      required: true
+
+  - type: input
+    id: commit
+    attributes:
+      label: Pinned Git Commit SHA
+      description: Exact 40-character commit hash to verify and archive.
+      placeholder: "0123456789abcdef0123456789abcdef01234567"
+    validations:
+      required: true
+
+  - type: input
+    id: blueprint_url
+    attributes:
+      label: Published Blueprint URL
+      description: Must return HTTP 200 (typically hosted via GitHub Pages).
+      placeholder: "https://username.github.io/my-timescales-paper/blueprint/"
+    validations:
+      required: true
+
+  - type: input
+    id: doi
+    attributes:
+      label: DOI / Zenodo Archive Identifier
+      placeholder: "10.5281/zenodo.XXXXXXX (or TBD)"
+    validations:
+      required: false
+
+  - type: dropdown
+    id: code_license
+    attributes:
+      label: Lean Code License
+      options:
+        - "Apache-2.0 (Recommended)"
+        - "MIT"
+        - "BSD-3-Clause"
+        - "Other OSI-approved license"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: text_license
+    attributes:
+      label: Blueprint / Exposition License
+      options:
+        - "CC-BY-4.0 (Recommended)"
+        - "CC0-1.0"
+        - "Other open license"
+    validations:
+      required: true
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: Formalization Notes & Subtlety Highlights
+      description: Summarize main verified theorems, any hypotheses clarified or corrected during formalization, and any deviations from the prose paper.
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Author Verification & Policy Confirmations
+      options:
+        - label: My repository imports `timescales-lean/TimeScales` and compiles cleanly (`lake build`, 0 `sorry`s, no custom axioms).
+          required: true
+        - label: I understand AFTS certifies only machine compilation at the pinned commit and does not constitute mathematical peer review or endorsement.
+          required: true
+        - label: I confirm I retain 100% copyright and face zero embargo on publishing prose versions elsewhere, and I opt into listing this repository in AFTS.
+          required: true

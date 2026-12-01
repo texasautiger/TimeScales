@@ -1,0 +1,173 @@
+\chapter{The Time Scales Calculus (Bohner \& Peterson, Ch.~1)}
+
+This chapter mirrors Chapter~1 of M.~Bohner and A.~Peterson,
+\emph{Dynamic Equations on Time Scales: An Introduction with Applications}
+(Birkh\"auser, 2001). Every definition and theorem in this chapter is
+formally verified in Lean~4 with zero \texttt{sorry}s.
+
+\section{Time Scales, Jump Operators, and Induction (\S 1.1)}
+
+\begin{definition}[Time scale]
+\label{def:time_scale}
+\lean{TimeScale}
+\leanok
+A \emph{time scale} $\T$ is an arbitrary nonempty closed subset of the real numbers $\R$.
+\end{definition}
+
+\begin{definition}[Jump operators and graininess]
+\label{def:jump_operators}
+\uses{def:time_scale}
+\lean{TimeScale.σ, TimeScale.ρ, TimeScale.μ, TimeScale.sigmaComp}
+\leanok
+For $t \in \T$, the \emph{forward jump operator} is
+$\sigma(t) := \inf\{s \in \T : s > t\}$ (with $\sigma(\sup\T) = \sup\T$ if $\T$ has a maximum),
+the \emph{backward jump operator} is
+$\rho(t) := \sup\{s \in \T : s < t\}$ (with $\rho(\inf\T) = \inf\T$ if $\T$ has a minimum),
+and the \emph{graininess function} is $\mu(t) := \sigma(t) - t \ge 0$.
+We write $f^\sigma(t) := f(\sigma(t))$.
+\end{definition}
+
+\begin{lemma}[Closure and monotonicity of jump operators]
+\label{lem:jump_props}
+\uses{def:jump_operators}
+\lean{TimeScale.le_sigma, TimeScale.rho_le, TimeScale.sigma_mem, TimeScale.rho_mem, TimeScale.sigma_mono, TimeScale.rho_mono, TimeScale.mu_nonneg}
+\leanok
+For all $t \in \T$, $\rho(t) \le t \le \sigma(t)$, $\sigma(t) \in \T$, $\rho(t) \in \T$,
+$\mu(t) \ge 0$, and both $\sigma$ and $\rho$ are monotone.
+\end{lemma}
+
+\begin{definition}[Classification of points and $\Tk$]
+\label{def:classification}
+\uses{def:jump_operators}
+\lean{TimeScale.IsRightScattered, TimeScale.IsRightDense, TimeScale.IsLeftScattered, TimeScale.IsLeftDense, TimeScale.IsIsolated, TimeScale.IsDense, TimeScale.kappa}
+\leanok
+A point $t \in \T$ is \emph{right-scattered} if $\sigma(t) > t$, \emph{right-dense} if
+$\sigma(t) = t$ and $t < \sup\T$, \emph{left-scattered} if $\rho(t) < t$, and
+\emph{left-dense} if $\rho(t) = t$ and $t > \inf\T$. The truncated set $\Tk$ removes the
+maximum of $\T$ if it is left-scattered, and equals $\T$ otherwise.
+\end{definition}
+
+\begin{theorem}[Countability of scattered points]
+\label{thm:countable_scattered}
+\uses{def:classification}
+\lean{TimeScale.countable_rightScatteredSet, TimeScale.countable_leftScatteredSet}
+\leanok
+The sets of right-scattered points and left-scattered points of any time scale $\T$ are
+at most countable.
+\end{theorem}
+
+\begin{theorem}[Induction Principle on Time Scales (Theorem~1.7)]
+\label{thm:induction}
+\uses{def:classification, lem:jump_props}
+\lean{TimeScale.induction_filter, TimeScale.induction, TimeScale.induction_Icc, TimeScale.induction_left}
+\leanok
+Let $t_0 \in \T$ and let $S(t)$ be a statement for $t \in [t_0, \infty)_\T$ such that:
+(I) $S(t_0)$ holds;
+(II) if $t$ is right-scattered and $S(t)$ holds, then $S(\sigma(t))$ holds;
+(III) if $t$ is right-dense and $S(t)$ holds, then $S(s)$ holds on a right neighborhood $[t, t+\delta)_\T$;
+(IV) if $t > t_0$ is left-dense and $S(s)$ holds for all $s \in [t_0, t)_\T$, then $S(t)$ holds.
+Then $S(t)$ holds for all $t \in [t_0, \infty)_\T$ (and analogously on $[a, b]_\T$ and backwards).
+\end{theorem}
+
+\section{Differentiation on Time Scales (\S 1.2)}
+
+\begin{definition}[Delta derivative (Definition~1.10)]
+\label{def:delta_deriv}
+\uses{def:classification}
+\lean{TimeScale.HasDeltaDerivAt, TimeScale.DeltaDifferentiableAt, TimeScale.deltaDeriv}
+\leanok
+For $f : \R \to E$ (into a real normed space $E$) and $t \in \Tk$, $f$ has $\ddelta$-derivative
+$f^\ddelta(t) \in E$ at $t$ if for every $\varepsilon > 0$ there is a neighborhood $U$ of $t$
+such that $\|f(\sigma(t)) - f(s) - f^\ddelta(t)(\sigma(t) - s)\| \le \varepsilon |\sigma(t) - s|$
+for all $s \in U \cap \T$.
+\end{definition}
+
+\begin{theorem}[Characterization of the delta derivative (Theorem~1.16)]
+\label{thm:delta_deriv_char}
+\uses{def:delta_deriv}
+\lean{TimeScale.hasDeltaDerivAt_iff_hasDerivWithinAt, TimeScale.HasDeltaDerivAt.apply_sigma, TimeScale.hasDeltaDerivAt_iff_of_isRightScattered, TimeScale.HasDeltaDerivAt.continuousWithinAt, TimeScale.HasDeltaDerivAt.unique}
+\leanok
+For $t \in \Tk$: (i) delta differentiability implies continuity at $t$;
+(ii) if $t$ is right-scattered, $f$ is delta differentiable iff it is continuous at $t$,
+with $f^\ddelta(t) = \frac{f(\sigma(t)) - f(t)}{\mu(t)}$;
+(iii) if $\sigma(t) = t$, $f^\ddelta(t)$ coincides with the classical derivative within $\T$;
+(iv) in all cases $f(\sigma(t)) = f(t) + \mu(t) f^\ddelta(t)$, and $f^\ddelta(t)$ is unique.
+\end{theorem}
+
+\begin{theorem}[Algebraic differentiation rules (Theorem~1.20)]
+\label{thm:delta_deriv_rules}
+\uses{thm:delta_deriv_char}
+\lean{TimeScale.hasDeltaDerivAt_const, TimeScale.hasDeltaDerivAt_id, TimeScale.HasDeltaDerivAt.add, TimeScale.HasDeltaDerivAt.mul, TimeScale.HasDeltaDerivAt.mul', TimeScale.HasDeltaDerivAt.inv, TimeScale.HasDeltaDerivAt.div}
+\leanok
+Delta differentiation is linear and satisfies both symmetric product rules
+$(fg)^\ddelta = f^\ddelta g + f^\sigma g^\ddelta = f g^\ddelta + f^\ddelta g^\sigma$
+and the quotient rule $(f/g)^\ddelta = (f^\ddelta g - f g^\ddelta)/(g g^\sigma)$
+whenever $g(t) g(\sigma(t)) \ne 0$.
+\end{theorem}
+
+\begin{theorem}[Mean Value Inequality and Constant Function Theorem]
+\label{thm:mvi}
+\uses{thm:induction, thm:delta_deriv_char}
+\lean{TimeScale.norm_sub_le_of_hasDeltaDerivAt, TimeScale.eq_of_hasDeltaDerivAt_zero, TimeScale.sub_eq_of_hasDeltaDerivAt_eq}
+\leanok
+If $\|f^\ddelta(t)\| \le M$ for all $t \in [a, b)_\T$, then $\|f(b) - f(a)\| \le M(b - a)$.
+In particular, if $f^\ddelta \equiv 0$ on $\Tk$, then $f$ is constant on $\T$.
+\end{theorem}
+
+\section{Canonical Examples (\S 1.3)}
+
+\begin{example}[Standard time scales: $\R$, $[a, b]$, $\Z$, $h\Z$, $q^{\N_0}$]
+\label{ex:canonical_scales}
+\uses{thm:delta_deriv_char}
+\lean{TimeScale.reals, TimeScale.closedIcc, TimeScale.integers, TimeScale.hIntegers, TimeScale.qNumbers, TimeScale.hasDeltaDerivAt_reals_iff, TimeScale.hasDeltaDerivAt_integers, TimeScale.hasDeltaDerivAt_hIntegers, TimeScale.hasDeltaDerivAt_qNumbers}
+\leanok
+The delta derivative specializes to the ordinary derivative on $\R$, forward difference
+$\Delta f(n) = f(n+1) - f(n)$ on $\Z$, $h$-difference on $h\Z$, and the Jackson
+$q$-derivative on $q^{\N_0}$.
+\end{example}
+
+\section{Rd-Continuity and the $\ddelta$-Integral (\S 1.4)}
+
+\begin{definition}[Regulated and rd-continuous functions (Definitions~1.57--1.58)]
+\label{def:rd_cont}
+\uses{def:classification}
+\lean{TimeScale.IsRegulated, TimeScale.IsRdContinuous, TimeScale.isRdContinuous_mu, TimeScale.IsRdContinuous.sigmaComp}
+\leanok
+A function $f : \R \to E$ is \emph{regulated} if right limits exist at right-dense points and
+left limits exist at left-dense points, and \emph{rd-continuous} ($f \in \Crd(\T, E)$) if it is
+continuous at every right-dense point and has finite left limits at every left-dense point.
+Both $\sigma$ and $\mu$ are rd-continuous, and $\Crd$ is closed under composition with $\sigma$
+and algebraic operations.
+\end{definition}
+
+\begin{theorem}[Boundedness and measurability of rd-continuous functions (Theorem~1.65)]
+\label{thm:rd_bounded}
+\uses{def:rd_cont, thm:countable_scattered}
+\lean{TimeScale.IsRegulated.exists_norm_le_on_Icc, TimeScale.IsRdContinuous.exists_norm_le_on_Icc, TimeScale.IsRdContinuous.measurable_indicator}
+\leanok
+Every regulated (hence every rd-continuous) function is bounded on compact intervals $[a, b]_\T$,
+and its indicator on $\T$ is Borel measurable.
+\end{theorem}
+
+\begin{definition}[Lebesgue $\ddelta$-measure and signed $\ddelta$-integral]
+\label{def:delta_integral}
+\uses{def:time_scale, thm:countable_scattered}
+\lean{TimeScale.deltaMeasure, TimeScale.deltaMeasure_Ico, TimeScale.deltaIntegral, TimeScale.IsRdContinuous.integrableOn_Ico}
+\leanok
+The Lebesgue $\ddelta$-measure is
+$\mub = \mathcal{L}|_{\T} + \sum_{t \in R(\T)} \mu(t)\,\delta_t$, satisfying
+$\mub([a, b)) = b - a$ for all $a \le b$ in $\T$.
+Every $f \in \Crd(\T, E)$ is Bochner integrable on $[a, b)_\T$ with respect to $\mub$,
+defining the signed $\ddelta$-integral $\int_a^b f(t)\,\ddelta t$.
+\end{definition}
+
+\begin{theorem}[Fundamental Theorem of Calculus and Integration by Parts (Theorems~1.74--1.77)]
+\label{thm:ftc}
+\uses{def:delta_integral, thm:rd_bounded, thm:mvi, thm:delta_deriv_rules}
+\lean{TimeScale.hasDeltaDerivAt_deltaIntegral, TimeScale.deltaIntegral_eq_sub_of_hasDeltaDerivAt, TimeScale.deltaIntegral_mul_deriv_sigma, TimeScale.deltaIntegral_mul_deriv, TimeScale.reals_deltaIntegral_eq_intervalIntegral, TimeScale.integers_deltaIntegral_eq_sum}
+\leanok
+For $f \in \Crd(\T, E)$, $F(t) = \int_{t_0}^t f(\tau)\,\ddelta\tau$ satisfies $F^\ddelta = f$ on $\Tk$;
+conversely $\int_a^b F^\ddelta(t)\,\ddelta t = F(b) - F(a)$ whenever $F^\ddelta \in \Crd$.
+Integration by parts holds, and $\int_a^b f\,\ddelta t$ recovers Mathlib's
+\texttt{intervalIntegral} on $\R$ and finite sums on $\Z$.
+\end{theorem}

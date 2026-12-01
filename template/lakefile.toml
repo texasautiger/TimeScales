@@ -1,0 +1,18 @@
+name = "MyTimeScalesPaper"
+version = "0.1.0"
+keywords = ["math", "time-scales"]
+defaultTargets = ["Paper"]
+
+[leanOptions]
+pp.unicode.fun = true # pretty-prints `fun a ↦ b`
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "TimeScales"
+git = "https://github.com/timescales-lean/TimeScales.git"
+rev = "main"
+
+[[lean_lib]]
+name = "Paper"

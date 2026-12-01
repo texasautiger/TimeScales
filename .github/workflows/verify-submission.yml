@@ -1,0 +1,76 @@
+name: AFTS Submission Verification Gate
+
+on:
+  pull_request:
+    paths:
+      - "papers.yml"
+      - "papers.schema.json"
+      - "scripts/verify_submission.py"
+      - "scripts/audit_repo.py"
+  workflow_dispatch:
+    inputs:
+      paper_id:
+        description: "Optional AFTS paper ID to verify (e.g. AFTS-2026-001)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  verify:
+    name: Verify papers.yml submission
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout AFTS repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install elan (Lean toolchain manager)
+        run: |
+          curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Set up Python & PyYAML
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml
+
+      - name: Run automated verification gate
+        id: gate
+        continue-on-error: true
+        run: |
+          EXTRA_ARGS=""
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            git fetch origin "${{ github.base_ref }}" --depth=1
+            EXTRA_ARGS="--base-ref origin/${{ github.base_ref }}"
+          elif [ -n "${{ inputs.paper_id }}" ]; then
+            EXTRA_ARGS="--paper-id ${{ inputs.paper_id }}"
+          fi
+          python3 scripts/verify_submission.py \
+            --papers papers.yml \
+            $EXTRA_ARGS \
+            --report-out verification_report.md
+
+      - name: Post verification summary on PR
+        if: github.event_name == 'pull_request' && always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const body = fs.existsSync('verification_report.md')
+              ? fs.readFileSync('verification_report.md', 'utf8')
+              : 'Verification script failed before producing a report.';
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body,
+            });
+
+      - name: Enforce verification gate result
+        if: steps.gate.outcome != 'success'
+        run: exit 1
