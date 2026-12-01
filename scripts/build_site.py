@@ -150,6 +150,24 @@ def render_layout(
   <meta name="description" content="{esc(description)}">
   <title>{esc(title)} — Archive of Formalized Time Scales (AFTS)</title>
   <link rel="stylesheet" href="assets/css/style.css">
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css"
+    integrity="sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG"
+    crossorigin="anonymous"
+  >
+  <script
+    defer
+    src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js"
+    integrity="sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE"
+    crossorigin="anonymous"
+  ></script>
+  <script
+    defer
+    src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/contrib/auto-render.min.js"
+    integrity="sha384-bjyGPfbij8/NDKJhSGZNP/khQVgtHUE5exjm4Ydllo42FwIgYsdLO2lXGmRBf5Mz"
+    crossorigin="anonymous"
+  ></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -237,7 +255,7 @@ def build_index(
   <h2 id="featured-paper-heading" style="margin-block-start: 0.25rem;">{esc(p0['title'])}</h2>
   <p><strong>{esc(', '.join(p0['authors']))}</strong> · {esc(p0.get('venue', ''))}</p>
   <p>{esc(p0.get('summary', ''))}</p>
-  <p><strong>Formalization highlight:</strong> Machine verification in Lean 4 confirmed every main theorem with zero <code>sorry</code>s and caught a subtle modular-arithmetic oversight in Proposition 4.2 (a self-contained motivational aside) on nonuniform scales like 𝕋<sub>1,4,4</sub>, while verifying that all downstream results (Definitions 4.3 &amp; 4.7, Propositions 4.4–4.8) hold intact.</p>
+  <p><strong>Formalization highlight:</strong> Machine verification in Lean 4 confirmed every main theorem with zero <code>sorry</code>s and caught a subtle modular-arithmetic oversight in Proposition 4.2 (a self-contained motivational aside) on nonuniform scales like $\mathbb{{T}}_{{1,4,4}}$, while verifying that all downstream results (Definitions 4.3 &amp; 4.7, Propositions 4.4–4.8) hold intact.</p>
   <div class="cta-row">
     <a class="btn btn-primary btn-sm" href="archive.html#{esc(p0['id'])}">Read Full Entry &amp; BibTeX</a>
     <a class="btn btn-sm" href="{esc(p0['blueprint_url'])}">Paper Blueprint ↗</a>

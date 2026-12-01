@@ -133,8 +133,33 @@ function initRangeFallback() {
   }
 }
 
+// 4. Math typesetting via KaTeX auto-render (with time-scales macros)
+function initMath() {
+  if (typeof window.renderMathInElement !== "function") return;
+  window.renderMathInElement(document.body, {
+    delimiters: [
+      { left: "$$", right: "$$", display: true },
+      { left: "\\[", right: "\\]", display: true },
+      { left: "$", right: "$", display: false },
+      { left: "\\(", right: "\\)", display: false },
+    ],
+    macros: {
+      "\\icirc": "\\overset{\\odot}{\\imath}",
+      "\\T": "\\mathbb{T}",
+      "\\R": "\\mathbb{R}",
+      "\\C": "\\mathbb{C}",
+      "\\Z": "\\mathbb{Z}",
+      "\\N": "\\mathbb{N}",
+      "\\boxp": "\\boxplus_{\\mathbb{T}}",
+      "\\boxm": "\\boxminus_{\\mathbb{T}}",
+    },
+    throwOnError: false,
+  });
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   initNavbar();
   initCopyButtons();
   initRangeFallback();
+  initMath();
 });

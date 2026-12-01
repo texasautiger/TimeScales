@@ -16,7 +16,7 @@ papers:
     status: verified
     paper_url: "https://ejde.math.txstate.edu/Volumes/2026/04/abstr.html"
     repo_url: "https://github.com/drspoulsen/ergodic-plane-lean"
-    commit: "9efebe4418974c48d633ec525581fcdb3086b785"
+    commit: "9a5f61f1d9f2ec59249aeae8733a1d3fa207731d"
     blueprint_url: "https://dylanpoulsen.com/ergodic-plane-lean/blueprint/"
     docs_url: "https://dylanpoulsen.com/ergodic-plane-lean/docs/"
     doi: "10.5281/zenodo.PENDING"
@@ -27,19 +27,21 @@ papers:
     summary: >
       Complete Lean 4 formalization of the ergodic complex plane, Noshiro–Warschawski
       analytic univalence, branch-cut extension and saddle-point structure, stability
-      boundary geometry, Nyquist frequency bound Ω = π/a, the box-plus operation ⊞_T,
-      and the rectangular ergodic decomposition z = Re_T(z) ⊞_T ⊙ι Im_T(z).
+      boundary geometry, Nyquist frequency bound $\Omega = \pi/a$, the box-plus operation
+      $\boxplus_{\mathbb{T}}$, and the rectangular ergodic decomposition
+      $z = \operatorname{Re}_{\mathbb{T}}(z) \boxplus_{\mathbb{T}} \icirc\,\operatorname{Im}_{\mathbb{T}}(z)$.
     notes: >
       All main theorems of the paper verified cleanly with 0 sorrys and standard axioms
       only (6,181 lines across 6 Lean modules). Formalization also surfaced and resolved
       a minor modular-arithmetic oversight in the self-contained motivational aside
-      Proposition 4.2: the period average of ξ_{μ(t)}(z ⊕_{μ(t)} w) equals
-      ξ̄_{B^c}(z) + ξ̄_{B^c}(w) modulo 2πi/L in general rather than modulo 2iΩ on
-      nonuniform periodic scales (for example, on 𝕋_{1,4,4} where L = 9 and 2Ω = 2π/3,
-      z = w = -0.3 + 0.1i yields a discrepancy of -4πi/9). All downstream results
-      (Definition 4.3, Proposition 4.4, and the ergodic decomposition in Proposition 4.8)
-      verified intact with the exact Nyquist modulus 2iΩ. Propositions 4.5–4.6 are
-      verified on Γ₀ ∩ B^c, matching Proposition 4.4(8).
+      Proposition 4.2: the period average of $\xi_{\mu(t)}(z \oplus_{\mu(t)} w)$ equals
+      $\bar{\xi}_{B^c}(z) + \bar{\xi}_{B^c}(w)$ modulo $2\pi i/L$ in general rather than
+      modulo $2i\Omega$ on nonuniform periodic scales (for example, on $\mathbb{T}_{1,4,4}$
+      where $L = 9$ and $2\Omega = 2\pi/3$, $z = w = -0.3 + 0.1i$ yields a discrepancy of
+      $-4\pi i/9$). All downstream results (Definition 4.3, Proposition 4.4, and the ergodic
+      decomposition in Proposition 4.8) verified intact with the exact Nyquist modulus
+      $2i\Omega$. Propositions 4.5–4.6 are verified on $\Gamma_0 \cap B^c$, matching
+      Proposition 4.4(8).
     bibtex: |
       @article{davis2026ergodic,
         author  = {Davis, John M. and Jackson, Billy J. and Poulsen, Dylan},
