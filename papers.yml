@@ -16,7 +16,7 @@ papers:
     status: verified
     paper_url: "https://ejde.math.txstate.edu/Volumes/2026/04/abstr.html"
     repo_url: "https://github.com/drspoulsen/ergodic-plane-lean"
-    commit: "9a5f61f1d9f2ec59249aeae8733a1d3fa207731d"
+    commit: "19c3ba27f3382e5654f604ff5ff92f6f8ad330eb"
     blueprint_url: "https://dylanpoulsen.com/ergodic-plane-lean/blueprint/"
     docs_url: "https://dylanpoulsen.com/ergodic-plane-lean/docs/"
     doi: "10.5281/zenodo.PENDING"
@@ -32,7 +32,7 @@ papers:
       $z = \operatorname{Re}_{\mathbb{T}}(z) \boxplus_{\mathbb{T}} \icirc\,\operatorname{Im}_{\mathbb{T}}(z)$.
     notes: >
       All main theorems of the paper verified cleanly with 0 sorrys and standard axioms
-      only (6,181 lines across 6 Lean modules). Formalization also surfaced and resolved
+      only (6,299 lines across 6 Lean modules). Formalization also surfaced and resolved
       a minor modular-arithmetic oversight in the self-contained motivational aside
       Proposition 4.2: the period average of $\xi_{\mu(t)}(z \oplus_{\mu(t)} w)$ equals
       $\bar{\xi}_{B^c}(z) + \bar{\xi}_{B^c}(w)$ modulo $2\pi i/L$ in general rather than
