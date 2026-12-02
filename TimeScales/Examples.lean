@@ -26,6 +26,9 @@ This file formalizes Section 1.3 of Martin Bohner and Allan Peterson,
 * `TimeScale.qNumbers q hq`: The quantum time scale `q^ℕ₀ = {q^n | n ∈ ℕ}` (`q > 1`), where
   `σ(q^n) = q^(n + 1)`, `μ(q^n) = (q - 1) * q^n`, and `f^Δ(t) = (f(q * t) - f(t)) / ((q - 1) * t)`
   is the Jackson `q`-derivative.
+* `TimeScale.qClosure q hq`: The two-sided quantum time scale `q^ℤ ∪ {0}` (`q > 1`), where
+  `0` is a right-dense minimum (`σ(0) = 0`, `μ(0) = 0`) and `σ(q^n) = q^(n + 1)`,
+  `ρ(q^n) = q^(n - 1)`, `μ(q^n) = (q - 1) * q^n` for all `n ∈ ℤ`.
 -/
 
 @[expose] public section
@@ -430,5 +433,130 @@ theorem hasDeltaDerivAt_qNumbers {E : Type*} [NormedAddCommGroup E] [NormedSpace
       exact le_antisymm hs1 hs2
     exact tendsto_const_nhds.congr' (hev.mono fun s hs ↦ by rw [hs])
   · rw [sigma_qNumbers hq n, mu_qNumbers hq n, pow_succ']
+
+/-! ### The two-sided quantum time scale `q^ℤ ∪ {0}` (`q > 1`) -/
+
+theorem isClosed_qClosure {q : ℝ} (hq : 1 < q) :
+    IsClosed (insert (0 : ℝ) (range fun n : ℤ ↦ q ^ n)) := by
+  have hq0 : 0 < q := by linarith
+  have hmono : StrictMono (fun n : ℤ ↦ q ^ n) := zpow_right_strictMono₀ hq
+  rw [← isOpen_compl_iff, isOpen_iff_forall_mem_open]
+  intro x hx
+  have hx0 : x ≠ 0 := fun h ↦ hx (Or.inl h)
+  have hxr : ∀ n : ℤ, x ≠ q ^ n := fun n h ↦ hx (Or.inr ⟨n, h.symm⟩)
+  rcases lt_or_gt_of_ne hx0 with hneg | hpos
+  · refine ⟨Iio 0, ?_, isOpen_Iio, hneg⟩
+    rintro y hy (rfl | ⟨n, rfl⟩)
+    · exact lt_irrefl 0 hy
+    · exact not_lt_of_ge (zpow_nonneg hq0.le n) hy
+  · obtain ⟨M, hM⟩ := (tendsto_atTop.mp (tendsto_pow_atTop_atTop_of_one_lt hq) (x + 1)).exists
+    obtain ⟨N, hN⟩ := (tendsto_atTop.mp (tendsto_pow_atTop_atTop_of_one_lt hq) (x⁻¹ + 1)).exists
+    have hqN_pos : (0 : ℝ) < q ^ N := pow_pos hq0 N
+    have hlow : q ^ (-(N : ℤ)) < x := by
+      rw [zpow_neg, zpow_natCast]
+      have hxinv : x⁻¹ < q ^ N := by linarith
+      exact (inv_lt_comm₀ hpos hqN_pos).mp hxinv
+    have hhigh : x < q ^ (M : ℤ) := by
+      rw [zpow_natCast]; linarith
+    let S : Finset ℤ := (Finset.Icc (-(N : ℤ)) (M : ℤ)).filter (fun k ↦ q ^ k < x)
+    have hS : S.Nonempty := ⟨-(N : ℤ), Finset.mem_filter.mpr
+      ⟨Finset.mem_Icc.mpr ⟨le_rfl, by omega⟩, hlow⟩⟩
+    let k : ℤ := S.max' hS
+    have hk_mem : k ∈ S := Finset.max'_mem S hS
+    have hk_lt : q ^ k < x := (Finset.mem_filter.mp hk_mem).2
+    have hle_k1 : x ≤ q ^ (k + 1) := by
+      by_contra hlt
+      push Not at hlt
+      have hk1_le : k + 1 ≤ M := le_of_lt (hmono.lt_iff_lt.mp (hlt.trans hhigh))
+      have hk_ge : -(N : ℤ) ≤ k := (Finset.mem_Icc.mp (Finset.mem_filter.mp hk_mem).1).1
+      have hk1_mem : k + 1 ∈ S := Finset.mem_filter.mpr
+        ⟨Finset.mem_Icc.mpr ⟨by omega, hk1_le⟩, hlt⟩
+      have := Finset.le_max' S (k + 1) hk1_mem
+      omega
+    have hx_lt_k1 : x < q ^ (k + 1) := lt_of_le_of_ne hle_k1 (hxr (k + 1))
+    refine ⟨Ioo (q ^ k) (q ^ (k + 1)), ?_, isOpen_Ioo, ⟨hk_lt, hx_lt_k1⟩⟩
+    rintro y ⟨hy1, hy2⟩ (rfl | ⟨m, rfl⟩)
+    · exact not_lt_of_ge (zpow_nonneg hq0.le k) hy1
+    · have hkm : k < m := hmono.lt_iff_lt.mp hy1
+      have hmk1 : m < k + 1 := hmono.lt_iff_lt.mp hy2
+      omega
+
+/-- The two-sided quantum time scale `q^ℤ ∪ {0}` for `q > 1` (Bohner & Peterson, Section 1.3),
+where `0` is a right-dense minimum and every `q^n` (`n ∈ ℤ`) is isolated. -/
+noncomputable def qClosure (q : ℝ) (hq : 1 < q) : TimeScale where
+  carrier := insert (0 : ℝ) (range fun n : ℤ ↦ q ^ n)
+  isClosed' := isClosed_qClosure hq
+  nonempty' := ⟨0, Or.inl rfl⟩
+
+theorem zero_mem_qClosure {q : ℝ} (hq : 1 < q) : (0 : ℝ) ∈ qClosure q hq :=
+  Or.inl rfl
+
+theorem zpow_mem_qClosure {q : ℝ} (hq : 1 < q) (n : ℤ) : q ^ n ∈ qClosure q hq :=
+  Or.inr ⟨n, rfl⟩
+
+theorem sigma_qClosure_zpow {q : ℝ} (hq : 1 < q) (n : ℤ) :
+    (qClosure q hq).σ (q ^ n) = q ^ (n + 1) := by
+  have hmono : StrictMono (fun k : ℤ ↦ q ^ k) := zpow_right_strictMono₀ hq
+  have hex : ∃ s ∈ qClosure q hq, q ^ n < s :=
+    ⟨q ^ (n + 1), zpow_mem_qClosure hq (n + 1), hmono (by omega)⟩
+  rw [(qClosure q hq).sigma_eq_sInf hex]
+  apply le_antisymm
+  · exact csInf_le ⟨q ^ n, fun _ hs ↦ hs.2.le⟩
+      ⟨zpow_mem_qClosure hq (n + 1), hmono (by omega)⟩
+  · refine le_csInf hex ?_
+    rintro s ⟨rfl | ⟨m, rfl⟩, hnm⟩
+    · exact absurd hnm (not_lt_of_ge (zpow_nonneg (by linarith) n))
+    · have hm : n + 1 ≤ m := by
+        have := hmono.lt_iff_lt.mp hnm
+        omega
+      exact hmono.monotone hm
+
+theorem rho_qClosure_zpow {q : ℝ} (hq : 1 < q) (n : ℤ) :
+    (qClosure q hq).ρ (q ^ n) = q ^ (n - 1) := by
+  have hq0 : 0 < q := by linarith
+  have hmono : StrictMono (fun k : ℤ ↦ q ^ k) := zpow_right_strictMono₀ hq
+  have hex : ∃ s ∈ qClosure q hq, s < q ^ n :=
+    ⟨q ^ (n - 1), zpow_mem_qClosure hq (n - 1), hmono (by omega)⟩
+  rw [(qClosure q hq).rho_eq_sSup hex]
+  apply le_antisymm
+  · refine csSup_le hex ?_
+    rintro s ⟨rfl | ⟨m, rfl⟩, hmn⟩
+    · exact zpow_nonneg hq0.le (n - 1)
+    · have hm : m ≤ n - 1 := by
+        have := hmono.lt_iff_lt.mp hmn
+        omega
+      exact hmono.monotone hm
+  · exact le_csSup ⟨q ^ n, fun _ hs ↦ hs.2.le⟩
+      ⟨zpow_mem_qClosure hq (n - 1), hmono (by omega)⟩
+
+theorem mu_qClosure_zpow {q : ℝ} (hq : 1 < q) (n : ℤ) :
+    (qClosure q hq).μ (q ^ n) = (q - 1) * q ^ n := by
+  unfold TimeScale.μ
+  rw [sigma_qClosure_zpow hq n, zpow_add_one₀ (by linarith : q ≠ 0)]
+  ring
+
+theorem sigma_qClosure_zero {q : ℝ} (hq : 1 < q) : (qClosure q hq).σ 0 = 0 := by
+  have hq0 : 0 < q := by linarith
+  have hex : ∃ s ∈ qClosure q hq, (0 : ℝ) < s :=
+    ⟨1, Or.inr ⟨0, zpow_zero q⟩, one_pos⟩
+  rw [(qClosure q hq).sigma_eq_sInf hex]
+  apply le_antisymm
+  · refine le_of_forall_pos_le_add fun ε hε ↦ ?_
+    rw [zero_add]
+    obtain ⟨N, hN⟩ := (tendsto_atTop.mp (tendsto_pow_atTop_atTop_of_one_lt hq) (ε⁻¹ + 1)).exists
+    have hqN : (0 : ℝ) < q ^ N := pow_pos hq0 N
+    have hlt : q ^ (-(N : ℤ)) < ε := by
+      rw [zpow_neg, zpow_natCast]
+      exact (inv_lt_comm₀ hε hqN).mp (by linarith)
+    have hinf : sInf {s ∈ (qClosure q hq : Set ℝ) | 0 < s} ≤ q ^ (-(N : ℤ)) :=
+      csInf_le ⟨0, fun _ hs ↦ hs.2.le⟩ ⟨zpow_mem_qClosure hq (-(N : ℤ)), zpow_pos hq0 _⟩
+    exact hinf.trans hlt.le
+  · exact le_csInf hex fun _ hs ↦ hs.2.le
+
+theorem mu_qClosure_zero {q : ℝ} (hq : 1 < q) : (qClosure q hq).μ 0 = 0 := by
+  simp [TimeScale.μ, sigma_qClosure_zero hq]
+
+theorem isRightDense_qClosure_zero {q : ℝ} (hq : 1 < q) : (qClosure q hq).IsRightDense 0 :=
+  ⟨zero_mem_qClosure hq, sigma_qClosure_zero hq, ⟨1, Or.inr ⟨0, zpow_zero q⟩, one_pos⟩⟩
 
 end TimeScale

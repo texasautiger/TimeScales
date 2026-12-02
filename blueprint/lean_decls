@@ -38,6 +38,7 @@ TimeScale.HasDeltaDerivAt.mul
 TimeScale.HasDeltaDerivAt.mul'
 TimeScale.HasDeltaDerivAt.inv
 TimeScale.HasDeltaDerivAt.div
+TimeScale.continuousOn_of_hasDeltaDerivAt
 TimeScale.norm_sub_le_of_hasDeltaDerivAt
 TimeScale.eq_of_hasDeltaDerivAt_zero
 TimeScale.sub_eq_of_hasDeltaDerivAt_eq
@@ -46,6 +47,8 @@ TimeScale.closedIcc
 TimeScale.integers
 TimeScale.hIntegers
 TimeScale.qNumbers
+TimeScale.qClosure
+TimeScale.isRightDense_qClosure_zero
 TimeScale.hasDeltaDerivAt_reals_iff
 TimeScale.hasDeltaDerivAt_integers
 TimeScale.hasDeltaDerivAt_hIntegers
@@ -53,6 +56,7 @@ TimeScale.hasDeltaDerivAt_qNumbers
 TimeScale.IsRegulated
 TimeScale.IsRdContinuous
 TimeScale.isRdContinuous_mu
+TimeScale.isRdContinuous_sigma
 TimeScale.IsRdContinuous.sigmaComp
 TimeScale.IsRegulated.exists_norm_le_on_Icc
 TimeScale.IsRdContinuous.exists_norm_le_on_Icc
@@ -93,6 +97,7 @@ TimeScale.deltaExp_ofReal_im_eq_zero
 TimeScale.deltaExpReal_pos
 TimeScale.reals_deltaExp_const
 TimeScale.integers_deltaExp_const
+TimeScale.integers_deltaExp_const_zpow
 TimeScale.variationOfConstants
 TimeScale.hasDeltaDerivAt_variationOfConstants
 TimeScale.eq_variationOfConstants_of_hasDeltaDerivAt

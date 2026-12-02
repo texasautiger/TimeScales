@@ -410,7 +410,8 @@ theorem gronwall {y f p : ℝ → ℝ} (hy : T.IsRdContinuous y) (hf : T.IsRdCon
       _ = T.deltaExpReal p t (T.σ τ) * p τ * f τ := by rw [hsemi]
   linarith [hineq t ht ht₀t, hz_bound]
 
-/-- **Gronwall's Inequality (constant bound)**: If `y, p ∈ C_rd(T, ℝ)` with `p ≥ 0` on `T` and
+/-- **Gronwall's Inequality (constant bound, Bohner & Peterson, Corollary 6.7)**:
+If `y, p ∈ C_rd(T, ℝ)` with `p ≥ 0` on `T` and
 `y(t) ≤ c + ∫_{t₀}^t p(τ) * y(τ) Δτ` for all `t ∈ T` with `t₀ ≤ t`, then
 `y(t) ≤ c * e_p(t, t₀)` for all `t ∈ T` with `t₀ ≤ t`. -/
 theorem gronwall_const {y p : ℝ → ℝ} (hy : T.IsRdContinuous y) (hp_rd : T.IsRdContinuous p)

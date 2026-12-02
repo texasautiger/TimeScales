@@ -552,13 +552,14 @@ theorem deltaIntegral_mul_deriv_sigma {𝕂 : Type*} [NontriviallyNormedField �
     [NormedAlgebra ℝ 𝕂] [CompleteSpace 𝕂] [SecondCountableTopology 𝕂]
     [MeasurableSpace 𝕂] [BorelSpace 𝕂]
     {f g f' g' : ℝ → 𝕂}
-    (hfc : ContinuousOn f (T : Set ℝ)) (hgc : ContinuousOn g (T : Set ℝ))
     (hf' : T.IsRdContinuous f') (hg' : T.IsRdContinuous g')
     (hdf : ∀ t ∈ T.kappa, T.HasDeltaDerivAt f (f' t) t)
     (hdg : ∀ t ∈ T.kappa, T.HasDeltaDerivAt g (g' t) t)
     {a b : ℝ} (ha : a ∈ T) (hb : b ∈ T) :
     T.deltaIntegral (fun t ↦ f (T.σ t) * g' t) a b =
       (f b * g b - f a * g a) - T.deltaIntegral (fun t ↦ f' t * g t) a b := by
+  have hfc : ContinuousOn f (T : Set ℝ) := T.continuousOn_of_hasDeltaDerivAt hdf
+  have hgc : ContinuousOn g (T : Set ℝ) := T.continuousOn_of_hasDeltaDerivAt hdg
   have h1 : T.IsRdContinuous (fun t ↦ f' t * g t) :=
     hf'.mul (IsRdContinuous.of_continuousOn hgc)
   have h2 : T.IsRdContinuous (fun t ↦ f (T.σ t) * g' t) :=
@@ -576,13 +577,14 @@ theorem deltaIntegral_mul_deriv {𝕂 : Type*} [NontriviallyNormedField 𝕂]
     [NormedAlgebra ℝ 𝕂] [CompleteSpace 𝕂] [SecondCountableTopology 𝕂]
     [MeasurableSpace 𝕂] [BorelSpace 𝕂]
     {f g f' g' : ℝ → 𝕂}
-    (hfc : ContinuousOn f (T : Set ℝ)) (hgc : ContinuousOn g (T : Set ℝ))
     (hf' : T.IsRdContinuous f') (hg' : T.IsRdContinuous g')
     (hdf : ∀ t ∈ T.kappa, T.HasDeltaDerivAt f (f' t) t)
     (hdg : ∀ t ∈ T.kappa, T.HasDeltaDerivAt g (g' t) t)
     {a b : ℝ} (ha : a ∈ T) (hb : b ∈ T) :
     T.deltaIntegral (fun t ↦ f t * g' t) a b =
       (f b * g b - f a * g a) - T.deltaIntegral (fun t ↦ f' t * g (T.σ t)) a b := by
+  have hfc : ContinuousOn f (T : Set ℝ) := T.continuousOn_of_hasDeltaDerivAt hdf
+  have hgc : ContinuousOn g (T : Set ℝ) := T.continuousOn_of_hasDeltaDerivAt hdg
   have h1 : T.IsRdContinuous (fun t ↦ f t * g' t) :=
     (IsRdContinuous.of_continuousOn hfc).mul hg'
   have h2 : T.IsRdContinuous (fun t ↦ f' t * g (T.σ t)) :=

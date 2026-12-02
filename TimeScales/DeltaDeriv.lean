@@ -364,13 +364,34 @@ theorem HasDeltaDerivAt.const_smul (c : ℝ) (hf : T.HasDeltaDerivAt f f' t) :
         ≤ |c| * (ε / |c| * |T.σ t - s|) := by gcongr
       _ = ε * |T.σ t - s| := by field_simp
 
-/-! ### Mean Value Inequality and Constant Function Theorem -/
+/-! ### Continuity on `T`, Mean Value Inequality, and Constant Function Theorem -/
 
-/-- **Mean Value Inequality on time scales** (cf. Bohner & Peterson, Theorem 1.67):
+/-- If `f` is `Δ`-differentiable at every point of `T^κ`, then `f` is continuous on `T`
+(every point of `T \ T^κ` is an isolated maximum, where `ContinuousWithinAt` holds trivially). -/
+theorem continuousOn_of_hasDeltaDerivAt (T : TimeScale) {f' : ℝ → E}
+    (hf : ∀ t ∈ T.kappa, T.HasDeltaDerivAt f (f' t) t) :
+    ContinuousOn f (T : Set ℝ) := by
+  intro t ht
+  by_cases htk : t ∈ T.kappa
+  · exact (hf t htk).continuousWithinAt ht
+  · rw [T.mem_kappa_iff] at htk
+    push Not at htk
+    obtain ⟨hmax, hnot_ld⟩ := htk ht
+    have hnot_rd : ¬T.IsRightDense t := fun hrd ↦ by
+      obtain ⟨s, hsT, hts⟩ := hrd.exists_gt
+      exact not_lt_of_ge (hmax.2 hsT) hts
+    have hev : ∀ᶠ s in 𝓝[(T : Set ℝ)] t, s = t := by
+      filter_upwards [T.eventually_le_of_not_isRightDense ht hnot_rd,
+        T.eventually_ge_of_not_isLeftDense ht hnot_ld] with s hle hge
+      exact le_antisymm hle hge
+    exact tendsto_const_nhds.congr' (hev.mono fun s hs ↦ by rw [hs])
+
+/-- **Mean Value Inequality on time scales** (Bohner & Peterson, Corollary 1.68, the
+everywhere-`Δ`-differentiable special case of Theorem 1.67):
 if `f` is `Δ`-differentiable on `[a, b) ∩ T` with `‖f^Δ(t)‖ ≤ M` there and continuous within `T`
 at `b` whenever `b` is left-dense, then `‖f b - f a‖ ≤ M * (b - a)`. -/
 theorem norm_sub_le_of_hasDeltaDerivAt (T : TimeScale) {a b M : ℝ} (ha : a ∈ T) (hb : b ∈ T)
-    (hab : a ≤ b) (_hM : 0 ≤ M)
+    (hab : a ≤ b)
     (hderiv : ∀ t ∈ T, a ≤ t → t < b → ∃ f', T.HasDeltaDerivAt f f' t ∧ ‖f'‖ ≤ M)
     (hcont_b : T.IsLeftDense b → ContinuousWithinAt f (T : Set ℝ) b) :
     ‖f b - f a‖ ≤ M * (b - a) := by
@@ -466,7 +487,7 @@ theorem eq_of_hasDeltaDerivAt_zero (T : TimeScale) {a b : ℝ} (ha : a ∈ T) (h
   wlog hab : a ≤ b generalizing a b
   · exact (this hb ha (le_of_not_ge hab)).symm
   have hnorm : ‖f b - f a‖ ≤ 0 * (b - a) := by
-    refine T.norm_sub_le_of_hasDeltaDerivAt ha hb hab le_rfl ?_ ?_
+    refine T.norm_sub_le_of_hasDeltaDerivAt ha hb hab ?_ ?_
     · intro t ht _ htb
       exact ⟨0, h t (T.mem_kappa_of_lt ht hb htb), by simp⟩
     · intro hld

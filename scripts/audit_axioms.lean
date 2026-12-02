@@ -28,6 +28,7 @@ import TimeScales
 #print axioms TimeScale.HasDeltaDerivAt.mul'
 #print axioms TimeScale.HasDeltaDerivAt.inv
 #print axioms TimeScale.HasDeltaDerivAt.div
+#print axioms TimeScale.continuousOn_of_hasDeltaDerivAt
 #print axioms TimeScale.norm_sub_le_of_hasDeltaDerivAt
 #print axioms TimeScale.eq_of_hasDeltaDerivAt_zero
 
@@ -36,9 +37,11 @@ import TimeScales
 #print axioms TimeScale.hasDeltaDerivAt_integers
 #print axioms TimeScale.hasDeltaDerivAt_hIntegers
 #print axioms TimeScale.hasDeltaDerivAt_qNumbers
+#print axioms TimeScale.isRightDense_qClosure_zero
 
 -- Chapter 1.4: Regulated and rd-Continuous Functions
 #print axioms TimeScale.isRdContinuous_mu
+#print axioms TimeScale.isRdContinuous_sigma
 #print axioms TimeScale.IsRdContinuous.sigmaComp
 #print axioms TimeScale.IsRegulated.exists_norm_le_on_Icc
 #print axioms TimeScale.IsRdContinuous.measurable_indicator
@@ -67,6 +70,7 @@ import TimeScales
 #print axioms TimeScale.deltaExpReal_pos
 #print axioms TimeScale.reals_deltaExp_const
 #print axioms TimeScale.integers_deltaExp_const
+#print axioms TimeScale.integers_deltaExp_const_zpow
 
 -- Chapter 2.3–2.4 & 6.1: Variation of Constants & Gronwall's Inequality
 #print axioms TimeScale.hasDeltaDerivAt_variationOfConstants

@@ -27,7 +27,7 @@ only — paired with the **Archive of Formalized Time Scales (AFTS)** community 
 | `TimeScales/Basic.lean` | §1.1 | `TimeScale` (`SetLike TimeScale ℝ`), jump operators `σ` / `ρ`, graininess `μ`, point classifications, truncated set `T^κ`, countability of scattered points |
 | `TimeScales/Induction.lean` | §1.1 (Thm. 1.7) | Time Scale Induction Principle (filter, `ε`-`δ`, interval `[a, b]`, and backward variants) |
 | `TimeScales/DeltaDeriv.lean` | §1.2 (Thms. 1.16, 1.20) | `HasDeltaDerivAt` into arbitrary real normed spaces `E`, `σ`-shift identity, linearity, both symmetric product rules, quotient rule, Mean Value Inequality, Constant Function Theorem |
-| `TimeScales/Examples.lean` | §1.3 | Concrete instances: `ℝ`, `[a, b]`, `ℤ`, `hℤ` (`h > 0`), and `q^ℕ₀` (`q > 1`) |
+| `TimeScales/Examples.lean` | §1.3 | Concrete instances: `ℝ`, `[a, b]`, `ℤ`, `hℤ` (`h > 0`), `q^ℕ₀`, and `q^ℤ ∪ {0}` (`q > 1`) |
 | `TimeScales/RdContinuous.lean` | §1.4 (Thms. 1.60, 1.65) | Regulated and rd-continuous functions (`C_rd`), rd-continuity of `σ` and `μ`, algebraic closure, boundedness on `[a, b] ∩ T`, Borel measurability |
 | `TimeScales/DeltaIntegral.lean` | §1.4 (Thms. 1.74–1.77) | Lebesgue `Δ`-measure `μ_Δ`, `μ_Δ([a, b)) = b - a`, signed `Δ`-integral, FTC Parts I & II, integration by parts, specializations to `ℝ` and `ℤ` |
 | `TimeScales/Regressive.lean` | §2.1–2.2 (Thms. 2.26, 2.46) | Regressive functions `ℛ`, circle operations `⊕` / `⊖`, bundled `AddCommGroup (Regressive T 𝕂)`, positively regressive subgroup `ℛ^+` |

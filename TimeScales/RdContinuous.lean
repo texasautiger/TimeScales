@@ -239,6 +239,10 @@ theorem IsRdContinuous.sigmaComp {α : Type*} [TopologicalSpace α] {T : TimeSca
     obtain ⟨l, hl⟩ := hf.exists_left_limit t hld
     exact ⟨l, hl.comp (T.tendsto_sigma_nhdsWithin_Iio hld)⟩
 
+/-- **Theorem 1.60(ii)**: The forward jump operator `σ` is rd-continuous on `T`. -/
+theorem isRdContinuous_sigma (T : TimeScale) : T.IsRdContinuous T.σ :=
+  (isRdContinuous_id T).sigmaComp
+
 end GraininessAndSigma
 
 section AlgebraicClosure

@@ -500,6 +500,16 @@ theorem integers_deltaExp_const {a : ℂ} (ha : 1 + a ≠ 0) {m n : ℤ} (hmn : 
     rw [hσ, integers.deltaExp_sigma hreg (intCast_mem_integers (m + k)) (intCast_mem_integers m),
       mu_integers, one_smul, ih, pow_succ']
 
+/-- On `T = ℤ`, for `1 + a ≠ 0` and arbitrary `m, n : ℤ`, `e_a(n, m) = (1 + a) ^ (n - m)`
+(Bohner & Peterson, Example 2.35). -/
+theorem integers_deltaExp_const_zpow {a : ℂ} (ha : 1 + a ≠ 0) (m n : ℤ) :
+    integers.deltaExp (fun _ ↦ a) (n : ℝ) (m : ℝ) = (1 + a) ^ (n - m) := by
+  rcases le_total m n with hmn | hnm
+  · rw [integers_deltaExp_const ha hmn, ← zpow_natCast, Int.toNat_of_nonneg (sub_nonneg.mpr hmn)]
+  · rw [← integers.deltaExp_inv (fun _ ↦ a) (m : ℝ) (n : ℝ),
+      integers_deltaExp_const ha hnm, ← zpow_natCast,
+      Int.toNat_of_nonneg (sub_nonneg.mpr hnm), ← zpow_neg, neg_sub]
+
 end Examples
 
 end TimeScale

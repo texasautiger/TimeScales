@@ -105,10 +105,10 @@ and the quotient rule $(f/g)^\ddelta = (f^\ddelta g - f g^\ddelta)/(g g^\sigma)$
 whenever $g(t) g(\sigma(t)) \ne 0$.
 \end{theorem}
 
-\begin{theorem}[Mean Value Inequality and Constant Function Theorem]
+\begin{theorem}[Mean Value Inequality and Constant Function Theorem (Corollary~1.68)]
 \label{thm:mvi}
 \uses{thm:induction, thm:delta_deriv_char}
-\lean{TimeScale.norm_sub_le_of_hasDeltaDerivAt, TimeScale.eq_of_hasDeltaDerivAt_zero, TimeScale.sub_eq_of_hasDeltaDerivAt_eq}
+\lean{TimeScale.continuousOn_of_hasDeltaDerivAt, TimeScale.norm_sub_le_of_hasDeltaDerivAt, TimeScale.eq_of_hasDeltaDerivAt_zero, TimeScale.sub_eq_of_hasDeltaDerivAt_eq}
 \leanok
 If $\|f^\ddelta(t)\| \le M$ for all $t \in [a, b)_{\T}$, then $\|f(b) - f(a)\| \le M(b - a)$.
 In particular, if $f^\ddelta \equiv 0$ on $\Tk$, then $f$ is constant on $\T$.
@@ -116,14 +116,14 @@ In particular, if $f^\ddelta \equiv 0$ on $\Tk$, then $f$ is constant on $\T$.
 
 \section{Canonical Examples (\S 1.3)}
 
-\begin{example}[Standard time scales: $\R$, ${[a, b]}$, $\Z$, $h\Z$, $q^{\N_0}$]
+\begin{example}[Standard time scales: $\R$, ${[a, b]}$, $\Z$, $h\Z$, $q^{\N_0}$, $\overline{q^{\Z}}$]
 \label{ex:canonical_scales}
 \uses{thm:delta_deriv_char}
-\lean{TimeScale.reals, TimeScale.closedIcc, TimeScale.integers, TimeScale.hIntegers, TimeScale.qNumbers, TimeScale.hasDeltaDerivAt_reals_iff, TimeScale.hasDeltaDerivAt_integers, TimeScale.hasDeltaDerivAt_hIntegers, TimeScale.hasDeltaDerivAt_qNumbers}
+\lean{TimeScale.reals, TimeScale.closedIcc, TimeScale.integers, TimeScale.hIntegers, TimeScale.qNumbers, TimeScale.qClosure, TimeScale.isRightDense_qClosure_zero, TimeScale.hasDeltaDerivAt_reals_iff, TimeScale.hasDeltaDerivAt_integers, TimeScale.hasDeltaDerivAt_hIntegers, TimeScale.hasDeltaDerivAt_qNumbers}
 \leanok
 The delta derivative specializes to the ordinary derivative on $\R$, forward difference
 $\Delta f(n) = f(n+1) - f(n)$ on $\Z$, $h$-difference on $h\Z$, and the Jackson
-$q$-derivative on $q^{\N_0}$.
+$q$-derivative on $q^{\N_0}$ and $\overline{q^{\Z}} = q^{\Z} \cup \{0\}$ (where $0$ is a right-dense minimum).
 \end{example}
 
 \section{Rd-Continuity and the Delta Integral (\S 1.4)}
@@ -131,7 +131,7 @@ $q$-derivative on $q^{\N_0}$.
 \begin{definition}[Regulated and rd-continuous functions (Definitions~1.57--1.58)]
 \label{def:rd_cont}
 \uses{def:classification}
-\lean{TimeScale.IsRegulated, TimeScale.IsRdContinuous, TimeScale.isRdContinuous_mu, TimeScale.IsRdContinuous.sigmaComp}
+\lean{TimeScale.IsRegulated, TimeScale.IsRdContinuous, TimeScale.isRdContinuous_mu, TimeScale.isRdContinuous_sigma, TimeScale.IsRdContinuous.sigmaComp}
 \leanok
 A function $f : \R \to E$ is \emph{regulated} if right limits exist at right-dense points and
 left limits exist at left-dense points, and \emph{rd-continuous} ($f \in \Crd(\T, E)$) if it is

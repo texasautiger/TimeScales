@@ -55,7 +55,7 @@ BP_MODULES = [
     (
         "TimeScales/Examples.lean",
         "§1.3",
-        "Concrete time scales ℝ, [a, b], ℤ, hℤ (h > 0), and q^{ℕ₀} (q > 1) recovering classical, difference, and Jackson q-derivatives",
+        "Concrete time scales ℝ, [a, b], ℤ, hℤ (h > 0), q^{ℕ₀}, and q^ℤ ∪ {0} (q > 1) recovering classical, difference, and Jackson q-derivatives",
         "ch01_calculus",
     ),
     (
