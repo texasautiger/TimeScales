@@ -2,7 +2,7 @@
 
 A canonical, versioned Lean 4 / Mathlib formalization of Martin Bohner and Allan Peterson's
 *Dynamic Equations on Time Scales: An Introduction with Applications* (Birkhäuser, 2001),
-covering **Chapters 1 and 2** (plus Gronwall's inequality) with zero `sorry`s and standard axioms
+covering **Chapters 1–4** (plus Gronwall's inequality) with zero `sorry`s and standard axioms
 only — paired with the **Archive of Formalized Time Scales (AFTS)** community portal.
 
 - **Web Portal:** `https://timescales-lean.github.io/TimeScales/`
@@ -13,7 +13,7 @@ only — paired with the **Archive of Formalized Time Scales (AFTS)** community 
 ## Two-Tier Ecosystem
 
 1. **Tier 1 — Core Foundation (`TimeScales`, this repository):** Clean, versioned Lake package for
-   Bohner & Peterson Chapters 1–2, plus the AFTS registry (`papers.yml`), automated verification CI
+   Bohner & Peterson Chapters 1–4, plus the AFTS registry (`papers.yml`), automated verification CI
    gate, opt-in community project scraper (`timescales-lean`), starter template (`template/`),
    browser sandboxes (`examples/live/`), and static portal (`site/`).
 2. **Tier 2 — Individual Formalized Papers:** Independent, author-owned repositories importing
@@ -34,6 +34,17 @@ only — paired with the **Archive of Formalized Time Scales (AFTS)** community 
 | `TimeScales/Regressive.lean` | §2.1–2.2 (Thms. 2.26, 2.46) | Regressive functions `ℛ`, circle operations `⊕` / `⊖`, bundled `AddCommGroup (Regressive T 𝕂)`, positively regressive subgroup `ℛ^+` |
 | `TimeScales/Exponential.lean` | §2.2 (Thms. 2.33, 2.36, 2.48) | Hilger cylinder transformation `ξ_h`, generalized exponential `e_p(t, t₀)`, IVP existence & uniqueness, algebraic identities, positivity on `ℛ^+` |
 | `TimeScales/LinearEquations.lean` | §2.3–2.4, §6.1 (Thms. 2.74, 2.77, 6.4) | Variation of constants for `y^Δ = p y + f` and adjoint `y^Δ = -p y^σ + f`, Gronwall's inequality |
+| `TimeScales/TaylorMonomials.lean` | §1.6 | Taylor monomials, bounds and continuity |
+| `TimeScales/SecondOrder/` | §3.1–3.9 | Second-order equations, Wronskians, hyperbolic and trigonometric functions, reduction of order, factoring, variation of parameters and annihilators |
+| `TimeScales/Laplace/` | §3.10 | Laplace transforms and convolution |
+| `TimeScales/SelfAdjoint/` | §4.1–4.5 | Self-adjoint equations, oscillation, boundary value problems and Sturm–Liouville eigenvalues |
+
+The Chapter 3–4 formalizations and blueprint prose were contributed by John M. Davis
+([@texasautiger](https://github.com/texasautiger)), adapted from
+[`BP-Ch3-lean` at `33c943b`](https://github.com/texasautiger/BP-Ch3-lean/tree/33c943bf023aa3bede5d2c5c8134974e73c929a9)
+and [`BP-Ch4-lean` at `5e074cf`](https://github.com/texasautiger/BP-Ch4-lean/tree/5e074cfd10bfbafde3b8eb17cd8ce1e930919dcd).
+See [formalization notes](FORMALIZATION_NOTES.md) for corrections, assumptions, and omissions;
+for example, Chapter 3's Theorem 3.4 establishes uniqueness, while its existence result is deferred.
 
 ## Building, Auditing & Local Portal Preview
 

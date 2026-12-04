@@ -1,0 +1,392 @@
+% Blueprint for: M. Bohner, A. Peterson, "Dynamic Equations on Time Scales: An Introduction
+% with Applications", Birkhauser 2001, Chapter 4 (Self-Adjoint Equations).
+% Adapted from the Chapter 4 blueprint by John M. Davis (@texasautiger).
+% Add \leanok to a statement's proof once the Lean proof is sorry-free.
+
+\chapter{Self-adjoint equations (\S 4.1)}
+
+Throughout, $\T$ is a time scale, functions are real-valued, $p, q \in \Crd$, $p \neq 0$ on
+$\T$ and $1/p \in \Crd$ (the last condition is implicit in the book; see the notes), and $\T^{\kappa^2} = \{t \in \T^\kappa : \sigma(t) \in \T^\kappa\}$.
+
+\begin{definition}[The operator $L$, the domain $\mathbb{D}$, solutions]
+\label{def:L}
+\lean{BPCh4.SelfAdjointHyp, BPCh4.quasiDeriv, BPCh4.IsInD, BPCh4.L, BPCh4.IsSolution,
+  BPCh4.IsSolutionOn}
+\leanok
+$Lx = (p x^\ddelta)^\ddelta + q x^\sigma$. $x \in \mathbb{D}$ if $x^\ddelta$ exists on
+$\T^\kappa$, $p x^\ddelta$ is continuous on $\T^\kappa$, and $(p x^\ddelta)^\ddelta$ exists on
+$\T^{\kappa^2}$ and is rd-continuous. A solution of $Lx = f$ is an $x \in \mathbb{D}$ with
+$Lx = f$ on $\T^{\kappa^2}$. (The book asks for continuity of $x^\ddelta$; see the notes.)
+\end{definition}
+
+\begin{theorem}[Exercise 4.1]
+\label{thm:4_1}
+\lean{BPCh4.IsInD.linear_comb, BPCh4.L_linear_comb, BPCh4.IsSolution.linear_comb,
+  BPCh4.IsSolution.sub, BPCh4.IsSolution.add_homogeneous, BPCh4.IsSolution.isSolutionOn}
+\uses{def:L}
+$L$ is linear on $\mathbb{D}$.
+\end{theorem}
+\begin{proof}
+\leanok
+Linearity of the $\ddelta$-derivative.
+\end{proof}
+
+\begin{theorem}[Existence and uniqueness, Theorem 4.5]
+\label{thm:4_5}
+\lean{BPCh4.IsSolution.eq_of_initial, BPCh4.exists_isSolution, BPCh4.existsUnique_isSolution,
+  BPCh4.IsSolutionOn.eq_of_initial}
+\uses{def:L}
+For $f \in \Crd$, $t_0 \in \T^\kappa$ and $x_0, x_0' \in \R$ the problem $Lx = f$,
+$x(t_0) = x_0$, $x^\ddelta(t_0) = x_0'$ has a unique solution on $\T$.
+\end{theorem}
+\begin{proof}
+\leanok
+Write $Lx = f$ as a system for $(x, y)$, $y = p x^\ddelta$: $x^\ddelta = y/p$,
+$y^\ddelta = -q(x + \mu y/p) + f$. Uniqueness: a Gronwall estimate for the difference, with
+forward and backward induction on $\T$ (at left-scattered points the system matrix
+$I + \mu A$ has determinant $1$). Forward existence on $[t_0, b]$: Picard iteration in the
+norm $\sup \|X(t)\| / e_{2C}(t, t_0)$. Backward existence: for $a < t_0$ the map from data at
+$a$ to data at $t_0$ is linear and injective, hence onto.
+\end{proof}
+
+\begin{theorem}[Theorems 4.12 and 4.17]
+\label{thm:4_12}
+\lean{BPCh4.selfAdjointCoeff, BPCh4.one_add_mu_mul_selfAdjointCoeff,
+  BPCh4.isRegressive_selfAdjointCoeff, BPCh4.selfAdjoint_form,
+  BPCh4.deltaExpReal_sigma_selfAdjointCoeff, BPCh4.selfAdjoint_form_sigma}
+\uses{def:L}
+If $1 - a\mu + b\mu^2 \neq 0$ and $\alpha = (a - \mu b)/(1 - a\mu + b\mu^2)$, then with
+$p = e_\alpha(\cdot, t_0)$, $q = e_\alpha^\sigma(\cdot, t_0) b$,
+$Lx = e_\alpha^\sigma(\cdot, t_0)(x^{\ddelta\ddelta} + a x^\ddelta + b x)$. If $\alpha \in \Reg$,
+then with $p = e_\alpha(\cdot, t_0)$, $q = bp$,
+$Lx = e_\alpha(\cdot, t_0)(x^{\ddelta\ddelta} + \alpha x^{\ddelta\sigma} + b x^\sigma)$.
+\end{theorem}
+\begin{proof}
+\leanok
+$x = x^\sigma - \mu x^\ddelta$, $1 + \mu\alpha = 1/(1 - a\mu + b\mu^2)$ and the product rule.
+\end{proof}
+
+\begin{theorem}[Prüfer transformation, Theorem 4.19]
+\label{thm:4_19}
+\lean{BPCh4.sq_add_quasiDeriv_sq_pos, BPCh4.exists_prufer, BPCh4.prufer}
+\uses{thm:4_5}
+For a nontrivial solution, $\varrho = \sqrt{x^2 + (px^\ddelta)^2} > 0$, and $S = x/\varrho$,
+$C = px^\ddelta/\varrho$ satisfy (4.11), (4.12).
+\end{theorem}
+\begin{proof}
+\leanok
+Product rule applied to $x = \varrho S$ and $px^\ddelta = \varrho C$ gives (4.13), (4.14);
+combine with $S^2 + C^2 = 1$.
+\end{proof}
+
+\begin{definition}[Wronskian, Lagrange bracket, Definitions 4.27 and 4.29]
+\label{def:wronskian4}
+\lean{BPCh4.wronskian, BPCh4.lagrangeBracket}
+\leanok
+$W(x, y) = x y^\ddelta - x^\ddelta y$ and $\{x; y\} = p W(x, y)$.
+\end{definition}
+
+\begin{theorem}[Lemma 4.28, Lagrange identity 4.30, Abel 4.31, 4.32, Green 4.94]
+\label{thm:4_30}
+\lean{BPCh4.wronskian_eq_sigma, BPCh4.lagrangeBracket_eq, BPCh4.lagrange_identity, BPCh4.abel,
+  BPCh4.lagrangeBracket_const, BPCh4.wronskian_eq_zero_or_ne_zero,
+  BPCh4.IsSolution.eq_linear_comb, BPCh4.green_identity}
+\uses{def:wronskian4, thm:4_5}
+$W(x, y) = x^\sigma y^\ddelta - x^\ddelta y^\sigma$; $x^\sigma Ly - y^\sigma Lx = \{x; y\}^\ddelta$;
+for solutions $\{x; y\}$ is constant; integrating gives Green's theorem.
+\end{theorem}
+\begin{proof}
+\leanok
+Product rule; constancy from a zero derivative.
+\end{proof}
+
+\begin{definition}[Cauchy function, Definition 4.21]
+\label{def:cauchy}
+\lean{BPCh4.IsCauchyFunction, BPCh4.cauchyFormula}
+\leanok
+\uses{def:L}
+For $s \in \T^\kappa$, $x(\cdot, s)$ solves $Lx = 0$, $x(\sigma(s), s) = 0$ and
+$x^\ddelta(\sigma(s), s) = 1/p(\sigma(s))$ when $\sigma(s) \in \T^\kappa$.
+\end{definition}
+
+\begin{theorem}[Theorem 4.33, Example 4.22, Exercise 4.34]
+\label{thm:4_33}
+\lean{BPCh4.isCauchyFunction_cauchyFormula, BPCh4.IsCauchyFunction.unique,
+  BPCh4.IsCauchyFunction.eq_cauchyFormula, BPCh4.exists_isCauchyFunction,
+  BPCh4.isCauchyFunction_integral_inv, BPCh4.isCauchyFunction_sub_sigma,
+  BPCh4.fundamental_integral_inv}
+\uses{def:cauchy, thm:4_30}
+$x(t, s) = (u(\sigma(s)) v(t) - v(\sigma(s)) u(t)) / (p(s) W(u, v)(s))$; for $q = 0$,
+$x(t, s) = \int_{\sigma(s)}^t \ddelta\tau/p(\tau)$.
+\end{theorem}
+\begin{proof}
+\leanok
+Abel's formula gives the initial derivative; uniqueness by Theorem 4.5.
+\end{proof}
+
+\begin{theorem}[Variation of constants, comparison, Theorems 4.24 and 4.26]
+\label{thm:4_24}
+\lean{BPCh4.variationOfConstants, BPCh4.comparison_ivp}
+\uses{thm:4_33}
+$x(t) = \int_a^t x(t, s) f(s) \ddelta s$ solves $Lx = f$, $x(a) = x^\ddelta(a) = 0$. If
+$x(t, s) \ge 0$ for $t \ge \sigma(s)$, then $Lu \ge Lv$, equal data at $a$ give $u \ge v$ on
+$[a, \sigma^2(b)]$.
+\end{theorem}
+\begin{proof}
+\leanok
+By Theorem 4.33 the integral is $(v \int u^\sigma f - u \int v^\sigma f)/C$; product rule.
+\end{proof}
+
+\chapter{The Riccati equation and oscillation (\S 4.2)}
+
+\begin{definition}[Generalized zeros, disconjugacy, Riccati operator]
+\label{def:genzero}
+\lean{BPCh4.HasGenZeroAt, BPCh4.IsGenZeroIn, BPCh4.IsDisconjugateOn, BPCh4.riccati,
+  BPCh4.IsRiccatiSolution, BPCh4.riccatiSubst}
+\leanok
+\uses{def:L}
+$x$ has a generalized zero at $t$ if $x(t) = 0$ or $t$ is left-scattered and
+$p(\rho(t)) x(\rho(t)) x(t) < 0$. $Rz = z^\ddelta + q + z^2/(p + \mu z)$.
+\end{definition}
+
+\begin{theorem}[Theorems 4.36, 4.42, 4.43]
+\label{thm:4_36}
+\lean{BPCh4.principal_solution_pos, BPCh4.p_add_mu_mul_riccatiSubst,
+  BPCh4.riccati_of_no_genZero, BPCh4.p_add_mu_mul_pos_of_no_genZero,
+  BPCh4.exists_pos_solution_iff_riccati, BPCh4.L_eq_sigma_mul_riccati}
+\uses{def:genzero, thm:4_5}
+For $p > 0$, the principal solution at $a$ of a disconjugate equation satisfies
+$p x x^\sigma > 0$ on $(a, b]^\kappa$. $z = px^\ddelta/x$ solves $Rz = 0$; $p + \mu z > 0$ when $p > 0$; $Lx = x^\sigma Rz$; for
+$p > 0$, (4.1) has a positive solution iff $Rz = 0$ has a solution with $p + \mu z > 0$.
+\end{theorem}
+\begin{proof}
+\leanok
+Quotient rule; for the converse take $x = e_{z/p}(\cdot, t_0)$.
+\end{proof}
+
+\begin{definition}[Oscillation, Definition 4.44]
+\label{def:osc}
+\lean{BPCh4.IsGenZeroFrom, BPCh4.IsOscillatory}
+\leanok
+\uses{def:genzero}
+Every nontrivial solution has infinitely many generalized zeros in $[a, \infty)$.
+\end{definition}
+
+\begin{theorem}[Theorems 4.45, 4.46, 4.51, Corollaries 4.47, 4.50]
+\label{thm:4_45}
+\lean{BPCh4.exists_pos_solution_of_not_oscillatory, BPCh4.wintner,
+  BPCh4.oscillatory_of_integral_ge, BPCh4.integral_lt_of_not_oscillatory,
+  BPCh4.oscillatory_of_seq, BPCh4.oscillatory_of_seq_mu}
+\uses{def:osc, thm:4_36}
+Oscillation criteria of Wintner and Erbe--Peterson type.
+\end{theorem}
+\begin{proof}
+\leanok
+Integrate the Riccati equation and use $p + \mu z > 0$.
+\end{proof}
+
+\chapter{Disconjugacy (\S 4.3)}
+
+\begin{definition}[$\mathcal{A}$, $\mathcal{F}$, positive definiteness, Definition 4.54]
+\label{def:quad}
+\lean{BPCh4.IsPiecewiseC1rd, BPCh4.IsAdmissible, BPCh4.quadFunctional, BPCh4.IsPosDefOn}
+\leanok
+$\mathcal{F}(u) = \int_a^{\sigma^2(b)} (p (u^\ddelta)^2 - q (u^\sigma)^2) \ddelta t$ on
+$\mathcal{A} = \{u \in C^1_{\mathrm{prd}} : u(a) = u(\sigma^2(b)) = 0\}$.
+\end{definition}
+
+\begin{theorem}[Theorem 4.53]
+\label{thm:4_53}
+\lean{BPCh4.exists_pos_of_disconjugate, BPCh4.disconjugate_of_pos,
+  BPCh4.disconjugate_iff_exists_pos}
+\uses{def:genzero, thm:4_30}
+For $p > 0$: disconjugacy on $[a, \sigma^2(b)]$ iff a positive solution exists there.
+A solution positive on $[c, d]$ with $c \in \T$ gives disconjugacy on $[c, d]$.
+\end{theorem}
+\begin{proof}
+\leanok
+$u + v$ with $u(a) = 0$, $v(\sigma^2(b)) = 0$; conversely $(v/u)^\ddelta = C/(p u u^\sigma)$ is
+of one sign.
+\end{proof}
+
+\begin{theorem}[Picone 4.55, Theorem 4.56, Jacobi 4.57, Exercise 4.58]
+\label{thm:4_57}
+\lean{BPCh4.picone, BPCh4.quadFunctional_cutoff, BPCh4.jacobi, BPCh4.disconjugate_q_zero}
+\uses{def:quad, thm:4_53, thm:4_36}
+$(zu^2)^\ddelta = p(u^\ddelta)^2 - q(u^\sigma)^2 - (zu^\sigma - (p + \mu z)u^\ddelta)^2/(p + \mu z)$;
+for $p > 0$, disconjugacy on $[a, \sigma^2(b)]$ iff $\mathcal{F}$ is positive definite.
+\end{theorem}
+\begin{proof}
+\leanok
+Integrate Picone's identity over the partition of $u$; conversely use the cut-off function
+of Theorem 4.56.
+\end{proof}
+
+\begin{definition}[End of $\T$]
+\label{def:end}
+\lean{BPCh4.HasLeftDenseEnd, BPCh4.endFilter, BPCh4.BeforeEnd}
+\leanok
+$\omega = \sup \T$, with $\rho(\omega) = \omega$ if $\omega < \infty$; limits along $\T$.
+\end{definition}
+
+\begin{theorem}[Pólya 4.59, Trench 4.60, recessive solutions 4.61, Leighton--Wintner 4.64]
+\label{thm:4_59}
+\lean{BPCh4.polya_factorization, BPCh4.polya_factorization_pos, BPCh4.trench_factorization,
+  BPCh4.exists_recessive, BPCh4.leighton_wintner}
+\uses{def:end, thm:4_53, def:osc}
+Factorizations $Lx = \rho_1^\sigma\{\rho_2(\rho_1 x)^\ddelta\}^\ddelta$ and their consequences
+(for Theorems 4.60 and 4.61, with $a < \omega$).
+\end{theorem}
+\begin{proof}
+\leanok
+Lagrange identity with $u$; Trench's modification of $\rho_2$ by $\int_t^\omega 1/\rho_2$.
+\end{proof}
+
+\chapter{Boundary value problems and Green's functions (\S 4.4)}
+
+\begin{definition}[Boundary operators, Green's functions, disfocality]
+\label{def:bvp}
+\lean{BPCh4.HasOnlyTrivialSolution, BPCh4.IsGreenFunction, BPCh4.bcLeft, BPCh4.bcRight,
+  BPCh4.greenFun, BPCh4.HasGenZeroDerivAt, BPCh4.IsDisfocalOn}
+\leanok
+\uses{def:L}
+$\alpha x(a) - \beta x^\ddelta(a) = 0$, $\gamma x(\sigma^2(b)) + \delta x^\ddelta(\sigma(b)) = 0$.
+\end{definition}
+
+\begin{theorem}[Theorems 4.67, 4.70, 4.73; Exercises 4.69, 4.71, 4.72]
+\label{thm:4_70}
+\lean{BPCh4.bvp_existsUnique, BPCh4.hasOnlyTrivial_q_zero_iff, BPCh4.isGreenFunction_greenFun,
+  BPCh4.greenFun_jump, BPCh4.L_greenFun_isolated, BPCh4.isGreenFunction_phi_psi,
+  BPCh4.green_symm}
+\uses{def:bvp, thm:4_24}
+Unique solvability and the Green's function of the general two point problem.
+\end{theorem}
+\begin{proof}
+\leanok
+Linear algebra on a fundamental system; variation of constants. All boundary operators are
+written as $c_1 x(a) + c_2 x^\ddelta(a) + c_3 x(\sigma^2(b)) + c_4 x^\ddelta(\sigma(b))$, and
+$U(\cdot, s) = U(a, s) u + U^\ddelta(a, s) v$ with coefficients from Cramer's rule.
+\end{proof}
+
+\begin{theorem}[Corollaries 4.74--4.76, 4.82--4.84; Theorems 4.80, 4.81; Corollary 4.86]
+\label{thm:4_74}
+\lean{BPCh4.isGreenFunction_conjugate, BPCh4.isGreenFunction_conjugate_q_zero,
+  BPCh4.isGreenFunction_conjugate_one, BPCh4.greenFun_conjugate_neg,
+  BPCh4.comparison_conjugate, BPCh4.isGreenFunction_focal, BPCh4.isGreenFunction_focal_q_zero,
+  BPCh4.isGreenFunction_focal_one, BPCh4.comparison_focal}
+\uses{thm:4_70, thm:4_53}
+Conjugate and focal problems, sign of the Green's function (Theorem 4.80 for
+$a < \sigma^2(b)$), comparison theorems.
+\end{theorem}
+\begin{proof}
+\leanok
+Specialize Theorems 4.70 and 4.73; signs from disconjugacy (disfocality). For Corollary 4.86,
+the solution $\psi$ with $\psi(\sigma(b)) = 1$, $\psi^\ddelta(\sigma(b)) = 0$ has no
+generalized zeros by disfocality, and the solution $\varphi$ with $\varphi(a) = 0$,
+$\varphi^\ddelta(a) = 1$ is positive on $(a, \sigma^2(b)]$ by reduction of order.
+\end{proof}
+
+\begin{theorem}[Periodic problems, Definition 4.87, Theorems 4.88, 4.89]
+\label{thm:4_88}
+\lean{BPCh4.IsPeriodic, BPCh4.bcPeriodic₁, BPCh4.bcPeriodic₂, BPCh4.periodic_existsUnique,
+  BPCh4.isGreenFunction_periodic}
+\uses{thm:4_70}
+Unique solvability and Green's function of the periodic problem.
+\end{theorem}
+\begin{proof}
+\leanok
+As for Theorems 4.67 and 4.70.
+\end{proof}
+
+\chapter{Eigenvalue problems (\S 4.5)}
+
+\begin{definition}[Sturm--Liouville problem, Definitions 4.92, 4.93]
+\label{def:sl}
+\lean{BPCh4.SLProblem, BPCh4.SLProblem.Ra, BPCh4.SLProblem.Rb,
+  BPCh4.SLProblem.IsEigenfunction, BPCh4.SLProblem.IsEigenvalue, BPCh4.SLProblem.inner,
+  BPCh4.SLProblem.norm, BPCh4.SLProblem.sol, BPCh4.SLProblem.charFun,
+  BPCh4.SLProblem.genZeros, BPCh4.SLProblem.zeroCount, BPCh4.SLProblem.dirichlet,
+  BPCh4.SLProblem.lambdaStar}
+\leanok
+\uses{def:L, thm:4_5}
+$x^{\ddelta\ddelta} + q x^\sigma + \lambda x^\sigma = 0$,
+$\alpha x(\rho(a)) + \beta x^\ddelta(\rho(a)) = 0$, $\gamma x(b) + \delta x^\ddelta(b) = 0$.
+\end{definition}
+
+\begin{theorem}[Theorems 4.95, 4.96, Lemmas 4.97, 4.99, Theorem 4.100]
+\label{thm:4_95}
+\lean{BPCh4.SLProblem.isEigenvalue_iff, BPCh4.SLProblem.IsEigenfunction.eq_smul,
+  BPCh4.SLProblem.inner_sigma_eq_zero, BPCh4.SLProblem.hasDerivAt_sol,
+  BPCh4.SLProblem.isolated, BPCh4.SLProblem.zeroCount_limsup, BPCh4.SLProblem.lemma_4_99_i,
+  BPCh4.SLProblem.lemma_4_99_ii, BPCh4.SLProblem.lemma_4_99_iii, BPCh4.SLProblem.lemma_4_99_iv,
+  BPCh4.SLProblem.lemma_4_99_v, BPCh4.SLProblem.lemma_4_99_vi, BPCh4.SLProblem.zeroCount_atBot,
+  BPCh4.SLProblem.charFun_atBot}
+\uses{def:sl, thm:4_30, def:genzero}
+Characterization by $A(\lambda) = 0$, simplicity, orthogonality, monotonicity in $\lambda$, and
+the behavior as $\lambda \to -\infty$ (Theorem 4.100 with the exception
+$\beta = \alpha\mu(\rho(a))$, $\delta = 0$, $\sigma(a) = b$, where $A \equiv \mu(a)$).
+\end{theorem}
+\begin{proof}
+\leanok
+Green's theorem; continuous and differentiable dependence on $\lambda$ (variation of constants).
+Lemma 4.97 by induction along $[a, b]$ for the count of generalized zeros in $(a, s]$.
+Theorem 4.100 directly from a starting point where $x(\cdot, \nu) \ge 0$, $x^\ddelta(\cdot, \nu)
+\ge 0$ for all sufficiently negative $\nu$; Lemma 4.99 (vi) follows.
+\end{proof}
+
+\begin{theorem}[Picone identities, Theorems 4.101, 4.102]
+\label{thm:4_101}
+\lean{BPCh4.SLProblem.picone, BPCh4.SLProblem.extended_picone,
+  BPCh4.SLProblem.extended_picone_le}
+\uses{def:sl, thm:4_30}
+$[y x^\dagger W(y, x)]^\ddelta = -y^\sigma\{L(y) + \lambda y^\sigma\} - (xx^\sigma)^\dagger W^2(y, x)$
+and its integrated, extended form.
+\end{theorem}
+\begin{proof}
+\leanok
+Lagrange identity; L'Hôpital's rule at right-dense common zeros (a bound for $y/x$ near a
+simple zero of $x$). The extended identity integrates Picone's identity and expands
+$\langle L(X) + \lambda X^\sigma, X^\sigma\rangle$ with Green's theorem and orthonormality.
+\end{proof}
+
+\begin{theorem}[Theorems 4.103, 4.104, 4.106--4.108]
+\label{thm:4_106}
+\lean{BPCh4.SLProblem.IsKthEigenvalue, BPCh4.SLProblem.rayleigh,
+  BPCh4.SLProblem.zeroCount_eq, BPCh4.SLProblem.dirichlet_le_rayleigh,
+  BPCh4.SLProblem.finite_eigenvalues_le, BPCh4.SLProblem.eigCount_eq_add_jump,
+  BPCh4.SLProblem.oscillation, BPCh4.SLProblem.comparison,
+  BPCh4.SLProblem.picone_bound, BPCh4.SLProblem.rayleigh_principle}
+\uses{thm:4_95, thm:4_101}
+Oscillation theorem, comparison theorem, and Rayleigh's principle.
+\end{theorem}
+\begin{proof}
+\leanok
+Theorem 4.103: $n(\lambda)$ and the number of eigenvalues of (4.52) below $\lambda$ are both left
+continuous, jump by one exactly after the zeros of $x(b, \cdot)$ (Lemma 4.97 and its lower
+counterpart, with the sign from Theorem 4.96), and vanish near $-\infty$; a real induction
+shows they agree. For $\delta \neq 0$ the eigenvalues of (4.51) and (4.52) interlace, since
+$(x(b, \lambda), x^\ddelta(b, \lambda))$ turns clockwise; this gives Theorems 4.106 and 4.107.
+Theorems 4.104 and 4.108: the extended Picone identity with $\beta_\nu$ chosen from the
+invertible matrix $Z^*$ (its kernel is trivial by the identity with $y = 0$).
+\end{proof}
+
+\begin{theorem}[Theorem 4.105]
+\label{thm:4_105}
+\lean{BPCh4.SLProblem.defect, BPCh4.SLProblem.encard_dirichlet,
+  BPCh4.SLProblem.encard_robin, BPCh4.SLProblem.encard_robin_top,
+  BPCh4.SLProblem.encard_eigenvalues}
+\leanok
+\uses{thm:4_106}
+The number of eigenvalues of (4.51) is $|[a, b]| - \operatorname{def}(\beta - \alpha
+\mu(\rho(a))) - \operatorname{def} \delta$.
+\end{theorem}
+\begin{proof}
+\leanok
+For (4.52): the upper bound $|E| \le |[a, b]| - 1 - \operatorname{def}(\beta - \alpha
+\mu(\rho(a)))$ counts the generalized zeros of the eigenfunctions (Theorem 4.103). For the lower
+bound, Theorem 4.104 is applied to test functions $y = c_0 x(\cdot, 0) + \sum_p c_p Y_p$, where
+$L(Y_p)$ is a Lagrange basis polynomial at points $p \in [\rho(a), b)$ and $Y_p$ has zero initial
+values at $\rho(a)$; $y^\sigma = 0$ forces all $c_p = 0$. For $\delta \neq 0$, the interlacing gives
+$|F| = |E| + j(\lambda)$ above all eigenvalues, and $j(\lambda) = 0$ would bound every large
+$\lambda$ by a Rayleigh quotient (generalized Picone bound).
+\end{proof}
