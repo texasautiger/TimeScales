@@ -53,6 +53,64 @@ papers:
         pages   = {1--20}
       }
 
+  - id: AFTS-2026-002
+    title: "Dynamic Equations on Time Scales, Chapter 3: Second Order Linear Equations"
+    authors:
+      - "Martin Bohner"
+      - "Allan Peterson"
+    venue: "Dynamic Equations on Time Scales: An Introduction with Applications, Birkhäuser, Boston, 2001, Chapter 3"
+    year: 2026
+    status: in-review
+    paper_url: "https://link.springer.com/book/10.1007/978-1-4612-0201-1"
+    repo_url: "https://github.com/texasautiger/BP-Ch3-lean"
+    commit: "33c943bf023aa3bede5d2c5c8134974e73c929a9"
+    blueprint_url: "https://texasautiger.github.io/BP-Ch3-lean/blueprint/"
+    docs_url: "https://texasautiger.github.io/BP-Ch3-lean/docs/"
+    doi: "10.1007/978-1-4612-0201-1"
+    code_license: "Apache-2.0"
+    text_license: "CC-BY-4.0"
+    lean_version: "v4.36.0"
+    timescales_version: "0.1.0"
+    summary: >
+      Lean 4 formalization of Chapter 3 of Bohner and Peterson (Sections 3.1–3.10):
+      Wronskians, Abel's theorem and uniqueness for $L_2 y = 0$; constant coefficient
+      equations and the time scale functions $\cosh_p, \sinh_p, \cos_p, \sin_p$; reduction of
+      order; factoring; Pospíšil's functions; Euler–Cauchy equations; variation of parameters;
+      annihilators; and the Laplace transform, including the shifting theorem, the convolution
+      theorem for every kernel $e_\alpha, \cosh_\alpha, \sinh_\alpha, \cos_\alpha, \sin_\alpha,
+      h_k$, and all twelve convolution formulas of Theorem 3.112. Theorem 1.117 (the Leibniz
+      rule for $\int_a^t f(t, r)\,\Delta r$) and the Taylor monomials $h_k$ of §1.6 are
+      formalized along the way.
+    notes: >
+      Every stated result is verified with 0 sorrys and standard axioms only (16 Lean
+      modules, about 5,000 lines). Theorem 3.4 is proved in its uniqueness form; existence
+      (Corollary 5.90) is deferred. The formalization corrected the following points of the
+      printed text (details in FORMALIZATION_NOTES.md): (1) Theorem 3.34: the Wronskian is
+      $e_{\mu\alpha^2/4-\alpha}(\cdot, t_0)$ (Abel's theorem), not $e_{\mu\alpha^2/4}(\cdot, t_0)$.
+      (2) Theorem 3.112 (ix)–(x) hold as printed only on $\mathbb{R}$ (they fail on $\mathbb{Z}$
+      at $t = 2$); the general form replaces $t\cos_\alpha(t,0)/2$ by
+      $\frac14\big(e_{i\alpha}(t,0)\int_0^t \frac{\Delta s}{1+i\alpha\mu}
+      + e_{-i\alpha}(t,0)\int_0^t \frac{\Delta s}{1-i\alpha\mu}\big)$; parts (vi)–(viii) need
+      $\alpha^2 \ne \beta^2$. (3) Theorem 1.117 assumes continuity of $f$ at $(t,t)$, which
+      fails for the book's own application $f(t,s) = h_k(t,\sigma(s))g(s)$ at right-scattered,
+      left-dense $t$; it is proved assuming continuity only where $\sigma(t) = t$ and local
+      boundedness elsewhere, with the printed form as a corollary. The $h_k$ cases of
+      Theorem 3.106 and Corollary 3.110 are then proved from Theorem 1.117 and
+      $h_m * h_n = h_{m+n+1}$ instead of the Chapter 5 results the book cites.
+      (4) The initial point of the IVP formulas in Theorems 3.16, 3.24, 3.32, 3.34 is taken in
+      $T^\kappa$, and Abel's theorems take $t_0 \in T^{\kappa^2}$. (5) The "suitable
+      assumptions" of §3.10 are explicit limit hypotheses along $t \in T$, and inputs are
+      rd-continuous rather than regulated.
+    bibtex: |
+      @book{bohner2001dynamic,
+        author    = {Bohner, Martin and Peterson, Allan},
+        title     = {Dynamic Equations on Time Scales: An Introduction with Applications},
+        publisher = {Birkh{\"a}user},
+        address   = {Boston},
+        year      = {2001},
+        doi       = {10.1007/978-1-4612-0201-1}
+      }
+
   - id: AFTS-2026-003
     title: "Dynamic Equations on Time Scales, Chapter 4: Self-Adjoint Equations"
     authors:
