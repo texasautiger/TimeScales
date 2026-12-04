@@ -30,6 +30,7 @@ only — paired with the **Archive of Formalized Time Scales (AFTS)** community 
 | `TimeScales/Examples.lean` | §1.3 | Concrete instances: `ℝ`, `[a, b]`, `ℤ`, `hℤ` (`h > 0`), `q^ℕ₀`, and `q^ℤ ∪ {0}` (`q > 1`) |
 | `TimeScales/RdContinuous.lean` | §1.4 (Thms. 1.60, 1.65) | Regulated and rd-continuous functions (`C_rd`), rd-continuity of `σ` and `μ`, algebraic closure, boundedness on `[a, b] ∩ T`, Borel measurability |
 | `TimeScales/DeltaIntegral.lean` | §1.4 (Thms. 1.74–1.77) | Lebesgue `Δ`-measure `μ_Δ`, `μ_Δ([a, b)) = b - a`, signed `Δ`-integral, FTC Parts I & II, integration by parts, specializations to `ℝ` and `ℤ` |
+| `TimeScales/Leibniz.lean` | §1.7 (Thm. 1.117, Ex. 1.118) | Differentiating `∫_a^t f(t, r) Δr` and `∫_t^b f(t, r) Δr` in `t` (time scale Leibniz rule), with the printed hypotheses and a weaker form |
 | `TimeScales/Regressive.lean` | §2.1–2.2 (Thms. 2.26, 2.46) | Regressive functions `ℛ`, circle operations `⊕` / `⊖`, bundled `AddCommGroup (Regressive T 𝕂)`, positively regressive subgroup `ℛ^+` |
 | `TimeScales/Exponential.lean` | §2.2 (Thms. 2.33, 2.36, 2.48) | Hilger cylinder transformation `ξ_h`, generalized exponential `e_p(t, t₀)`, IVP existence & uniqueness, algebraic identities, positivity on `ℛ^+` |
 | `TimeScales/LinearEquations.lean` | §2.3–2.4, §6.1 (Thms. 2.74, 2.77, 6.4) | Variation of constants for `y^Δ = p y + f` and adjoint `y^Δ = -p y^σ + f`, Gronwall's inequality |

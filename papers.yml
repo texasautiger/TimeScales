@@ -110,3 +110,63 @@ papers:
         year      = {2001},
         doi       = {10.1007/978-1-4612-0201-1}
       }
+
+  - id: AFTS-2026-003
+    title: "Dynamic Equations on Time Scales, Chapter 4: Self-Adjoint Equations"
+    authors:
+      - "Martin Bohner"
+      - "Allan Peterson"
+    venue: "Dynamic Equations on Time Scales: An Introduction with Applications, Birkhäuser, Boston, 2001, Chapter 4"
+    year: 2026
+    status: in-review
+    paper_url: "https://link.springer.com/book/10.1007/978-1-4612-0201-1"
+    repo_url: "https://github.com/texasautiger/BP-Ch4-lean"
+    commit: "5e074cfd10bfbafde3b8eb17cd8ce1e930919dcd"
+    blueprint_url: "https://texasautiger.github.io/BP-Ch4-lean/blueprint/"
+    docs_url: "https://texasautiger.github.io/BP-Ch4-lean/docs/"
+    doi: "10.1007/978-1-4612-0201-1"
+    code_license: "Apache-2.0"
+    text_license: "CC-BY-4.0"
+    lean_version: "v4.36.0"
+    timescales_version: "0.1.0"
+    summary: >
+      Lean 4 formalization of Chapter 4 of Bohner and Peterson (Sections 4.1–4.5) for the
+      self-adjoint operator $Lx = (p x^\Delta)^\Delta + q x^\sigma$: existence and uniqueness
+      for initial value problems, Lagrange's identity, Abel's formula, Prüfer transformation,
+      Cauchy functions and variation of parameters; generalized zeros, the Riccati equation,
+      Sturm separation and comparison, oscillation criteria; disconjugacy, the Reid roundabout
+      and Jacobi theorems, Pólya and Trench factorizations, recessive solutions and the
+      Leighton–Wintner theorem; two point and periodic boundary value problems with Green's
+      functions and comparison theorems; and the Sturm–Liouville eigenvalue problem, including
+      Picone's identity, the oscillation theorem, Rayleigh's principle, and Theorem 4.105 on the
+      number of eigenvalues, $|[a, b]| - \operatorname{def}(\beta - \alpha\mu(\rho(a)))
+      - \operatorname{def}\delta$.
+    notes: >
+      Every stated result is verified with 0 sorrys and standard axioms only (17 Lean
+      modules, about 11,700 lines), building on the Chapter 3 formalization. Functions are
+      real-valued. The formalization corrected the following points of the printed text
+      (details in FORMALIZATION_NOTES.md): (1) Theorem 4.5 (existence) needs $1/p$
+      rd-continuous, not only $p \in C_{rd}$ with $p \ne 0$; on $T = [-1, 0] \cup \{1\}$ with
+      $p(t) = -t$ ($t < 0$), $p(0) = 1$ the initial value problem has no solution.
+      (2) The Riccati inequality $p + \mu z > 0$ (Theorems 4.36, 4.43), $p u u^\sigma > 0$ in
+      Theorem 4.59, and positivity of the principal solution need $p > 0$. (3) The symmetry of
+      Theorem 4.73 is $G(\sigma(t), s) = G(\sigma(s), t)$. (4) Theorem 4.80 needs
+      $a < \sigma^2(b)$, and $G < 0$ only holds where $\sigma(s) < \sigma^2(b)$. (5) Theorem 4.100
+      ($A(\lambda) \to \infty$) fails if $\beta = \alpha\mu(\rho(a))$, $\delta = 0$ and
+      $\sigma(a) = b$; $A(\lambda) = \mu(a)$ then. (6) Theorem 4.103 is proved by comparing the
+      jumps of both counts instead of the matrix $Z^*$, Theorem 4.104 also proves that the
+      $(k+1)$-st eigenvalue exists, and Theorem 4.105, stated without proof in the book, is
+      proved with Lagrange-polynomial test functions and the interlacing of the eigenvalues of
+      the problem and its Dirichlet comparison problem. Several formulas lost in the text
+      extract, including (4.11), (4.12), (4.23) and problem (4.51), were rebuilt from their
+      proofs and uses. Exercise 4.10, Example 4.11 and the numerical examples are not
+      formalized.
+    bibtex: |
+      @book{bohner2001dynamic,
+        author    = {Bohner, Martin and Peterson, Allan},
+        title     = {Dynamic Equations on Time Scales: An Introduction with Applications},
+        publisher = {Birkh{\"a}user},
+        address   = {Boston},
+        year      = {2001},
+        doi       = {10.1007/978-1-4612-0201-1}
+      }
