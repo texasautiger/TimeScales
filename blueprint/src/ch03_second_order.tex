@@ -1,0 +1,630 @@
+% Blueprint for: M. Bohner, A. Peterson, "Dynamic Equations on Time Scales: An Introduction
+% with Applications", Birkhauser 2001, Chapter 3 (Second Order Linear Equations).
+% Adapted from the Chapter 3 blueprint by John M. Davis (@texasautiger).
+% Add \leanok to a statement's proof once the Lean proof is sorry-free.
+
+\chapter{Second order equations and Wronskians (\S 3.1)}
+
+Throughout, $\T$ is a time scale, functions are complex-valued, and $\T^{\kappa^2}$ denotes the
+set of $t \in \T^\kappa$ with $\sigma(t) \in \T^\kappa$. When $\T$ is unbounded above,
+$\T^{\kappa^2} = \T^\kappa = \T$.
+
+\begin{definition}[$\T^{\kappa^2}$, twice differentiable, $L_2$]
+\label{def:L2}
+\lean{BPCh3.kappa2, BPCh3.IsTwiceDeltaDiff, BPCh3.L2, BPCh3.IsSolution}
+\leanok
+$L_2 y = y^{\ddelta\ddelta} + p(t) y^\ddelta + q(t) y$, and $y$ solves $L_2 y = f$ if $y^\ddelta$
+exists on $\T^\kappa$, $y^{\ddelta\ddelta}$ exists on $\T^{\kappa^2}$ and $L_2 y = f$ there.
+\end{definition}
+
+\begin{definition}[Regressive equation, Definition 3.3]
+\label{def:regressive_eq}
+\lean{BPCh3.IsRegressiveEq}
+\leanok
+\uses{def:L2}
+$L_2 y = f$ is regressive if $p, q, f \in \Crd$ and $1 - \mu p + \mu^2 q \neq 0$ on $\T^\kappa$.
+\end{definition}
+
+\begin{theorem}[Superposition, Theorem 3.1 and Exercise 3.2]
+\label{thm:3_1}
+\lean{BPCh3.L2_linear_comb, BPCh3.IsSolution.linear_comb, BPCh3.IsSolution.add_homogeneous}
+\uses{def:L2}
+\leanok
+$L_2$ is linear; combinations of solutions of $L_2 y = 0$ are solutions; a homogeneous solution
+plus a solution of $L_2 y = f$ solves $L_2 y = f$.
+\end{theorem}
+\begin{proof}
+\leanok
+Linearity of the $\ddelta$-derivative.
+\end{proof}
+
+\begin{theorem}[Uniqueness, Theorem 3.4]
+\label{thm:3_4}
+\lean{BPCh3.IsSolution.eq_of_initial}
+\uses{def:regressive_eq}
+\leanok
+If $L_2 y = f$ is regressive, two solutions with the same $y(t_0)$, $y^\ddelta(t_0)$ at
+$t_0 \in \T^{\kappa^2}$ agree on $\T^\kappa$. (The book takes this, together with existence,
+from Corollary 5.90. Existence is deferred to a later phase.)
+\end{theorem}
+\begin{proof}
+\leanok
+Let $w = y - z$ and $V = (w, w^\ddelta)$, so $\|V^\ddelta\| \le (1 + |p| + |q|)\|V\|$ on
+$\T^{\kappa^2}$. Induction on $\T$ forward from $t_0$: at right-scattered points
+$V^\sigma = V + \mu V^\ddelta$; at right-dense points the mean value inequality on a short
+interval forces $V = 0$; left-dense points follow by continuity. Backward induction is the same,
+except at left-scattered points, where regressivity (3.2) solves the $2 \times 2$ system for
+$V(\rho(t))$ uniquely.
+\end{proof}
+
+\begin{definition}[Wronskian, fundamental system, Definition 3.5]
+\label{def:wronskian}
+\lean{BPCh3.wronskian, BPCh3.IsFundamentalSystem}
+\leanok
+\uses{def:L2}
+$W(y_1, y_2) = y_1 y_2^\ddelta - y_1^\ddelta y_2$; two solutions of $L_2 y = 0$ form a fundamental
+system if $W \neq 0$ on $\T^\kappa$.
+\end{definition}
+
+\begin{lemma}[Example 3.6]
+\label{lem:3_6}
+\lean{BPCh3.wronskian_eq_div_mu}
+\uses{def:wronskian}
+\leanok
+If $\mu(t) \neq 0$ then $W(t) = \bigl(y_1(t) y_2^\sigma(t) - y_1^\sigma(t) y_2(t)\bigr)/\mu(t)$.
+\end{lemma}
+\begin{proof}
+\leanok
+$f^\ddelta(t) = (f^\sigma(t) - f(t))/\mu(t)$ at right-scattered $t$.
+\end{proof}
+
+\begin{theorem}[General solution, Theorem 3.7 and Exercise 3.8]
+\label{thm:3_7}
+\lean{BPCh3.IsFundamentalSystem.general_solution, BPCh3.IsFundamentalSystem.ivp_solution}
+\uses{def:wronskian, thm:3_1, thm:3_4}
+\leanok
+If $y_1, y_2$ is a fundamental system, every solution of $L_2 y = 0$ is $\alpha y_1 + \beta y_2$,
+and the IVP $y(t_0) = y_0$, $y^\ddelta(t_0) = y_0'$ is solved by Cramer's rule.
+\end{theorem}
+\begin{proof}
+\leanok
+Solve the linear system (3.4) and apply Theorem 3.4.
+\end{proof}
+
+\begin{lemma}[Lemma 3.9]
+\label{lem:3_9}
+\lean{BPCh3.wronskian_eq_sigma, BPCh3.hasDeltaDerivAt_wronskian,
+  BPCh3.hasDeltaDerivAt_wronskian_of_isSolution}
+\uses{def:wronskian}
+\leanok
+(i) $W = y_1^\sigma y_2^\ddelta - y_1^\ddelta y_2^\sigma$;
+(ii) $W^\ddelta = y_1^\sigma y_2^{\ddelta\ddelta} - y_1^{\ddelta\ddelta} y_2^\sigma$;
+(iii) for solutions of $L_2 y = 0$, $W^\ddelta = (-p + \mu q) W$.
+\end{lemma}
+\begin{proof}
+\leanok
+$f^\sigma = f + \mu f^\ddelta$ and the product rule.
+\end{proof}
+
+\begin{theorem}[Abel's Theorem, Theorem 3.10]
+\label{thm:abel}
+\lean{BPCh3.abel}
+\uses{lem:3_9, def:regressive_eq}
+\leanok
+$W(t) = e_{-p + \mu q}(t, t_0) W(t_0)$.
+\end{theorem}
+\begin{proof}
+\leanok
+By Lemma 3.9 (iii), $W$ solves $W^\ddelta = (-p + \mu q) W$; regressivity (3.2) says
+$-p + \mu q \in \Reg$; apply Theorem 2.62.
+\end{proof}
+
+\begin{definition}[Equation (3.6), Definition 3.11]
+\label{def:sigma_eq}
+\lean{BPCh3.IsSolutionSigma, BPCh3.IsRegressiveSigmaEq}
+\leanok
+\uses{def:L2}
+$x^{\ddelta\ddelta} + p(t) x^{\ddelta\sigma} + q(t) x^\sigma = 0$, regressive if $p \in \Reg$ and
+$q \in \Crd$.
+\end{definition}
+
+\begin{theorem}[Theorem 3.12]
+\label{thm:3_12}
+\lean{BPCh3.isSolutionSigma_iff, BPCh3.isSolution_iff_isSolutionSigma}
+\uses{def:sigma_eq, def:regressive_eq}
+\leanok
+Regressive equations of the forms (3.1) and (3.6) can be converted into each other.
+\end{theorem}
+\begin{proof}
+\leanok
+Expand $x^\sigma = x + \mu x^\ddelta$ and $x^{\ddelta\sigma} = x^\ddelta + \mu x^{\ddelta\ddelta}$.
+\end{proof}
+
+\begin{theorem}[Abel's Theorem for (3.6), Theorem 3.13; Corollary 3.14]
+\label{thm:abel_sigma}
+\lean{BPCh3.abel_sigma, BPCh3.wronskian_const}
+\uses{thm:3_12, lem:3_9}
+\leanok
+$W(t) = W(t_0) e_{\cminus p}(t, t_0)$; in particular $W$ is constant when $p = 0$.
+\end{theorem}
+\begin{proof}
+\leanok
+$W^\ddelta = -p W^\sigma$; apply Theorem 2.71.
+\end{proof}
+
+\chapter{Constant coefficients (\S 3.2--3.3)}
+
+\begin{definition}[Hyperbolic and trigonometric functions, Definitions 3.17 and 3.25]
+\label{def:hyp_trig}
+\lean{BPCh3.coshΔ, BPCh3.sinhΔ, BPCh3.cosΔ, BPCh3.sinΔ}
+\leanok
+$\cosh_p = (e_p + e_{-p})/2$, $\sinh_p = (e_p - e_{-p})/2$,
+$\cos_p = (e_{ip} + e_{-ip})/2$, $\sin_p = (e_{ip} - e_{-ip})/(2i)$.
+\end{definition}
+
+\begin{lemma}[Exercise 3.15]
+\label{lem:3_15}
+\lean{BPCh3.isRegressiveEq_const_iff}
+\uses{def:regressive_eq}
+\leanok
+(3.8) is regressive iff both characteristic roots are regressive.
+\end{lemma}
+\begin{proof}
+\leanok
+$(1 + \lambda_1\mu)(1 + \lambda_2\mu) = 1 - \alpha\mu + \beta\mu^2$.
+\end{proof}
+
+\begin{theorem}[Theorem 3.16]
+\label{thm:3_16}
+\lean{BPCh3.fundamental_deltaExp}
+\uses{lem:3_15, thm:3_7}
+\leanok
+For distinct roots, $e_{\lambda_1}, e_{\lambda_2}$ form a fundamental system of (3.8), with
+$W = (\lambda_2 - \lambda_1) e_{\lambda_1 \cplus \lambda_2}$.
+\end{theorem}
+\begin{proof}
+\leanok
+$e_\lambda^{\ddelta\ddelta} + \alpha e_\lambda^\ddelta + \beta e_\lambda = (\lambda^2 + \alpha\lambda +
+\beta) e_\lambda$; then Theorem 3.7.
+\end{proof}
+
+\begin{lemma}[Lemma 3.18]
+\label{lem:3_18}
+\lean{BPCh3.hasDeltaDerivAt_coshΔ, BPCh3.coshΔ_sq_sub_sinhΔ_sq}
+\uses{def:hyp_trig}
+\leanok
+$\cosh_p^\ddelta = p \sinh_p$, $\sinh_p^\ddelta = p\cosh_p$,
+$\cosh_p^2 - \sinh_p^2 = e_{-\mu p^2}$.
+\end{lemma}
+\begin{proof}
+\leanok
+$e_p e_{-p} = e_{p \cplus (-p)} = e_{-\mu p^2}$.
+\end{proof}
+
+\begin{theorem}[Exercise 3.20 and Theorem 3.21]
+\label{thm:3_21}
+\lean{BPCh3.isSolution_coshΔ, BPCh3.fundamental_coshΔ_sinhΔ}
+\uses{lem:3_18, thm:3_7}
+\leanok
+$\cosh_\gamma, \sinh_\gamma$ form a fundamental system of $y^{\ddelta\ddelta} - \gamma^2 y = 0$.
+\end{theorem}
+\begin{proof}
+\leanok
+Lemma 3.18; $W(t_0) = \gamma$.
+\end{proof}
+
+\begin{theorem}[Theorem 3.24]
+\label{thm:3_24}
+\lean{BPCh3.fundamental_coshΔ_mul_deltaExp}
+\uses{thm:3_16, lem:3_18}
+\leanok
+For $\alpha^2 - 4\beta > 0$: $e_p\cosh_{q/(1+\mu p)}$, $e_p\sinh_{q/(1+\mu p)}$ form a
+fundamental system with Wronskian $q e_{\mu\beta - \alpha}$.
+\end{theorem}
+\begin{proof}
+\leanok
+$p \cplus \pm q/(1 + \mu p) = p \pm q$ and Theorem 3.16.
+\end{proof}
+
+\begin{lemma}[Lemma 3.26]
+\label{lem:3_26}
+\lean{BPCh3.hasDeltaDerivAt_cosΔ, BPCh3.cosΔ_sq_add_sinΔ_sq}
+\uses{def:hyp_trig}
+\leanok
+$\cos_p^\ddelta = -p \sin_p$, $\sin_p^\ddelta = p \cos_p$, $\cos_p^2 + \sin_p^2 = e_{\mu p^2}$.
+\end{lemma}
+\begin{proof}
+\leanok
+As for Lemma 3.18.
+\end{proof}
+
+\begin{theorem}[Theorems 3.31 and 3.32]
+\label{thm:3_32}
+\lean{BPCh3.fundamental_cosΔ_sinΔ, BPCh3.fundamental_cosΔ_mul_deltaExp}
+\uses{lem:3_26, thm:3_16}
+\leanok
+$\cos_\gamma, \sin_\gamma$ form a fundamental system of $y^{\ddelta\ddelta} + \gamma^2 y = 0$; for
+$\alpha^2 - 4\beta < 0$, $e_p \cos_{q/(1+\mu p)}$, $e_p\sin_{q/(1+\mu p)}$ form a fundamental
+system of (3.8).
+\end{theorem}
+\begin{proof}
+\leanok
+As for Theorems 3.21 and 3.24 (Exercise 3.33).
+\end{proof}
+
+\begin{theorem}[Reduction of order, Theorem 3.34]
+\label{thm:3_34}
+\lean{BPCh3.fundamental_reductionOfOrder}
+\uses{thm:3_7, thm:abel}
+\leanok
+For a double root $p = -\alpha/2 \in \Reg$, $e_p$ and $e_p\int_{t_0}^t \frac{\ddelta\tau}{1 +
+p\mu(\tau)}$ form a fundamental system of (3.8), with Wronskian $e_{\mu\beta - \alpha}$. (The
+printed Wronskian $e_{\mu\alpha^2/4}$ disagrees with Abel's theorem; on $\T = \R$ it is $1$
+instead of $e^{-\alpha(t - t_0)}$.)
+\end{theorem}
+\begin{proof}
+\leanok
+Substitute $y = v e_p$ (Exercise 3.35).
+\end{proof}
+
+\begin{example}[Examples 3.37 and 3.38]
+\label{ex:3_37}
+\lean{BPCh3.reals_reductionOfOrder, BPCh3.integers_reductionOfOrder}
+\uses{def:L2}
+\leanok
+On $\R$, $t e^{pt}$ solves $y'' - 2py' + p^2 y = 0$; on $\Z$, $t(1+p)^t$ solves
+$\ddelta^2 y - 2p\ddelta y + p^2 y = 0$.
+\end{example}
+\begin{proof}
+\leanok
+Direct computation.
+\end{proof}
+
+\chapter{Variable coefficients (\S 3.4--3.7)}
+
+\begin{theorem}[Factoring, Theorem 3.43]
+\label{thm:3_43}
+\lean{BPCh3.factored_form, BPCh3.factored_form_const}
+\uses{def:L2}
+\leanok
+If $a = p^\sigma + q$, $b = pq - p^\ddelta$ (or $p$ constant, $a = p + q$, $b = pq$), then
+$y^{\ddelta\ddelta} - a y^\ddelta + b y = (y^\ddelta - py)^\ddelta - q(y^\ddelta - py)$.
+\end{theorem}
+\begin{proof}
+\leanok
+Product rule.
+\end{proof}
+
+\begin{definition}[$z^{\langle 2 \rangle}$]
+\label{def:angleSq}
+\lean{BPCh3.angleSq}
+\leanok
+$z^{\langle 2 \rangle} = z^2/(1 + \mu z) = -z(\cminus z)$.
+\end{definition}
+
+\begin{theorem}[Theorem 3.45]
+\label{thm:3_45}
+\lean{BPCh3.general_solution_angleSq}
+\uses{def:angleSq, def:sigma_eq, thm:abel_sigma, thm:3_12, thm:3_4}
+\leanok
+The general solution of $x^{\ddelta\ddelta} - q^{\langle 2 \rangle} x^\sigma = 0$ is
+$\alpha e_q + \beta e_q \int_{t_0}^t \frac{e_q^2(t_0, \tau)}{1 + q\mu(\tau)}\ddelta\tau$.
+\end{theorem}
+\begin{proof}
+\leanok
+Reduction of order with the constant Wronskian of Corollary 3.14.
+\end{proof}
+
+\begin{theorem}[Theorems 3.49 and 3.50]
+\label{thm:3_49}
+\lean{BPCh3.isSolutionSigma_deltaExp_of_riccati, BPCh3.ivp_solution_of_riccati}
+\uses{def:angleSq, def:sigma_eq, thm:abel_sigma}
+\leanok
+If $z \in \Reg$ solves $z^\ddelta + z^{\langle 2 \rangle} + p z^\sigma + q = 0$, then $e_z$ solves
+(3.6), and the IVP for (3.6) is solved by
+$e_z(t, t_0)\bigl[x_0 + (x_0' - x_0 z(t_0)) \int_{t_0}^t \frac{e_{z \cplus z \cplus p}(t_0, \tau)}
+{1 + \mu(\tau) z(\tau)}\ddelta\tau\bigr]$.
+\end{theorem}
+\begin{proof}
+\leanok
+Direct computation, then reduction of order via Theorem 3.13.
+\end{proof}
+
+\begin{lemma}[Lemma 3.52]
+\label{lem:3_52}
+\lean{BPCh3.Cond331, BPCh3.pospisil_lemma}
+\uses{def:angleSq}
+\leanok
+Under (3.31) $2p + \mu(p^2 - q^2) = 0$: $[1 + \mu(p+q)][1 + \mu(p-q)] = 1$, $p \pm q \in \Reg$,
+$(p \pm q)^{\langle 2 \rangle} = q^2 - p^2$, $(p - q)\cplus(p + q) = 0$, $\cminus(p - q) = p + q$.
+\end{lemma}
+\begin{proof}
+\leanok
+Expand.
+\end{proof}
+
+\begin{definition}[Definitions 3.54 and 3.60]
+\label{def:ch_sh}
+\lean{BPCh3.chΔ, BPCh3.shΔ, BPCh3.cΔ, BPCh3.sΔ, BPCh3.Cond334}
+\leanok
+$\mathrm{ch}_{pq} = (e_{p+q} + e_{p-q})/2$, $\mathrm{sh}_{pq} = (e_{p+q} - e_{p-q})/2$,
+$\mathrm{c}_{pq} = (e_{p+iq} + e_{p-iq})/2$, $\mathrm{s}_{pq} = (e_{p+iq} - e_{p-iq})/(2i)$.
+\end{definition}
+
+\begin{theorem}[Theorem 3.53, Lemma 3.55, Theorem 3.56]
+\label{thm:3_53}
+\lean{BPCh3.pospisil_solutions, BPCh3.hasDeltaDerivAt_chΔ, BPCh3.chΔ_sq_sub_shΔ_sq,
+  BPCh3.pospisil_ivp}
+\uses{lem:3_52, def:ch_sh, def:sigma_eq}
+\leanok
+$e_{p \mp q}$ solve $x^{\ddelta\ddelta} = (p^\ddelta - p^2 + q^2)x^\sigma$ with Wronskian $2q$;
+$\mathrm{ch}_{pq}^\ddelta = p\,\mathrm{ch}_{pq} + q\,\mathrm{sh}_{pq}$,
+$\mathrm{sh}_{pq}^\ddelta = q\,\mathrm{ch}_{pq} + p\,\mathrm{sh}_{pq}$,
+$\mathrm{ch}_{pq}^2 - \mathrm{sh}_{pq}^2 = 1$; and the IVP is solved by
+$x_0\mathrm{ch}_{pq} + \frac{x_0' - p(t_0)x_0}{q}\mathrm{sh}_{pq}$.
+\end{theorem}
+\begin{proof}
+\leanok
+Lemma 3.52 and Theorem 2.36.
+\end{proof}
+
+\begin{theorem}[Theorem 3.58]
+\label{thm:3_58}
+\lean{BPCh3.fundamental_deltaExp_circleMinus}
+\uses{def:angleSq, def:sigma_eq}
+\leanok
+If $a$ and $\cminus a$ are different and have the same derivative, $e_a$ and $e_{\cminus a}$ solve
+$x^{\ddelta\ddelta} = (a^\ddelta + a^{\langle 2 \rangle})x^\sigma$.
+\end{theorem}
+\begin{proof}
+\leanok
+$(\cminus a)^{\langle 2 \rangle} = a^{\langle 2 \rangle}$.
+\end{proof}
+
+\begin{lemma}[Lemma 3.61]
+\label{lem:3_61}
+\lean{BPCh3.hasDeltaDerivAt_cΔ, BPCh3.cΔ_sq_add_sΔ_sq}
+\uses{def:ch_sh}
+\leanok
+Under (3.34) $2p + \mu(p^2 + q^2) = 0$: $\mathrm{c}_{pq}^\ddelta = p\,\mathrm{c}_{pq} -
+q\,\mathrm{s}_{pq}$, $\mathrm{s}_{pq}^\ddelta = q\,\mathrm{c}_{pq} + p\,\mathrm{s}_{pq}$,
+$\mathrm{c}_{pq}^2 + \mathrm{s}_{pq}^2 = 1$.
+\end{lemma}
+\begin{proof}
+\leanok
+As for Lemma 3.55 with $q$ replaced by $iq$ (Exercise 3.62).
+\end{proof}
+
+\begin{theorem}[Euler--Cauchy, Theorems 3.63 and 3.66]
+\label{thm:euler_cauchy}
+\lean{BPCh3.eulerCauchy_fundamental, BPCh3.eulerCauchy_double_root}
+\uses{def:wronskian, thm:3_7, thm:abel}
+\leanok
+On $\T \subseteq (0, \infty)$, $e_{\lambda_1/t}, e_{\lambda_2/t}$ form a fundamental system of
+$t\sigma(t) y^{\ddelta\ddelta} + a t y^\ddelta + b y = 0$ for distinct roots of
+$\lambda^2 + (a - 1)\lambda + b = 0$; for a double root $\alpha$, $e_{\alpha/t}$ and
+$e_{\alpha/t}\int_{t_0}^t \frac{\ddelta\tau}{\tau + \alpha\mu(\tau)}$.
+\end{theorem}
+\begin{proof}
+\leanok
+$t y^\ddelta = \lambda y$ for $y = e_{\lambda/t}$; reduction of order for the double root.
+\end{proof}
+
+\chapter{Variation of parameters and annihilators (\S 3.8--3.9)}
+
+\begin{theorem}[Variation of Parameters, Theorem 3.73]
+\label{thm:vop}
+\lean{BPCh3.variationOfParameters}
+\uses{thm:3_7, lem:3_9}
+\leanok
+$y(t) = \alpha_0 y_1(t) + \beta_0 y_2(t) + \int_{t_0}^t \frac{y_1(\sigma(\tau)) y_2(t) -
+y_2(\sigma(\tau)) y_1(t)}{W(\sigma(\tau))} g(\tau)\ddelta\tau$ solves $L_2 y = g$ with the given
+initial data.
+\end{theorem}
+\begin{proof}
+\leanok
+Write the integral as $y_2(t) A(t) - y_1(t) B(t)$ with $A, B$ antiderivatives of
+$y_i^\sigma g / W^\sigma$ and differentiate twice; the integrands are rd-continuous by Abel's
+theorem.
+\end{proof}
+
+\begin{definition}[Annihilators, Definition 3.77]
+\label{def:annihilator}
+\lean{BPCh3.iterDeltaDeriv, BPCh3.CanBeAnnihilated}
+\leanok
+$f$ can be annihilated if $(a_n D^n + \dots + a_0 I) f = 0$ for constants not all zero.
+\end{definition}
+
+\begin{lemma}[Exercise 3.79, Example 3.78, Table 3.1]
+\label{lem:annihilator}
+\lean{BPCh3.annihilator_comm, BPCh3.annihilate_deltaExp, BPCh3.annihilate_sinΔ_cosΔ}
+\uses{def:annihilator, lem:3_26}
+\leanok
+$(D - \alpha I)(D - \beta I) = (D - \beta I)(D - \alpha I)$; $D - aI$ annihilates $e_a$;
+$D^2 + a^2 I$ annihilates $\sin_a$, $\cos_a$.
+\end{lemma}
+\begin{proof}
+\leanok
+Linearity of $D$; Lemma 3.26.
+\end{proof}
+
+\chapter{The Laplace transform (\S 3.10)}
+
+\begin{definition}[Taylor monomials, \S 1.6]
+\label{def:taylor}
+\lean{BPCh3.taylorMono}
+\leanok
+$h_0 = 1$, $h_{k+1}(t, s) = \int_s^t h_k(\tau, s)\ddelta\tau$.
+\end{definition}
+
+\begin{lemma}
+\label{lem:taylor_deriv}
+\lean{BPCh3.hasDeltaDerivAt_taylorMono}
+\uses{def:taylor}
+\leanok
+$h_{k+1}^\ddelta(t, s) = h_k(t, s)$.
+\end{lemma}
+\begin{proof}
+\leanok
+Theorem 1.74, since each $h_k(\cdot, s)$ is continuous on $\T$.
+\end{proof}
+
+\begin{lemma}[Bounds for $h_k$]
+\label{lem:taylor_bounds}
+\lean{BPCh3.norm_taylorMono_le, BPCh3.norm_taylorMono_sub_le,
+  BPCh3.exists_lipschitz_taylorMono_right, BPCh3.continuousOn_taylorMono_right,
+  BPCh3.isRdContinuous_taylorMono_sigma}
+\uses{def:taylor}
+\leanok
+$|h_k(t, s)| \le |t - s|^k$; $h_k$ is locally Lipschitz in each variable on $\T$; hence
+$s \mapsto h_k(t, \sigma(s))$ is rd-continuous.
+\end{lemma}
+\begin{proof}
+\leanok
+Induction on $k$, writing differences of $h_{k+1}$ as $\Delta$-integrals of $h_k$.
+\end{proof}
+
+\begin{theorem}[Theorem 1.117, Exercise 1.118]
+\label{thm:leibniz}
+\lean{TimeScale.hasDeltaDerivAt_deltaIntegral_fixed, TimeScale.hasDeltaDerivAt_deltaIntegral_diag,
+  TimeScale.hasDeltaDerivAt_deltaIntegral_param, TimeScale.hasDeltaDerivAt_deltaIntegral_param_left,
+  TimeScale.hasDeltaDerivAt_deltaIntegral_param_of_continuousWithinAt,
+  TimeScale.hasDeltaDerivAt_deltaIntegral_param_left_of_continuousWithinAt}
+\leanok
+If the $\Delta$-difference quotients of $f(\cdot, r)$ at $t$ converge to $f^\ddelta(t, r)$
+uniformly in $r$, and $f$ is bounded near $(t, t)$ and continuous there when $\sigma(t) = t$, then
+$\big(\int_a^t f(t, r)\ddelta r\big)^\ddelta = \int_a^t f^\ddelta(t, r)\ddelta r + f(\sigma(t), t)$
+and $\big(\int_t^b f(t, r)\ddelta r\big)^\ddelta = \int_t^b f^\ddelta(t, r)\ddelta r -
+f(\sigma(t), t)$. (The book assumes continuity at $(t, t)$ in all cases.)
+\end{theorem}
+\begin{proof}
+\leanok
+Split $\int_a^s f(s, \cdot) = \int_a^t f(s, \cdot) + \int_t^s f(s, \cdot)$. The first term is
+a parameter integral over a fixed interval; for the second, use
+$\int_t^{\sigma(t)} f(\sigma(t), \cdot) = \mu(t) f(\sigma(t), t)$ and, at right-dense $t$, the
+continuity of $f$ at $(t, t)$.
+\end{proof}
+
+\begin{definition}[Laplace transform, Definition 3.82]
+\label{def:laplace}
+\lean{BPCh3.IsT0, BPCh3.laplaceKernel, BPCh3.HasLaplace, BPCh3.laplace}
+\leanok
+$\Lap\{x\}(z) = \int_0^\infty x(t) e_{\cminus z}(\sigma(t), 0)\ddelta t$ on $\T_0$.
+\end{definition}
+
+\begin{theorem}[Theorem 3.84, Lemma 3.85, Example 3.86]
+\label{thm:laplace_basic}
+\lean{BPCh3.HasLaplace.linear, BPCh3.deltaExp_circleMinus_sigma, BPCh3.hasLaplace_one}
+\uses{def:laplace}
+\leanok
+$\Lap$ is linear; $e_{\cminus z}(\sigma(t), 0) = -\frac{(\cminus z)(t)}{z} e_{\cminus z}(t, 0)$;
+$\Lap\{1\}(z) = 1/z$.
+\end{theorem}
+\begin{proof}
+\leanok
+Theorem 2.36 (ii).
+\end{proof}
+
+\begin{theorem}[Theorems 3.87, 3.89, Exercise 3.88]
+\label{thm:laplace_deriv}
+\lean{BPCh3.HasLaplace.deltaDeriv, BPCh3.HasLaplace.deltaDeriv_two,
+  BPCh3.HasLaplace.deltaIntegral}
+\uses{thm:laplace_basic}
+\leanok
+$\Lap\{x^\ddelta\} = z\Lap\{x\} - x(0)$, $\Lap\{x^{\ddelta\ddelta}\} = z^2\Lap\{x\} - zx(0) -
+x^\ddelta(0)$, $\Lap\{\int_0^t x\} = \Lap\{x\}/z$.
+\end{theorem}
+\begin{proof}
+\leanok
+Integration by parts (Theorem 1.77).
+\end{proof}
+
+\begin{theorem}[Theorem 3.90, Example 3.91]
+\label{thm:laplace_table}
+\lean{BPCh3.hasLaplace_taylorMono, BPCh3.hasLaplace_deltaExp}
+\uses{thm:laplace_deriv, lem:taylor_deriv}
+\leanok
+$\Lap\{h_k(\cdot, 0)\}(z) = 1/z^{k+1}$ and $\Lap\{e_\alpha(\cdot, 0)\}(z) = 1/(z - \alpha)$.
+\end{theorem}
+\begin{proof}
+\leanok
+Induction on $k$ with Theorem 3.89; Lemma 3.85.
+\end{proof}
+
+\begin{theorem}[Shifting Theorem, Theorem 3.99]
+\label{thm:shifting}
+\lean{BPCh3.ShiftHyp, BPCh3.shifting}
+\uses{thm:laplace_deriv, thm:3_32, thm:3_24}
+\leanok
+$\Lap\{e_\alpha \sin_{\beta/(1+\mu\alpha)}\} = \frac{\beta}{(z-\alpha)^2 + \beta^2}$ and the three
+companion formulas.
+\end{theorem}
+\begin{proof}
+\leanok
+$e_\alpha\sin_{\beta/(1+\mu\alpha)}$ solves $x^{\ddelta\ddelta} - 2\alpha x^\ddelta + (\alpha^2 +
+\beta^2) x = 0$; transform with Exercise 3.88.
+\end{proof}
+
+\begin{definition}[Convolution, Definition 3.104]
+\label{def:conv}
+\lean{BPCh3.Kernel, BPCh3.Kernel.eval, BPCh3.Kernel.Admissible, BPCh3.conv}
+\leanok
+\uses{def:hyp_trig, def:taylor}
+$(f * g)(t) = \int_0^t f(t, \sigma(s)) g(s)\ddelta s$ for $f \in \{e_\alpha, \cosh_\alpha,
+\sinh_\alpha, \cos_\alpha, \sin_\alpha, h_k\}$.
+\end{definition}
+
+\begin{lemma}[Convolution with $h_k$]
+\label{lem:conv_taylor}
+\lean{BPCh3.hasDeltaDerivAt_conv_taylorMono_succ, BPCh3.conv_taylorMono_succ_eq,
+  BPCh3.hasLaplace_conv_taylorMono, BPCh3.conv_taylorMono_taylorMono,
+  BPCh3.conv_taylorMono_deltaExp}
+\uses{def:conv, thm:leibniz, lem:taylor_bounds, thm:laplace_deriv, thm:3_112}
+\leanok
+$(h_{k+1} * g)^\ddelta = h_k * g$ and $(h_0 * g)(t) = \int_0^t g$; hence
+$\Lap\{h_k * g\} = \Lap\{g\}/z^{k+1}$, $h_m * h_n = h_{m+n+1}$ and $h_k * e_\alpha = e_\alpha * h_k$.
+\end{lemma}
+\begin{proof}
+\leanok
+Theorem 1.117 (i) with $f(t, s) = h_{k+1}(t, \sigma(s)) g(s)$, using $h_{k+1}(t, t) = 0$; then
+Theorem 3.89 by induction on $k$; and for $e_\alpha$, both sides equal the right-hand side of
+Theorem 3.112 (iii).
+\end{proof}
+
+\begin{theorem}[Convolution Theorem, Theorem 3.106; Corollary 3.110]
+\label{thm:convolution}
+\lean{BPCh3.hasLaplace_conv, BPCh3.conv_comm, BPCh3.hasLaplace_conv_exp, BPCh3.conv_comm_exp}
+\uses{def:conv, thm:laplace_deriv, thm:laplace_table, lem:conv_taylor}
+\leanok
+$\Lap\{f * g\} = \Lap\{f\}\Lap\{g\}$, and $f * g = g * f$ for all kernels
+$f, g \in \{e_\alpha, \cosh_\alpha, \sinh_\alpha, \cos_\alpha, \sin_\alpha, h_k\}$.
+\end{theorem}
+\begin{proof}
+\leanok
+For $f = e_\lambda$, $y = f * g = e_\lambda(t, 0)\int_0^t g(s) e_{\cminus\lambda}(\sigma(s), 0)\ddelta s$
+solves $y^\ddelta = \lambda y + g$, $y(0) = 0$; transform it. The other exponential kernels are
+combinations of two exponentials, and $e_\lambda * e_\nu = e_\nu * e_\lambda$ by Theorem 3.112
+(i)--(ii). For $h_k$ use Lemma~\ref{lem:conv_taylor}.
+\end{proof}
+
+\begin{theorem}[Theorem 3.112]
+\label{thm:3_112}
+\lean{BPCh3.conv_deltaExp_deltaExp, BPCh3.conv_deltaExp_self, BPCh3.conv_deltaExp_taylorMono,
+  BPCh3.conv_deltaExp_sinΔ, BPCh3.conv_deltaExp_cosΔ, BPCh3.conv_sinΔ_sinΔ,
+  BPCh3.conv_cosΔ_cosΔ, BPCh3.conv_sinΔ_cosΔ, BPCh3.conv_sinΔ_self, BPCh3.conv_cosΔ_self,
+  BPCh3.conv_sinΔ_taylorMono, BPCh3.conv_cosΔ_taylorMono}
+\uses{def:conv, lem:taylor_deriv}
+\leanok
+Closed forms for convolutions of $e_\alpha$, $\sin_\alpha$, $\cos_\alpha$, $h_k$. Parts (ix) and
+(x) are corrected: $t\cos_\alpha(t, 0)/2$ is replaced by
+$\frac14\big(e_{i\alpha}(t, 0)\int_0^t \frac{\ddelta s}{1 + i\alpha\mu(s)} +
+e_{-i\alpha}(t, 0)\int_0^t \frac{\ddelta s}{1 - i\alpha\mu(s)}\big)$, which equals it on $\R$.
+Parts (xi), (xii) give $\sin_\alpha * h_k$ and $\cos_\alpha * h_k$.
+\end{theorem}
+\begin{proof}
+\leanok
+Write each kernel as a combination of exponentials; (i) and (ii) follow from
+$e_\alpha(t, \sigma(s)) = e_\alpha(t, 0)e_{\cminus\alpha}(\sigma(s), 0)$ and Theorem 1.77; (iii) by
+differentiating $e_{\cminus\alpha}(t, 0)$ times the right-hand side; (xi)--(xii) from (iii) for
+$e_{\pm i\alpha} * h_k$ by induction on $k$.
+\end{proof}
