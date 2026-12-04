@@ -14,3 +14,4 @@ public import TimeScales.DeltaIntegral
 public import TimeScales.Regressive
 public import TimeScales.Exponential
 public import TimeScales.LinearEquations
+public import TimeScales.Leibniz

@@ -80,3 +80,11 @@ import TimeScales
 #print axioms TimeScale.hasDeltaDerivAt_variationOfConstantsReal
 #print axioms TimeScale.gronwall
 #print axioms TimeScale.gronwall_const
+
+-- Chapter 1.7 (Thm. 1.117, Exercise 1.118): differentiating parameter-dependent Δ-integrals
+#print axioms TimeScale.hasDeltaDerivAt_deltaIntegral_fixed
+#print axioms TimeScale.hasDeltaDerivAt_deltaIntegral_diag
+#print axioms TimeScale.hasDeltaDerivAt_deltaIntegral_param
+#print axioms TimeScale.hasDeltaDerivAt_deltaIntegral_param_left
+#print axioms TimeScale.hasDeltaDerivAt_deltaIntegral_param_of_continuousWithinAt
+#print axioms TimeScale.hasDeltaDerivAt_deltaIntegral_param_left_of_continuousWithinAt
