@@ -16,15 +16,15 @@ Dividing by `t σ(t) > 0`, this is `L₂ y = 0` with `p(t) = a / σ(t)` and
 
 ## Main statements
 
-* `BPCh3.eulerCauchy_fundamental` (Theorem 3.63).
-* `BPCh3.eulerCauchy_double_root` (Theorem 3.66).
+* `TimeScale.SecondOrder.eulerCauchy_fundamental` (Theorem 3.63).
+* `TimeScale.SecondOrder.eulerCauchy_double_root` (Theorem 3.66).
 -/
 
 @[expose] public section
 
 open Set Filter Topology
 
-namespace BPCh3
+namespace TimeScale.SecondOrder
 
 open TimeScale
 
@@ -188,4 +188,4 @@ theorem eulerCauchy_double_root {α : ℝ} (hT : ∀ t ∈ T, 0 < t)
   exact mul_ne_zero (inv_ne_zero (h0 t ht.1))
     (mul_ne_zero (T.deltaExp_ne_zero _ _ _) (T.deltaExp_ne_zero _ _ _))
 
-end BPCh3
+end TimeScale.SecondOrder

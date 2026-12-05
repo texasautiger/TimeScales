@@ -8,6 +8,7 @@ module
 public import TimeScales.LinearEquations
 public import TimeScales.Examples
 public import TimeScales.Leibniz
+public import TimeScales.Taylor
 
 /-!
 # Second order linear dynamic equations (Bohner & Peterson, §3.1, first part)
@@ -17,16 +18,19 @@ We consider the second order linear dynamic equation (3.1)
 
 ## Main definitions
 
-* `BPCh3.kappa2 T`: the set `T^{κ²}` on which `y^ΔΔ` is evaluated.
-* `BPCh3.IsTwiceDeltaDiff T y`: `y^Δ` exists on `T^κ` and `(y^Δ)^Δ` exists on `T^{κ²}`.
-* `BPCh3.L2 T p q y t`: the operator `L₂ y = y^ΔΔ + p y^Δ + q y`.
-* `BPCh3.IsSolution T p q f y`: `y` solves `L₂ y = f` on `T`.
-* `BPCh3.IsRegressiveEq T p q f`: the regressivity condition (3.2), Definition 3.3.
+* `TimeScale.SecondOrder.kappa2 T`: the set `T^{κ²}` on which `y^ΔΔ` is evaluated.
+* `TimeScale.SecondOrder.IsTwiceDeltaDiff T y`: `y^Δ` exists on `T^κ` and `(y^Δ)^Δ` exists on
+  `T^{κ²}`.
+* `TimeScale.SecondOrder.L2 T p q y t`: the operator `L₂ y = y^ΔΔ + p y^Δ + q y`.
+* `TimeScale.SecondOrder.IsSolution T p q f y`: `y` solves `L₂ y = f` on `T`.
+* `TimeScale.SecondOrder.IsRegressiveEq T p q f`: the regressivity condition (3.2), Definition 3.3.
 
 ## Main statements
 
-* `BPCh3.L2_linear_comb` / `BPCh3.IsSolution.linear_comb` (Theorem 3.1).
-* `BPCh3.IsSolution.eq_of_initial` (Theorem 3.4, uniqueness) is in `BPCh3.Uniqueness`.
+* `TimeScale.SecondOrder.L2_linear_comb` / `TimeScale.SecondOrder.IsSolution.linear_comb` (Theorem
+  3.1).
+* `TimeScale.SecondOrder.IsSolution.eq_of_initial` (Theorem 3.4, uniqueness) is in
+  `TimeScales.SecondOrder.Uniqueness`.
 
 ## Implementation notes
 
@@ -43,14 +47,14 @@ is proved, which is all that Chapter 3 uses.
 
 open Set Filter Topology
 
-namespace BPCh3
+namespace TimeScale.SecondOrder
 
 open TimeScale
 
 variable (T : TimeScale)
 
 /-- The set `T^{κ²}`: points of `T^κ` whose forward jump also lies in `T^κ`. -/
-def kappa2 : Set ℝ := {t ∈ T.kappa | T.σ t ∈ T.kappa}
+abbrev kappa2 : Set ℝ := TimeScale.kappa2 T
 
 /-- `y` is twice `Δ`-differentiable: `y^Δ` exists on `T^κ` and `(y^Δ)^Δ` exists on `T^{κ²}`. -/
 def IsTwiceDeltaDiff (y : ℝ → ℂ) : Prop :=
@@ -74,29 +78,6 @@ structure IsRegressiveEq (p q f : ℝ → ℂ) : Prop where
   regressive : ∀ t ∈ T.kappa, 1 - (T.μ t : ℂ) * p t + (T.μ t : ℂ) ^ 2 * q t ≠ 0
 
 variable {T}
-
-/-- Points of `T^κ` have a `T`-neighbourhood inside `T^κ` (`T ∖ T^κ` is at most a left-scattered
-maximum). -/
-theorem eventually_mem_kappa {t : ℝ} (ht : t ∈ T.kappa) :
-    ∀ᶠ s in 𝓝[(T : Set ℝ)] t, s ∈ T.kappa := by
-  by_cases hm : ∃ m ∈ T, m ∉ T.kappa
-  · obtain ⟨m, hmT, hmk⟩ := hm
-    have hne : t ≠ m := fun h ↦ hmk (h ▸ ht)
-    have hmax : ∀ s ∈ T, s ∉ T.kappa → s = m := by
-      intro s hs hsk
-      have h1 : IsGreatest (T : Set ℝ) s := by
-        by_contra h
-        exact hsk ⟨hs, fun h' ↦ h h'.1⟩
-      have h2 : IsGreatest (T : Set ℝ) m := by
-        by_contra h
-        exact hmk ⟨hmT, fun h' ↦ h h'.1⟩
-      exact le_antisymm (h2.2 h1.1) (h1.2 h2.1)
-    filter_upwards [self_mem_nhdsWithin,
-      (eventually_ne_nhds hne).filter_mono nhdsWithin_le_nhds] with s hs hsm
-    by_contra hk
-    exact hsm (hmax s hs hk)
-  · push Not at hm
-    filter_upwards [self_mem_nhdsWithin] with s hs using hm s hs
 
 /-- A `Δ`-derivative at `t ∈ T^{κ²}` only depends on values on `T^κ`. -/
 theorem _root_.TimeScale.HasDeltaDerivAt.congr_kappa {f g : ℝ → ℂ} {f' : ℂ} {t : ℝ}
@@ -161,4 +142,4 @@ theorem IsSolution.add_homogeneous {p q f u v : ℝ → ℂ} (hu : IsSolution T 
   rw [hL, hu.2 t ht, hv.2 t ht]
   simp
 
-end BPCh3
+end TimeScale.SecondOrder

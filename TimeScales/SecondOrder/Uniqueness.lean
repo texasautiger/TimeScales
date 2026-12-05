@@ -19,15 +19,15 @@ condition (3.2)) determines the next value. The two induction principles on time
 
 ## Main statements
 
-* `BPCh3.eq_zero_of_initial`: the homogeneous case.
-* `BPCh3.IsSolution.eq_of_initial` (Theorem 3.4, uniqueness).
+* `TimeScale.SecondOrder.eq_zero_of_initial`: the homogeneous case.
+* `TimeScale.SecondOrder.IsSolution.eq_of_initial` (Theorem 3.4, uniqueness).
 -/
 
 @[expose] public section
 
 open Set Filter Topology Metric
 
-namespace BPCh3
+namespace TimeScale.SecondOrder
 
 open TimeScale
 
@@ -44,17 +44,6 @@ theorem eq_of_not_mem_kappa {s m : ℝ} (hs : s ∈ T) (hsk : s ∉ T.kappa) (hm
     (hmk : m ∉ T.kappa) : s = m :=
   le_antisymm ((isGreatest_of_not_mem_kappa hm hmk).2 hs)
     ((isGreatest_of_not_mem_kappa hs hsk).2 hm)
-
-/-- Points of `T` below a point of `T^{κ²}` lie in `T^{κ²}`. -/
-theorem mem_kappa2_of_le {t t₀ : ℝ} (ht : t ∈ T) (ht₀ : t₀ ∈ kappa2 T) (h : t ≤ t₀) :
-    t ∈ kappa2 T := by
-  rcases h.lt_or_eq with h | rfl
-  · have ht₀T : t₀ ∈ T := ht₀.1.1
-    refine ⟨T.mem_kappa_of_lt ht ht₀T h, ?_⟩
-    rcases (T.sigma_le_of_lt ht₀T h).lt_or_eq with h' | h'
-    · exact T.mem_kappa_of_lt (T.sigma_mem ht) ht₀T h'
-    · rw [h']; exact ht₀.1
-  · exact ht₀
 
 /-- Points of `T^{κ²}` have a `T`-neighbourhood inside `T^{κ²}`. -/
 theorem eventually_mem_kappa2 {t : ℝ} (ht : t ∈ kappa2 T) :
@@ -360,4 +349,4 @@ theorem IsSolution.eq_of_initial {p q f y z : ℝ → ℂ} (hreg : IsRegressiveE
   have := h t ht
   linear_combination this
 
-end BPCh3
+end TimeScale.SecondOrder

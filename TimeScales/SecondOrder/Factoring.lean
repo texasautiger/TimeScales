@@ -6,18 +6,21 @@ Authors: John M. Davis
 module
 
 public import TimeScales.SecondOrder.ReductionOfOrder
+public import TimeScales.HilgerPlane
 
 /-!
 # Method of factoring and the equation `x^ΔΔ - q^⟨2⟩ x^σ = 0` (Bohner & Peterson, §3.4–3.5)
 
 ## Main definitions
 
-* `BPCh3.angleSq T z`: `z^⟨2⟩ = z² / (1 + μ z) = -z (⊖z)`.
+* `TimeScale.SecondOrder.angleSq T z`: `z^⟨2⟩ = z² / (1 + μ z) = -z (⊖z)`.
 
 ## Main statements
 
-* `BPCh3.factored_form` (Theorem 3.43 (i)), `BPCh3.factored_form_const` (Theorem 3.43 (ii)).
-* `BPCh3.general_solution_angleSq` (Theorem 3.45) is in `BPCh3.NonconstantCoeff`, since its proof
+* `TimeScale.SecondOrder.factored_form` (Theorem 3.43 (i)),
+  `TimeScale.SecondOrder.factored_form_const` (Theorem 3.43 (ii)).
+* `TimeScale.SecondOrder.general_solution_angleSq` (Theorem 3.45) is in
+  `TimeScales.SecondOrder.NonconstantCoeff`, since its proof
   uses Theorems 3.49 and 3.50.
 -/
 
@@ -25,15 +28,15 @@ public import TimeScales.SecondOrder.ReductionOfOrder
 
 open Set Filter Topology
 
-namespace BPCh3
+namespace TimeScale.SecondOrder
 
 open TimeScale
 
 variable (T : TimeScale)
 
 /-- `z^⟨2⟩(t) = z(t)² / (1 + μ(t) z(t))`, so that `z^⟨2⟩ = -z (⊖z)`. -/
-noncomputable def angleSq (z : ℝ → ℂ) (t : ℝ) : ℂ :=
-  z t ^ 2 / (1 + (T.μ t : ℂ) * z t)
+noncomputable abbrev angleSq (z : ℝ → ℂ) (t : ℝ) : ℂ :=
+  hilgerSquare (T.μ t) (z t)
 
 variable {T}
 
@@ -61,4 +64,4 @@ theorem factored_form_const {p : ℂ} {q y : ℝ → ℂ} (hy : IsTwiceDeltaDiff
   rw [h.deltaDeriv_eq ht.1, L2]
   ring
 
-end BPCh3
+end TimeScale.SecondOrder

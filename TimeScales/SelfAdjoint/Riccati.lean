@@ -12,18 +12,21 @@ public import TimeScales.SelfAdjoint.Lagrange
 
 ## Main definitions
 
-* `BPCh4.HasGenZeroAt T p x t`: `x` has a generalized zero at `t` (Definition 4.35).
-* `BPCh4.IsGenZeroIn T p x a b t`: `t` is a generalized zero of `x` lying in `[a, b]`.
-* `BPCh4.IsDisconjugateOn T p q a b` (Definition 4.35).
-* `BPCh4.riccati T p q z`: the Riccati operator `Rz = z^Δ + q + z² / (p + μz)` of (4.18).
-* `BPCh4.IsRiccatiSolution T p q z`: `z` solves `Rz = 0` (4.18).
+* `TimeScale.SelfAdjoint.HasGenZeroAt T p x t`: `x` has a generalized zero at `t` (Definition 4.35).
+* `TimeScale.SelfAdjoint.IsGenZeroIn T p x a b t`: `t` is a generalized zero of `x` lying in
+  `[a, b]`.
+* `TimeScale.SelfAdjoint.IsDisconjugateOn T p q a b` (Definition 4.35).
+* `TimeScale.SelfAdjoint.riccati T p q z`: the Riccati operator `Rz = z^Δ + q + z² / (p + μz)` of
+  (4.18).
+* `TimeScale.SelfAdjoint.IsRiccatiSolution T p q z`: `z` solves `Rz = 0` (4.18).
 
 ## Main statements
 
-* `BPCh4.principal_solution_pos` (the remark after Definition 4.35).
-* `BPCh4.riccati_of_no_genZero` (Theorem 4.36), `BPCh4.p_add_mu_mul_pos_of_no_genZero` ((4.19)).
-* `BPCh4.exists_pos_solution_iff_riccati` (Theorem 4.42).
-* `BPCh4.L_eq_sigma_mul_riccati` (Theorem 4.43).
+* `TimeScale.SelfAdjoint.principal_solution_pos` (the remark after Definition 4.35).
+* `TimeScale.SelfAdjoint.riccati_of_no_genZero` (Theorem 4.36),
+  `TimeScale.SelfAdjoint.p_add_mu_mul_pos_of_no_genZero` ((4.19)).
+* `TimeScale.SelfAdjoint.exists_pos_solution_iff_riccati` (Theorem 4.42).
+* `TimeScale.SelfAdjoint.L_eq_sigma_mul_riccati` (Theorem 4.43).
 
 ## Implementation notes
 
@@ -42,9 +45,9 @@ public import TimeScales.SelfAdjoint.Lagrange
 
 open Set Filter Topology
 
-namespace BPCh4
+namespace TimeScale.SelfAdjoint
 
-open TimeScale BPCh3
+open TimeScale
 
 variable (T : TimeScale)
 
@@ -295,4 +298,4 @@ theorem exists_pos_solution_iff_riccati {p q : ℝ → ℝ} (hyp : SelfAdjointHy
     simp only [L, (hQ t ht).deltaDeriv_eq ht.1, Pi.zero_apply]
     ring
 
-end BPCh4
+end TimeScale.SelfAdjoint

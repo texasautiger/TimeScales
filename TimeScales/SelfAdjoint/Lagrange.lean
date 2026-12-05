@@ -12,29 +12,32 @@ public import TimeScales.SelfAdjoint.Existence
 
 ## Main definitions
 
-* `BPCh4.wronskian T x y`: `W(x, y) = x y^Δ - x^Δ y` (Definition 4.27).
-* `BPCh4.lagrangeBracket T p x y`: `{x; y} = p W(x, y)` (Definition 4.29).
+* `TimeScale.SelfAdjoint.wronskian T x y`: `W(x, y) = x y^Δ - x^Δ y` (Definition 4.27).
+* `TimeScale.SelfAdjoint.lagrangeBracket T p x y`: `{x; y} = p W(x, y)` (Definition 4.29).
 
 ## Main statements
 
-* `BPCh4.wronskian_eq_sigma` (Lemma 4.28).
-* `BPCh4.lagrange_identity` (Theorem 4.30).
-* `BPCh4.abel` (Corollary 4.31), `BPCh4.wronskian_eq_zero_or_ne_zero` (Corollary 4.32).
-* `BPCh4.green_identity` (Theorem 4.94, Green's theorem, for general `p`; §4.5 uses `p = 1`).
+* `TimeScale.SelfAdjoint.wronskian_eq_sigma` (Lemma 4.28).
+* `TimeScale.SelfAdjoint.lagrange_identity` (Theorem 4.30).
+* `TimeScale.SelfAdjoint.abel` (Corollary 4.31),
+  `TimeScale.SelfAdjoint.wronskian_eq_zero_or_ne_zero` (Corollary 4.32).
+* `TimeScale.SelfAdjoint.green_identity` (Theorem 4.94, Green's theorem, for general `p`; §4.5 uses
+  `p = 1`).
 
 ## Implementation notes
 
 The Wronskian is a real-valued function of `t`; it is evaluated on `T^κ`, where `x^Δ`, `y^Δ`
-are defined. This is a separate definition from `BPCh3.wronskian`, which is complex-valued.
+are defined. This is a separate definition from `TimeScale.SecondOrder.wronskian`, which is
+complex-valued.
 -/
 
 @[expose] public section
 
 open Set Filter Topology
 
-namespace BPCh4
+namespace TimeScale.SelfAdjoint
 
-open TimeScale BPCh3
+open TimeScale
 
 variable (T : TimeScale)
 
@@ -221,4 +224,4 @@ theorem green_identity {p q x y : ℝ → ℝ} (hyp : SelfAdjointHyp T p q) (hx 
   convert lagrange_identity (q := q) hx hy hr2 using 1
   simp only [h, L, hgx' r hr2, hgy' r hr2]
 
-end BPCh4
+end TimeScale.SelfAdjoint

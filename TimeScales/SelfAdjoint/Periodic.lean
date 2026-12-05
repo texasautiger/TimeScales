@@ -14,12 +14,12 @@ We consider (4.44) `Lx = 0`, `x(0) = x(σ²(τ))`, `x^Δ(0) = x^Δ(σ(τ))`, for
 
 ## Main definitions
 
-* `BPCh4.IsPeriodic T P` (Definition 4.87): `t ∈ T` implies `t + P ∈ T`.
+* `TimeScale.SelfAdjoint.IsPeriodic T P` (Definition 4.87): `t ∈ T` implies `t + P ∈ T`.
 
 ## Main statements
 
-* `BPCh4.periodic_existsUnique` (Theorem 4.88).
-* `BPCh4.isGreenFunction_periodic` (Theorem 4.89).
+* `TimeScale.SelfAdjoint.periodic_existsUnique` (Theorem 4.88).
+* `TimeScale.SelfAdjoint.isGreenFunction_periodic` (Theorem 4.89).
 
 ## Implementation notes
 
@@ -35,9 +35,9 @@ kept as a hypothesis to match the book.
 
 open Set Filter Topology
 
-namespace BPCh4
+namespace TimeScale.SelfAdjoint
 
-open TimeScale BPCh3
+open TimeScale
 
 variable (T : TimeScale)
 
@@ -119,4 +119,4 @@ theorem isGreenFunction_periodic {p q : ℝ → ℝ} {K U : ℝ → ℝ → ℝ}
     · simp only [endBC]
       linarith
 
-end BPCh4
+end TimeScale.SelfAdjoint

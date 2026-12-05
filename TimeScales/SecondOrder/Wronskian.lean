@@ -12,26 +12,30 @@ public import TimeScales.SecondOrder.Uniqueness
 
 ## Main definitions
 
-* `BPCh3.wronskian T y₁ y₂`: `W(y₁, y₂) = y₁ y₂^Δ - y₁^Δ y₂` (Definition 3.5).
-* `BPCh3.IsFundamentalSystem T p q y₁ y₂` (Definition 3.5).
-* `BPCh3.IsSolutionSigma T p q y`: `y` solves `x^ΔΔ + p x^{Δσ} + q x^σ = 0`, equation (3.6).
-* `BPCh3.IsRegressiveSigmaEq T p q` (Definition 3.11).
+* `TimeScale.SecondOrder.wronskian T y₁ y₂`: `W(y₁, y₂) = y₁ y₂^Δ - y₁^Δ y₂` (Definition 3.5).
+* `TimeScale.SecondOrder.IsFundamentalSystem T p q y₁ y₂` (Definition 3.5).
+* `TimeScale.SecondOrder.IsSolutionSigma T p q y`: `y` solves `x^ΔΔ + p x^{Δσ} + q x^σ = 0`,
+  equation (3.6).
+* `TimeScale.SecondOrder.IsRegressiveSigmaEq T p q` (Definition 3.11).
 
 ## Main statements
 
-* `BPCh3.wronskian_eq_div_mu` (Example 3.6), `BPCh3.IsFundamentalSystem.general_solution`
-  and `BPCh3.IsFundamentalSystem.ivp_solution` (Theorem 3.7, Exercise 3.8),
-  `BPCh3.wronskian_eq_sigma`, `BPCh3.hasDeltaDerivAt_wronskian`,
-  `BPCh3.hasDeltaDerivAt_wronskian_of_isSolution` (Lemma 3.9),
-  `BPCh3.abel` (Theorem 3.10), `BPCh3.isSolutionSigma_iff` (Theorem 3.12),
-  `BPCh3.abel_sigma` (Theorem 3.13), `BPCh3.wronskian_const` (Corollary 3.14).
+* `TimeScale.SecondOrder.wronskian_eq_div_mu` (Example 3.6),
+  `TimeScale.SecondOrder.IsFundamentalSystem.general_solution`
+  and `TimeScale.SecondOrder.IsFundamentalSystem.ivp_solution` (Theorem 3.7, Exercise 3.8),
+  `TimeScale.SecondOrder.wronskian_eq_sigma`, `TimeScale.SecondOrder.hasDeltaDerivAt_wronskian`,
+  `TimeScale.SecondOrder.hasDeltaDerivAt_wronskian_of_isSolution` (Lemma 3.9),
+  `TimeScale.SecondOrder.abel` (Theorem 3.10), `TimeScale.SecondOrder.isSolutionSigma_iff` (Theorem
+  3.12),
+  `TimeScale.SecondOrder.abel_sigma` (Theorem 3.13), `TimeScale.SecondOrder.wronskian_const`
+  (Corollary 3.14).
 -/
 
 @[expose] public section
 
 open Set Filter Topology
 
-namespace BPCh3
+namespace TimeScale.SecondOrder
 
 open TimeScale
 
@@ -337,4 +341,4 @@ theorem wronskian_const {q x₁ x₂ : ℝ → ℂ} (hq : T.IsRdContinuous q)
     simp [circleMinus]
   rw [h, h0, deltaExp_zero, mul_one]
 
-end BPCh3
+end TimeScale.SecondOrder

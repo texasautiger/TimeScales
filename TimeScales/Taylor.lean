@@ -16,6 +16,8 @@ polynomials from Bohner & Peterson, §1.6.
 
 @[expose] public section
 
+open Set Filter Topology
+
 namespace TimeScale
 
 variable (T : TimeScale)
@@ -26,8 +28,66 @@ noncomputable def kappaN : ℕ → Set ℝ
   | 0 => T
   | n + 1 => {t ∈ T | ∀ k < n + 1, (T.σ)^[k] t ∈ T.kappa}
 
-/-- The `n`-th iterated delta derivative of a real-valued function. -/
-noncomputable def iterDeltaDeriv (n : ℕ) (f : ℝ → ℝ) : ℝ → ℝ :=
+/-- Points of `T^κ` whose forward jump also lies in `T^κ`. -/
+def kappa2 : Set ℝ := {t ∈ T.kappa | T.σ t ∈ T.kappa}
+
+/-- The two equivalent descriptions of the twice-truncated time scale. -/
+theorem kappa2_eq_kappaN : kappa2 T = kappaN T 2 := by
+  ext t
+  constructor
+  · intro ht
+    rcases ht with ⟨htκ, hσκ⟩
+    refine ⟨htκ.1, ?_⟩
+    intro k hk
+    interval_cases k
+    · simpa using htκ
+    · simpa using hσκ
+  · intro ht
+    rcases ht with ⟨_, h⟩
+    have h0 := h 0 (by decide)
+    have h1 := h 1 (by decide)
+    exact ⟨by simpa using h0, by simpa using h1⟩
+
+variable {T}
+
+/-- Points of `T` below a point of `T^{κ²}` lie in `T^{κ²}`. -/
+theorem mem_kappa2_of_le {t t₀ : ℝ} (ht : t ∈ T) (ht₀ : t₀ ∈ kappa2 T) (h : t ≤ t₀) :
+    t ∈ kappa2 T := by
+  rcases h.lt_or_eq with h | rfl
+  · have ht₀T : t₀ ∈ T := ht₀.1.1
+    refine ⟨T.mem_kappa_of_lt ht ht₀T h, ?_⟩
+    rcases (T.sigma_le_of_lt ht₀T h).lt_or_eq with h' | h'
+    · exact T.mem_kappa_of_lt (T.sigma_mem ht) ht₀T h'
+    · rw [h']; exact ht₀.1
+  · exact ht₀
+
+/-- Points of `T^κ` have a `T`-neighbourhood inside `T^κ`. -/
+theorem eventually_mem_kappa {t : ℝ} (ht : t ∈ T.kappa) :
+    ∀ᶠ s in 𝓝[(T : Set ℝ)] t, s ∈ T.kappa := by
+  by_cases hm : ∃ m ∈ T, m ∉ T.kappa
+  · obtain ⟨m, hmT, hmk⟩ := hm
+    have hne : t ≠ m := fun h ↦ hmk (h ▸ ht)
+    have hmax : ∀ s ∈ T, s ∉ T.kappa → s = m := by
+      intro s hs hsk
+      have h1 : IsGreatest (T : Set ℝ) s := by
+        by_contra h
+        exact hsk ⟨hs, fun h' ↦ h h'.1⟩
+      have h2 : IsGreatest (T : Set ℝ) m := by
+        by_contra h
+        exact hmk ⟨hmT, fun h' ↦ h h'.1⟩
+      exact le_antisymm (h2.2 h1.1) (h1.2 h2.1)
+    filter_upwards [self_mem_nhdsWithin,
+      (eventually_ne_nhds hne).filter_mono nhdsWithin_le_nhds] with s hs hsm
+    by_contra hk
+    exact hsm (hmax s hs hk)
+  · push Not at hm
+    filter_upwards [self_mem_nhdsWithin] with s hs using hm s hs
+
+variable (T)
+
+/-- The `n`-th iterated delta derivative. -/
+noncomputable def iterDeltaDeriv {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (n : ℕ) (f : ℝ → E) : ℝ → E :=
   (T.deltaDeriv)^[n] f
 
 /-- The generalized Taylor polynomial `g_k(t, s)` (Bohner & Peterson, (1.7)). -/
@@ -58,11 +118,13 @@ theorem mem_kappaN_one_iff {t : ℝ} : t ∈ kappaN T 1 ↔ t ∈ T.kappa := by
       simpa [Function.iterate_zero] using h⟩
 
 @[simp]
-theorem iterDeltaDeriv_zero (f : ℝ → ℝ) : iterDeltaDeriv T 0 f = f := by
+theorem iterDeltaDeriv_zero {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (f : ℝ → E) : iterDeltaDeriv T 0 f = f := by
   simp [iterDeltaDeriv]
 
 @[simp]
-theorem iterDeltaDeriv_succ (n : ℕ) (f : ℝ → ℝ) :
+theorem iterDeltaDeriv_succ {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (n : ℕ) (f : ℝ → E) :
     iterDeltaDeriv T (n + 1) f = iterDeltaDeriv T n (T.deltaDeriv f) := by
   simp [iterDeltaDeriv, Function.iterate_succ_apply]
 

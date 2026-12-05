@@ -13,18 +13,21 @@ public import TimeScales.SelfAdjoint.Cauchy
 
 ## Main definitions
 
-* `BPCh4.IsPiecewiseC1rd T u u' a c`: `u ∈ C¹_prd([a, c])` with (piecewise) derivative `u'`.
-* `BPCh4.IsAdmissible T a b u u'`: `u ∈ 𝒜`, i.e. `u ∈ C¹_prd([a, σ²(b)])`, `u(a) = u(σ²(b)) = 0`.
-* `BPCh4.quadFunctional T p q a b u u'`: `ℱ(u) = ∫_a^{σ²(b)} (p (u^Δ)² - q (u^σ)²) Δt`.
-* `BPCh4.IsPosDefOn T p q a b` (Definition 4.54).
+* `TimeScale.SelfAdjoint.IsPiecewiseC1rd T u u' a c`: `u ∈ C¹_prd([a, c])` with (piecewise)
+  derivative `u'`.
+* `TimeScale.SelfAdjoint.IsAdmissible T a b u u'`: `u ∈ 𝒜`, i.e. `u ∈ C¹_prd([a, σ²(b)])`,
+  `u(a) = u(σ²(b)) = 0`.
+* `TimeScale.SelfAdjoint.quadFunctional T p q a b u u'`:
+  `ℱ(u) = ∫_a^{σ²(b)} (p (u^Δ)² - q (u^σ)²) Δt`.
+* `TimeScale.SelfAdjoint.IsPosDefOn T p q a b` (Definition 4.54).
 
 ## Main statements
 
-* `BPCh4.disconjugate_iff_exists_pos` (Theorem 4.53).
-* `BPCh4.picone` (Theorem 4.55, Picone's identity).
-* `BPCh4.quadFunctional_cutoff` (Theorem 4.56).
-* `BPCh4.jacobi` (Theorem 4.57, Jacobi's condition).
-* `BPCh4.disconjugate_q_zero` (Exercise 4.58).
+* `TimeScale.SelfAdjoint.disconjugate_iff_exists_pos` (Theorem 4.53).
+* `TimeScale.SelfAdjoint.picone` (Theorem 4.55, Picone's identity).
+* `TimeScale.SelfAdjoint.quadFunctional_cutoff` (Theorem 4.56).
+* `TimeScale.SelfAdjoint.jacobi` (Theorem 4.57, Jacobi's condition).
+* `TimeScale.SelfAdjoint.disconjugate_q_zero` (Exercise 4.58).
 
 ## Implementation notes
 
@@ -42,9 +45,9 @@ public import TimeScales.SelfAdjoint.Cauchy
 
 open Set Filter Topology
 
-namespace BPCh4
+namespace TimeScale.SelfAdjoint
 
-open TimeScale BPCh3
+open TimeScale
 
 variable (T : TimeScale)
 
@@ -1446,4 +1449,4 @@ theorem disconjugate_q_zero {p : ℝ → ℝ} (hyp : SelfAdjointHyp T p 0) (hp :
     (fun _ ↦ (min_le_right _ _).trans (min_le_left _ _))
     (fun _ ↦ (min_le_right _ _).trans (min_le_right _ _)) (fun _ _ _ _ ↦ one_pos)
 
-end BPCh4
+end TimeScale.SelfAdjoint

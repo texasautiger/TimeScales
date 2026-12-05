@@ -12,17 +12,20 @@ public import TimeScales.SelfAdjoint.Eigenvalue.Picone
 
 ## Main definitions
 
-* `BPCh4.SLProblem.IsKthEigenvalue P k λ`: `λ` is an eigenvalue with exactly `k` eigenvalues
+* `TimeScale.SelfAdjoint.SLProblem.IsKthEigenvalue P k λ`: `λ` is an eigenvalue with exactly `k`
+  eigenvalues
   below it, i.e. `λ = λ_{k+1}` in the book's numbering `λ₁ < λ₂ < ⋯`.
-* `BPCh4.SLProblem.rayleigh P y`: the Rayleigh quotient `R(y) = -⟨L(y), y^σ⟩ / ‖y^σ‖²`.
+* `TimeScale.SelfAdjoint.SLProblem.rayleigh P y`: the Rayleigh quotient
+  `R(y) = -⟨L(y), y^σ⟩ / ‖y^σ‖²`.
 
 ## Main statements
 
-* `BPCh4.SLProblem.zeroCount_eq` (Theorem 4.103).
-* `BPCh4.SLProblem.dirichlet_le_rayleigh` (Theorem 4.104).
-* `BPCh4.SLProblem.finite_eigenvalues_le`, `BPCh4.SLProblem.oscillation` (Theorem 4.106).
-* `BPCh4.SLProblem.comparison` (Theorem 4.107).
-* `BPCh4.SLProblem.rayleigh_principle` (Theorem 4.108).
+* `TimeScale.SelfAdjoint.SLProblem.zeroCount_eq` (Theorem 4.103).
+* `TimeScale.SelfAdjoint.SLProblem.dirichlet_le_rayleigh` (Theorem 4.104).
+* `TimeScale.SelfAdjoint.SLProblem.finite_eigenvalues_le`,
+  `TimeScale.SelfAdjoint.SLProblem.oscillation` (Theorem 4.106).
+* `TimeScale.SelfAdjoint.SLProblem.comparison` (Theorem 4.107).
+* `TimeScale.SelfAdjoint.SLProblem.rayleigh_principle` (Theorem 4.108).
 
 ## Implementation notes
 
@@ -47,9 +50,9 @@ public import TimeScales.SelfAdjoint.Eigenvalue.Picone
 
 open Set Filter Topology
 
-namespace BPCh4
+namespace TimeScale.SelfAdjoint
 
-open TimeScale BPCh3
+open TimeScale
 
 namespace SLProblem
 
@@ -1273,4 +1276,4 @@ theorem rayleigh_principle {k : ℕ} {ls : Fin (k + 1) → ℝ} {xs : Fin (k + 1
 
 end SLProblem
 
-end BPCh4
+end TimeScale.SelfAdjoint

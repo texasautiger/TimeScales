@@ -10,8 +10,8 @@ $\T$ and $1/p \in \Crd$ (the last condition is implicit in the book; see the not
 
 \begin{definition}[The operator $L$, the domain $\mathbb{D}$, solutions]
 \label{def:L}
-\lean{BPCh4.SelfAdjointHyp, BPCh4.quasiDeriv, BPCh4.IsInD, BPCh4.L, BPCh4.IsSolution,
-  BPCh4.IsSolutionOn}
+\lean{TimeScale.SelfAdjoint.SelfAdjointHyp, TimeScale.SelfAdjoint.quasiDeriv, TimeScale.SelfAdjoint.IsInD, TimeScale.SelfAdjoint.L, TimeScale.SelfAdjoint.IsSolution,
+  TimeScale.SelfAdjoint.IsSolutionOn}
 \leanok
 $Lx = (p x^\ddelta)^\ddelta + q x^\sigma$. $x \in \mathbb{D}$ if $x^\ddelta$ exists on
 $\T^\kappa$, $p x^\ddelta$ is continuous on $\T^\kappa$, and $(p x^\ddelta)^\ddelta$ exists on
@@ -21,8 +21,8 @@ $Lx = f$ on $\T^{\kappa^2}$. (The book asks for continuity of $x^\ddelta$; see t
 
 \begin{theorem}[Exercise 4.1]
 \label{thm:4_1}
-\lean{BPCh4.IsInD.linear_comb, BPCh4.L_linear_comb, BPCh4.IsSolution.linear_comb,
-  BPCh4.IsSolution.sub, BPCh4.IsSolution.add_homogeneous, BPCh4.IsSolution.isSolutionOn}
+\lean{TimeScale.SelfAdjoint.IsInD.linear_comb, TimeScale.SelfAdjoint.L_linear_comb, TimeScale.SelfAdjoint.IsSolution.linear_comb,
+  TimeScale.SelfAdjoint.IsSolution.sub, TimeScale.SelfAdjoint.IsSolution.add_homogeneous, TimeScale.SelfAdjoint.IsSolution.isSolutionOn}
 \uses{def:L}
 $L$ is linear on $\mathbb{D}$.
 \end{theorem}
@@ -33,8 +33,8 @@ Linearity of the $\ddelta$-derivative.
 
 \begin{theorem}[Existence and uniqueness, Theorem 4.5]
 \label{thm:4_5}
-\lean{BPCh4.IsSolution.eq_of_initial, BPCh4.exists_isSolution, BPCh4.existsUnique_isSolution,
-  BPCh4.IsSolutionOn.eq_of_initial}
+\lean{TimeScale.SelfAdjoint.IsSolution.eq_of_initial, TimeScale.SelfAdjoint.exists_isSolution, TimeScale.SelfAdjoint.existsUnique_isSolution,
+  TimeScale.SelfAdjoint.IsSolutionOn.eq_of_initial}
 \uses{def:L}
 For $f \in \Crd$, $t_0 \in \T^\kappa$ and $x_0, x_0' \in \R$ the problem $Lx = f$,
 $x(t_0) = x_0$, $x^\ddelta(t_0) = x_0'$ has a unique solution on $\T$.
@@ -51,9 +51,9 @@ $a$ to data at $t_0$ is linear and injective, hence onto.
 
 \begin{theorem}[Theorems 4.12 and 4.17]
 \label{thm:4_12}
-\lean{BPCh4.selfAdjointCoeff, BPCh4.one_add_mu_mul_selfAdjointCoeff,
-  BPCh4.isRegressive_selfAdjointCoeff, BPCh4.selfAdjoint_form,
-  BPCh4.deltaExpReal_sigma_selfAdjointCoeff, BPCh4.selfAdjoint_form_sigma}
+\lean{TimeScale.SelfAdjoint.selfAdjointCoeff, TimeScale.SelfAdjoint.one_add_mu_mul_selfAdjointCoeff,
+  TimeScale.SelfAdjoint.isRegressive_selfAdjointCoeff, TimeScale.SelfAdjoint.selfAdjoint_form,
+  TimeScale.SelfAdjoint.deltaExpReal_sigma_selfAdjointCoeff, TimeScale.SelfAdjoint.selfAdjoint_form_sigma}
 \uses{def:L}
 If $1 - a\mu + b\mu^2 \neq 0$ and $\alpha = (a - \mu b)/(1 - a\mu + b\mu^2)$, then with
 $p = e_\alpha(\cdot, t_0)$, $q = e_\alpha^\sigma(\cdot, t_0) b$,
@@ -68,7 +68,7 @@ $x = x^\sigma - \mu x^\ddelta$, $1 + \mu\alpha = 1/(1 - a\mu + b\mu^2)$ and the 
 
 \begin{theorem}[Prüfer transformation, Theorem 4.19]
 \label{thm:4_19}
-\lean{BPCh4.sq_add_quasiDeriv_sq_pos, BPCh4.exists_prufer, BPCh4.prufer}
+\lean{TimeScale.SelfAdjoint.sq_add_quasiDeriv_sq_pos, TimeScale.SelfAdjoint.exists_prufer, TimeScale.SelfAdjoint.prufer}
 \uses{thm:4_5}
 For a nontrivial solution, $\varrho = \sqrt{x^2 + (px^\ddelta)^2} > 0$, and $S = x/\varrho$,
 $C = px^\ddelta/\varrho$ satisfy (4.11), (4.12).
@@ -81,16 +81,16 @@ combine with $S^2 + C^2 = 1$.
 
 \begin{definition}[Wronskian, Lagrange bracket, Definitions 4.27 and 4.29]
 \label{def:wronskian4}
-\lean{BPCh4.wronskian, BPCh4.lagrangeBracket}
+\lean{TimeScale.SelfAdjoint.wronskian, TimeScale.SelfAdjoint.lagrangeBracket}
 \leanok
 $W(x, y) = x y^\ddelta - x^\ddelta y$ and $\{x; y\} = p W(x, y)$.
 \end{definition}
 
 \begin{theorem}[Lemma 4.28, Lagrange identity 4.30, Abel 4.31, 4.32, Green 4.94]
 \label{thm:4_30}
-\lean{BPCh4.wronskian_eq_sigma, BPCh4.lagrangeBracket_eq, BPCh4.lagrange_identity, BPCh4.abel,
-  BPCh4.lagrangeBracket_const, BPCh4.wronskian_eq_zero_or_ne_zero,
-  BPCh4.IsSolution.eq_linear_comb, BPCh4.green_identity}
+\lean{TimeScale.SelfAdjoint.wronskian_eq_sigma, TimeScale.SelfAdjoint.lagrangeBracket_eq, TimeScale.SelfAdjoint.lagrange_identity, TimeScale.SelfAdjoint.abel,
+  TimeScale.SelfAdjoint.lagrangeBracket_const, TimeScale.SelfAdjoint.wronskian_eq_zero_or_ne_zero,
+  TimeScale.SelfAdjoint.IsSolution.eq_linear_comb, TimeScale.SelfAdjoint.green_identity}
 \uses{def:wronskian4, thm:4_5}
 $W(x, y) = x^\sigma y^\ddelta - x^\ddelta y^\sigma$; $x^\sigma Ly - y^\sigma Lx = \{x; y\}^\ddelta$;
 for solutions $\{x; y\}$ is constant; integrating gives Green's theorem.
@@ -102,7 +102,7 @@ Product rule; constancy from a zero derivative.
 
 \begin{definition}[Cauchy function, Definition 4.21]
 \label{def:cauchy}
-\lean{BPCh4.IsCauchyFunction, BPCh4.cauchyFormula}
+\lean{TimeScale.SelfAdjoint.IsCauchyFunction, TimeScale.SelfAdjoint.cauchyFormula}
 \leanok
 \uses{def:L}
 For $s \in \T^\kappa$, $x(\cdot, s)$ solves $Lx = 0$, $x(\sigma(s), s) = 0$ and
@@ -111,10 +111,10 @@ $x^\ddelta(\sigma(s), s) = 1/p(\sigma(s))$ when $\sigma(s) \in \T^\kappa$.
 
 \begin{theorem}[Theorem 4.33, Example 4.22, Exercise 4.34]
 \label{thm:4_33}
-\lean{BPCh4.isCauchyFunction_cauchyFormula, BPCh4.IsCauchyFunction.unique,
-  BPCh4.IsCauchyFunction.eq_cauchyFormula, BPCh4.exists_isCauchyFunction,
-  BPCh4.isCauchyFunction_integral_inv, BPCh4.isCauchyFunction_sub_sigma,
-  BPCh4.fundamental_integral_inv}
+\lean{TimeScale.SelfAdjoint.isCauchyFunction_cauchyFormula, TimeScale.SelfAdjoint.IsCauchyFunction.unique,
+  TimeScale.SelfAdjoint.IsCauchyFunction.eq_cauchyFormula, TimeScale.SelfAdjoint.exists_isCauchyFunction,
+  TimeScale.SelfAdjoint.isCauchyFunction_integral_inv, TimeScale.SelfAdjoint.isCauchyFunction_sub_sigma,
+  TimeScale.SelfAdjoint.fundamental_integral_inv}
 \uses{def:cauchy, thm:4_30}
 $x(t, s) = (u(\sigma(s)) v(t) - v(\sigma(s)) u(t)) / (p(s) W(u, v)(s))$; for $q = 0$,
 $x(t, s) = \int_{\sigma(s)}^t \ddelta\tau/p(\tau)$.
@@ -126,7 +126,7 @@ Abel's formula gives the initial derivative; uniqueness by Theorem 4.5.
 
 \begin{theorem}[Variation of constants, comparison, Theorems 4.24 and 4.26]
 \label{thm:4_24}
-\lean{BPCh4.variationOfConstants, BPCh4.comparison_ivp}
+\lean{TimeScale.SelfAdjoint.variationOfConstants, TimeScale.SelfAdjoint.comparison_ivp}
 \uses{thm:4_33}
 $x(t) = \int_a^t x(t, s) f(s) \ddelta s$ solves $Lx = f$, $x(a) = x^\ddelta(a) = 0$. If
 $x(t, s) \ge 0$ for $t \ge \sigma(s)$, then $Lu \ge Lv$, equal data at $a$ give $u \ge v$ on
@@ -141,8 +141,8 @@ By Theorem 4.33 the integral is $(v \int u^\sigma f - u \int v^\sigma f)/C$; pro
 
 \begin{definition}[Generalized zeros, disconjugacy, Riccati operator]
 \label{def:genzero}
-\lean{BPCh4.HasGenZeroAt, BPCh4.IsGenZeroIn, BPCh4.IsDisconjugateOn, BPCh4.riccati,
-  BPCh4.IsRiccatiSolution, BPCh4.riccatiSubst}
+\lean{TimeScale.SelfAdjoint.HasGenZeroAt, TimeScale.SelfAdjoint.IsGenZeroIn, TimeScale.SelfAdjoint.IsDisconjugateOn, TimeScale.SelfAdjoint.riccati,
+  TimeScale.SelfAdjoint.IsRiccatiSolution, TimeScale.SelfAdjoint.riccatiSubst}
 \leanok
 \uses{def:L}
 $x$ has a generalized zero at $t$ if $x(t) = 0$ or $t$ is left-scattered and
@@ -151,9 +151,9 @@ $p(\rho(t)) x(\rho(t)) x(t) < 0$. $Rz = z^\ddelta + q + z^2/(p + \mu z)$.
 
 \begin{theorem}[Theorems 4.36, 4.42, 4.43]
 \label{thm:4_36}
-\lean{BPCh4.principal_solution_pos, BPCh4.p_add_mu_mul_riccatiSubst,
-  BPCh4.riccati_of_no_genZero, BPCh4.p_add_mu_mul_pos_of_no_genZero,
-  BPCh4.exists_pos_solution_iff_riccati, BPCh4.L_eq_sigma_mul_riccati}
+\lean{TimeScale.SelfAdjoint.principal_solution_pos, TimeScale.SelfAdjoint.p_add_mu_mul_riccatiSubst,
+  TimeScale.SelfAdjoint.riccati_of_no_genZero, TimeScale.SelfAdjoint.p_add_mu_mul_pos_of_no_genZero,
+  TimeScale.SelfAdjoint.exists_pos_solution_iff_riccati, TimeScale.SelfAdjoint.L_eq_sigma_mul_riccati}
 \uses{def:genzero, thm:4_5}
 For $p > 0$, the principal solution at $a$ of a disconjugate equation satisfies
 $p x x^\sigma > 0$ on $(a, b]^\kappa$. $z = px^\ddelta/x$ solves $Rz = 0$; $p + \mu z > 0$ when $p > 0$; $Lx = x^\sigma Rz$; for
@@ -166,7 +166,7 @@ Quotient rule; for the converse take $x = e_{z/p}(\cdot, t_0)$.
 
 \begin{definition}[Oscillation, Definition 4.44]
 \label{def:osc}
-\lean{BPCh4.IsGenZeroFrom, BPCh4.IsOscillatory}
+\lean{TimeScale.SelfAdjoint.IsGenZeroFrom, TimeScale.SelfAdjoint.IsOscillatory}
 \leanok
 \uses{def:genzero}
 Every nontrivial solution has infinitely many generalized zeros in $[a, \infty)$.
@@ -174,9 +174,9 @@ Every nontrivial solution has infinitely many generalized zeros in $[a, \infty)$
 
 \begin{theorem}[Theorems 4.45, 4.46, 4.51, Corollaries 4.47, 4.50]
 \label{thm:4_45}
-\lean{BPCh4.exists_pos_solution_of_not_oscillatory, BPCh4.wintner,
-  BPCh4.oscillatory_of_integral_ge, BPCh4.integral_lt_of_not_oscillatory,
-  BPCh4.oscillatory_of_seq, BPCh4.oscillatory_of_seq_mu}
+\lean{TimeScale.SelfAdjoint.exists_pos_solution_of_not_oscillatory, TimeScale.SelfAdjoint.wintner,
+  TimeScale.SelfAdjoint.oscillatory_of_integral_ge, TimeScale.SelfAdjoint.integral_lt_of_not_oscillatory,
+  TimeScale.SelfAdjoint.oscillatory_of_seq, TimeScale.SelfAdjoint.oscillatory_of_seq_mu}
 \uses{def:osc, thm:4_36}
 Oscillation criteria of Wintner and Erbe--Peterson type.
 \end{theorem}
@@ -189,7 +189,7 @@ Integrate the Riccati equation and use $p + \mu z > 0$.
 
 \begin{definition}[$\mathcal{A}$, $\mathcal{F}$, positive definiteness, Definition 4.54]
 \label{def:quad}
-\lean{BPCh4.IsPiecewiseC1rd, BPCh4.IsAdmissible, BPCh4.quadFunctional, BPCh4.IsPosDefOn}
+\lean{TimeScale.SelfAdjoint.IsPiecewiseC1rd, TimeScale.SelfAdjoint.IsAdmissible, TimeScale.SelfAdjoint.quadFunctional, TimeScale.SelfAdjoint.IsPosDefOn}
 \leanok
 $\mathcal{F}(u) = \int_a^{\sigma^2(b)} (p (u^\ddelta)^2 - q (u^\sigma)^2) \ddelta t$ on
 $\mathcal{A} = \{u \in C^1_{\mathrm{prd}} : u(a) = u(\sigma^2(b)) = 0\}$.
@@ -197,8 +197,8 @@ $\mathcal{A} = \{u \in C^1_{\mathrm{prd}} : u(a) = u(\sigma^2(b)) = 0\}$.
 
 \begin{theorem}[Theorem 4.53]
 \label{thm:4_53}
-\lean{BPCh4.exists_pos_of_disconjugate, BPCh4.disconjugate_of_pos,
-  BPCh4.disconjugate_iff_exists_pos}
+\lean{TimeScale.SelfAdjoint.exists_pos_of_disconjugate, TimeScale.SelfAdjoint.disconjugate_of_pos,
+  TimeScale.SelfAdjoint.disconjugate_iff_exists_pos}
 \uses{def:genzero, thm:4_30}
 For $p > 0$: disconjugacy on $[a, \sigma^2(b)]$ iff a positive solution exists there.
 A solution positive on $[c, d]$ with $c \in \T$ gives disconjugacy on $[c, d]$.
@@ -211,7 +211,7 @@ of one sign.
 
 \begin{theorem}[Picone 4.55, Theorem 4.56, Jacobi 4.57, Exercise 4.58]
 \label{thm:4_57}
-\lean{BPCh4.picone, BPCh4.quadFunctional_cutoff, BPCh4.jacobi, BPCh4.disconjugate_q_zero}
+\lean{TimeScale.SelfAdjoint.picone, TimeScale.SelfAdjoint.quadFunctional_cutoff, TimeScale.SelfAdjoint.jacobi, TimeScale.SelfAdjoint.disconjugate_q_zero}
 \uses{def:quad, thm:4_53, thm:4_36}
 $(zu^2)^\ddelta = p(u^\ddelta)^2 - q(u^\sigma)^2 - (zu^\sigma - (p + \mu z)u^\ddelta)^2/(p + \mu z)$;
 for $p > 0$, disconjugacy on $[a, \sigma^2(b)]$ iff $\mathcal{F}$ is positive definite.
@@ -224,15 +224,15 @@ of Theorem 4.56.
 
 \begin{definition}[End of $\T$]
 \label{def:end}
-\lean{BPCh4.HasLeftDenseEnd, BPCh4.endFilter, BPCh4.BeforeEnd}
+\lean{TimeScale.SelfAdjoint.HasLeftDenseEnd, TimeScale.SelfAdjoint.endFilter, TimeScale.SelfAdjoint.BeforeEnd}
 \leanok
 $\omega = \sup \T$, with $\rho(\omega) = \omega$ if $\omega < \infty$; limits along $\T$.
 \end{definition}
 
 \begin{theorem}[Pólya 4.59, Trench 4.60, recessive solutions 4.61, Leighton--Wintner 4.64]
 \label{thm:4_59}
-\lean{BPCh4.polya_factorization, BPCh4.polya_factorization_pos, BPCh4.trench_factorization,
-  BPCh4.exists_recessive, BPCh4.leighton_wintner}
+\lean{TimeScale.SelfAdjoint.polya_factorization, TimeScale.SelfAdjoint.polya_factorization_pos, TimeScale.SelfAdjoint.trench_factorization,
+  TimeScale.SelfAdjoint.exists_recessive, TimeScale.SelfAdjoint.leighton_wintner}
 \uses{def:end, thm:4_53, def:osc}
 Factorizations $Lx = \rho_1^\sigma\{\rho_2(\rho_1 x)^\ddelta\}^\ddelta$ and their consequences
 (for Theorems 4.60 and 4.61, with $a < \omega$).
@@ -246,8 +246,8 @@ Lagrange identity with $u$; Trench's modification of $\rho_2$ by $\int_t^\omega 
 
 \begin{definition}[Boundary operators, Green's functions, disfocality]
 \label{def:bvp}
-\lean{BPCh4.HasOnlyTrivialSolution, BPCh4.IsGreenFunction, BPCh4.bcLeft, BPCh4.bcRight,
-  BPCh4.greenFun, BPCh4.HasGenZeroDerivAt, BPCh4.IsDisfocalOn}
+\lean{TimeScale.SelfAdjoint.HasOnlyTrivialSolution, TimeScale.SelfAdjoint.IsGreenFunction, TimeScale.SelfAdjoint.bcLeft, TimeScale.SelfAdjoint.bcRight,
+  TimeScale.SelfAdjoint.greenFun, TimeScale.SelfAdjoint.HasGenZeroDerivAt, TimeScale.SelfAdjoint.IsDisfocalOn}
 \leanok
 \uses{def:L}
 $\alpha x(a) - \beta x^\ddelta(a) = 0$, $\gamma x(\sigma^2(b)) + \delta x^\ddelta(\sigma(b)) = 0$.
@@ -255,9 +255,9 @@ $\alpha x(a) - \beta x^\ddelta(a) = 0$, $\gamma x(\sigma^2(b)) + \delta x^\ddelt
 
 \begin{theorem}[Theorems 4.67, 4.70, 4.73; Exercises 4.69, 4.71, 4.72]
 \label{thm:4_70}
-\lean{BPCh4.bvp_existsUnique, BPCh4.hasOnlyTrivial_q_zero_iff, BPCh4.isGreenFunction_greenFun,
-  BPCh4.greenFun_jump, BPCh4.L_greenFun_isolated, BPCh4.isGreenFunction_phi_psi,
-  BPCh4.green_symm}
+\lean{TimeScale.SelfAdjoint.bvp_existsUnique, TimeScale.SelfAdjoint.hasOnlyTrivial_q_zero_iff, TimeScale.SelfAdjoint.isGreenFunction_greenFun,
+  TimeScale.SelfAdjoint.greenFun_jump, TimeScale.SelfAdjoint.L_greenFun_isolated, TimeScale.SelfAdjoint.isGreenFunction_phi_psi,
+  TimeScale.SelfAdjoint.green_symm}
 \uses{def:bvp, thm:4_24}
 Unique solvability and the Green's function of the general two point problem.
 \end{theorem}
@@ -270,10 +270,10 @@ $U(\cdot, s) = U(a, s) u + U^\ddelta(a, s) v$ with coefficients from Cramer's ru
 
 \begin{theorem}[Corollaries 4.74--4.76, 4.82--4.84; Theorems 4.80, 4.81; Corollary 4.86]
 \label{thm:4_74}
-\lean{BPCh4.isGreenFunction_conjugate, BPCh4.isGreenFunction_conjugate_q_zero,
-  BPCh4.isGreenFunction_conjugate_one, BPCh4.greenFun_conjugate_neg,
-  BPCh4.comparison_conjugate, BPCh4.isGreenFunction_focal, BPCh4.isGreenFunction_focal_q_zero,
-  BPCh4.isGreenFunction_focal_one, BPCh4.comparison_focal}
+\lean{TimeScale.SelfAdjoint.isGreenFunction_conjugate, TimeScale.SelfAdjoint.isGreenFunction_conjugate_q_zero,
+  TimeScale.SelfAdjoint.isGreenFunction_conjugate_one, TimeScale.SelfAdjoint.greenFun_conjugate_neg,
+  TimeScale.SelfAdjoint.comparison_conjugate, TimeScale.SelfAdjoint.isGreenFunction_focal, TimeScale.SelfAdjoint.isGreenFunction_focal_q_zero,
+  TimeScale.SelfAdjoint.isGreenFunction_focal_one, TimeScale.SelfAdjoint.comparison_focal}
 \uses{thm:4_70, thm:4_53}
 Conjugate and focal problems, sign of the Green's function (Theorem 4.80 for
 $a < \sigma^2(b)$), comparison theorems.
@@ -288,8 +288,8 @@ $\varphi^\ddelta(a) = 1$ is positive on $(a, \sigma^2(b)]$ by reduction of order
 
 \begin{theorem}[Periodic problems, Definition 4.87, Theorems 4.88, 4.89]
 \label{thm:4_88}
-\lean{BPCh4.IsPeriodic, BPCh4.bcPeriodic₁, BPCh4.bcPeriodic₂, BPCh4.periodic_existsUnique,
-  BPCh4.isGreenFunction_periodic}
+\lean{TimeScale.SelfAdjoint.IsPeriodic, TimeScale.SelfAdjoint.bcPeriodic₁, TimeScale.SelfAdjoint.bcPeriodic₂, TimeScale.SelfAdjoint.periodic_existsUnique,
+  TimeScale.SelfAdjoint.isGreenFunction_periodic}
 \uses{thm:4_70}
 Unique solvability and Green's function of the periodic problem.
 \end{theorem}
@@ -302,11 +302,11 @@ As for Theorems 4.67 and 4.70.
 
 \begin{definition}[Sturm--Liouville problem, Definitions 4.92, 4.93]
 \label{def:sl}
-\lean{BPCh4.SLProblem, BPCh4.SLProblem.Ra, BPCh4.SLProblem.Rb,
-  BPCh4.SLProblem.IsEigenfunction, BPCh4.SLProblem.IsEigenvalue, BPCh4.SLProblem.inner,
-  BPCh4.SLProblem.norm, BPCh4.SLProblem.sol, BPCh4.SLProblem.charFun,
-  BPCh4.SLProblem.genZeros, BPCh4.SLProblem.zeroCount, BPCh4.SLProblem.dirichlet,
-  BPCh4.SLProblem.lambdaStar}
+\lean{TimeScale.SelfAdjoint.SLProblem, TimeScale.SelfAdjoint.SLProblem.Ra, TimeScale.SelfAdjoint.SLProblem.Rb,
+  TimeScale.SelfAdjoint.SLProblem.IsEigenfunction, TimeScale.SelfAdjoint.SLProblem.IsEigenvalue, TimeScale.SelfAdjoint.SLProblem.inner,
+  TimeScale.SelfAdjoint.SLProblem.norm, TimeScale.SelfAdjoint.SLProblem.sol, TimeScale.SelfAdjoint.SLProblem.charFun,
+  TimeScale.SelfAdjoint.SLProblem.genZeros, TimeScale.SelfAdjoint.SLProblem.zeroCount, TimeScale.SelfAdjoint.SLProblem.dirichlet,
+  TimeScale.SelfAdjoint.SLProblem.lambdaStar}
 \leanok
 \uses{def:L, thm:4_5}
 $x^{\ddelta\ddelta} + q x^\sigma + \lambda x^\sigma = 0$,
@@ -315,12 +315,12 @@ $\alpha x(\rho(a)) + \beta x^\ddelta(\rho(a)) = 0$, $\gamma x(b) + \delta x^\dde
 
 \begin{theorem}[Theorems 4.95, 4.96, Lemmas 4.97, 4.99, Theorem 4.100]
 \label{thm:4_95}
-\lean{BPCh4.SLProblem.isEigenvalue_iff, BPCh4.SLProblem.IsEigenfunction.eq_smul,
-  BPCh4.SLProblem.inner_sigma_eq_zero, BPCh4.SLProblem.hasDerivAt_sol,
-  BPCh4.SLProblem.isolated, BPCh4.SLProblem.zeroCount_limsup, BPCh4.SLProblem.lemma_4_99_i,
-  BPCh4.SLProblem.lemma_4_99_ii, BPCh4.SLProblem.lemma_4_99_iii, BPCh4.SLProblem.lemma_4_99_iv,
-  BPCh4.SLProblem.lemma_4_99_v, BPCh4.SLProblem.lemma_4_99_vi, BPCh4.SLProblem.zeroCount_atBot,
-  BPCh4.SLProblem.charFun_atBot}
+\lean{TimeScale.SelfAdjoint.SLProblem.isEigenvalue_iff, TimeScale.SelfAdjoint.SLProblem.IsEigenfunction.eq_smul,
+  TimeScale.SelfAdjoint.SLProblem.inner_sigma_eq_zero, TimeScale.SelfAdjoint.SLProblem.hasDerivAt_sol,
+  TimeScale.SelfAdjoint.SLProblem.isolated, TimeScale.SelfAdjoint.SLProblem.zeroCount_limsup, TimeScale.SelfAdjoint.SLProblem.lemma_4_99_i,
+  TimeScale.SelfAdjoint.SLProblem.lemma_4_99_ii, TimeScale.SelfAdjoint.SLProblem.lemma_4_99_iii, TimeScale.SelfAdjoint.SLProblem.lemma_4_99_iv,
+  TimeScale.SelfAdjoint.SLProblem.lemma_4_99_v, TimeScale.SelfAdjoint.SLProblem.lemma_4_99_vi, TimeScale.SelfAdjoint.SLProblem.zeroCount_atBot,
+  TimeScale.SelfAdjoint.SLProblem.charFun_atBot}
 \uses{def:sl, thm:4_30, def:genzero}
 Characterization by $A(\lambda) = 0$, simplicity, orthogonality, monotonicity in $\lambda$, and
 the behavior as $\lambda \to -\infty$ (Theorem 4.100 with the exception
@@ -336,8 +336,8 @@ Theorem 4.100 directly from a starting point where $x(\cdot, \nu) \ge 0$, $x^\dd
 
 \begin{theorem}[Picone identities, Theorems 4.101, 4.102]
 \label{thm:4_101}
-\lean{BPCh4.SLProblem.picone, BPCh4.SLProblem.extended_picone,
-  BPCh4.SLProblem.extended_picone_le}
+\lean{TimeScale.SelfAdjoint.SLProblem.picone, TimeScale.SelfAdjoint.SLProblem.extended_picone,
+  TimeScale.SelfAdjoint.SLProblem.extended_picone_le}
 \uses{def:sl, thm:4_30}
 $[y x^\dagger W(y, x)]^\ddelta = -y^\sigma\{L(y) + \lambda y^\sigma\} - (xx^\sigma)^\dagger W^2(y, x)$
 and its integrated, extended form.
@@ -351,11 +351,11 @@ $\langle L(X) + \lambda X^\sigma, X^\sigma\rangle$ with Green's theorem and orth
 
 \begin{theorem}[Theorems 4.103, 4.104, 4.106--4.108]
 \label{thm:4_106}
-\lean{BPCh4.SLProblem.IsKthEigenvalue, BPCh4.SLProblem.rayleigh,
-  BPCh4.SLProblem.zeroCount_eq, BPCh4.SLProblem.dirichlet_le_rayleigh,
-  BPCh4.SLProblem.finite_eigenvalues_le, BPCh4.SLProblem.eigCount_eq_add_jump,
-  BPCh4.SLProblem.oscillation, BPCh4.SLProblem.comparison,
-  BPCh4.SLProblem.picone_bound, BPCh4.SLProblem.rayleigh_principle}
+\lean{TimeScale.SelfAdjoint.SLProblem.IsKthEigenvalue, TimeScale.SelfAdjoint.SLProblem.rayleigh,
+  TimeScale.SelfAdjoint.SLProblem.zeroCount_eq, TimeScale.SelfAdjoint.SLProblem.dirichlet_le_rayleigh,
+  TimeScale.SelfAdjoint.SLProblem.finite_eigenvalues_le, TimeScale.SelfAdjoint.SLProblem.eigCount_eq_add_jump,
+  TimeScale.SelfAdjoint.SLProblem.oscillation, TimeScale.SelfAdjoint.SLProblem.comparison,
+  TimeScale.SelfAdjoint.SLProblem.picone_bound, TimeScale.SelfAdjoint.SLProblem.rayleigh_principle}
 \uses{thm:4_95, thm:4_101}
 Oscillation theorem, comparison theorem, and Rayleigh's principle.
 \end{theorem}
@@ -372,9 +372,9 @@ invertible matrix $Z^*$ (its kernel is trivial by the identity with $y = 0$).
 
 \begin{theorem}[Theorem 4.105]
 \label{thm:4_105}
-\lean{BPCh4.SLProblem.defect, BPCh4.SLProblem.encard_dirichlet,
-  BPCh4.SLProblem.encard_robin, BPCh4.SLProblem.encard_robin_top,
-  BPCh4.SLProblem.encard_eigenvalues}
+\lean{TimeScale.SelfAdjoint.SLProblem.defect, TimeScale.SelfAdjoint.SLProblem.encard_dirichlet,
+  TimeScale.SelfAdjoint.SLProblem.encard_robin, TimeScale.SelfAdjoint.SLProblem.encard_robin_top,
+  TimeScale.SelfAdjoint.SLProblem.encard_eigenvalues}
 \leanok
 \uses{thm:4_106}
 The number of eigenvalues of (4.51) is $|[a, b]| - \operatorname{def}(\beta - \alpha

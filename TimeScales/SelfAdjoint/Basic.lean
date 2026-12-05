@@ -5,7 +5,8 @@ Authors: John M. Davis
 -/
 module
 
-public import TimeScales.Laplace.Convolution
+public import TimeScales.LinearEquations
+public import TimeScales.Taylor
 
 /-!
 # Self-adjoint equations (Bohner & Peterson, §4.1, first part)
@@ -16,20 +17,22 @@ We consider the self-adjoint second order dynamic equation (4.1)
 
 ## Main definitions
 
-* `BPCh4.SelfAdjointHyp T p q`: the standing hypotheses `p, q ∈ C_rd`, `p ≠ 0` on `T`.
-* `BPCh4.quasiDeriv T p x`: the quasi-derivative `p x^Δ`.
-* `BPCh4.IsInD T p x`: `x ∈ 𝔻`, the domain of `L`.
-* `BPCh4.L T p q x`: the operator `Lx = (p x^Δ)^Δ + q x^σ`.
-* `BPCh4.IsSolution T p q f x`: `x ∈ 𝔻` and `Lx = f` on `T^{κ²}`.
-* `BPCh4.IsSolutionOn T p q f x a b`: `x` solves `Lx = f` on `[a, b]`.
+* `TimeScale.SelfAdjoint.SelfAdjointHyp T p q`: the standing hypotheses `p, q ∈ C_rd`, `p ≠ 0` on
+  `T`.
+* `TimeScale.SelfAdjoint.quasiDeriv T p x`: the quasi-derivative `p x^Δ`.
+* `TimeScale.SelfAdjoint.IsInD T p x`: `x ∈ 𝔻`, the domain of `L`.
+* `TimeScale.SelfAdjoint.L T p q x`: the operator `Lx = (p x^Δ)^Δ + q x^σ`.
+* `TimeScale.SelfAdjoint.IsSolution T p q f x`: `x ∈ 𝔻` and `Lx = f` on `T^{κ²}`.
+* `TimeScale.SelfAdjoint.IsSolutionOn T p q f x a b`: `x` solves `Lx = f` on `[a, b]`.
 
 ## Main statements
 
-* `BPCh4.L_linear_comb`, `BPCh4.IsSolution.linear_comb` (Exercise 4.1).
+* `TimeScale.SelfAdjoint.L_linear_comb`, `TimeScale.SelfAdjoint.IsSolution.linear_comb` (Exercise
+  4.1).
 
 ## Implementation notes
 
-`T^{κ²}` is `BPCh3.kappa2 T = {t ∈ T^κ | σ(t) ∈ T^κ}`, as in Chapter 3.
+`T^{κ²}` is `TimeScale.kappa2 T = {t ∈ T^κ | σ(t) ∈ T^κ}`, as in Chapter 3.
 
 The book defines `𝔻` by asking that `x^Δ` be continuous on `T^κ`. With `p` only rd-continuous
 this is incompatible with Theorem 4.5: at a point where `p` jumps, continuity of both `x^Δ` and
@@ -43,9 +46,9 @@ unique solution (see `FORMALIZATION_NOTES.md`).
 
 open Set Filter Topology
 
-namespace BPCh4
+namespace TimeScale.SelfAdjoint
 
-open TimeScale BPCh3
+open TimeScale
 
 variable (T : TimeScale)
 
@@ -188,4 +191,4 @@ theorem IsSolution.isSolutionOn {p q f x : ℝ → ℝ} (hx : IsSolution T p q f
   ⟨fun t ht _ htb ↦ hx.1.1 t (mem_kappa_of_le ht hb.2 htb),
     fun t ht _ htb ↦ ⟨hx.1.3 t (mem_kappa2_of_le ht hb htb), hx.2 t (mem_kappa2_of_le ht hb htb)⟩⟩
 
-end BPCh4
+end TimeScale.SelfAdjoint

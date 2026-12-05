@@ -15,8 +15,9 @@ The case of a double characteristic root, `α² - 4β = 0`, of (3.8). Then `λ�
 
 ## Main statements
 
-* `BPCh3.fundamental_reductionOfOrder` (Theorem 3.34, Exercise 3.35).
-* `BPCh3.reals_reductionOfOrder` (Example 3.37), `BPCh3.integers_reductionOfOrder`
+* `TimeScale.SecondOrder.fundamental_reductionOfOrder` (Theorem 3.34, Exercise 3.35).
+* `TimeScale.SecondOrder.reals_reductionOfOrder` (Example 3.37),
+  `TimeScale.SecondOrder.integers_reductionOfOrder`
   (Example 3.38).
 
 ## Formalization note
@@ -30,7 +31,7 @@ functions are `1` and `e^{-α(t-t₀)}`. We state the Abel form.
 
 open Set Filter Topology
 
-namespace BPCh3
+namespace TimeScale.SecondOrder
 
 open TimeScale
 
@@ -160,4 +161,4 @@ theorem integers_reductionOfOrder {p : ℂ} (hp : 1 + p ≠ 0) :
   push_cast
   ring
 
-end BPCh3
+end TimeScale.SecondOrder

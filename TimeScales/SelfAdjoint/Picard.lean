@@ -16,9 +16,11 @@ written as the integral equations
 
 ## Main statements
 
-* `BPCh4.IntSol.eq_zero_fwd`, `BPCh4.IntSol.eq_zero_bwd`: uniqueness forward and backward
+* `TimeScale.SelfAdjoint.IntSol.eq_zero_fwd`, `TimeScale.SelfAdjoint.IntSol.eq_zero_bwd`:
+  uniqueness forward and backward
   (the backward direction needs `1 + μ c₃ - μ² c₁ c₂ ≠ 0`).
-* `BPCh4.exists_intSol`: existence forward from `a`, by Picard iteration in the weighted norm
+* `TimeScale.SelfAdjoint.exists_intSol`: existence forward from `a`, by Picard iteration in the
+  weighted norm
   `sup |X(t)| / e_{2K}(t, a)`.
 
 The integral form is used (instead of `Δ`-derivatives) because a solution constructed forward
@@ -29,9 +31,9 @@ from a left-dense point `a` only has a one-sided derivative there.
 
 open Set Filter Topology
 
-namespace BPCh4
+namespace TimeScale.SelfAdjoint
 
-open TimeScale BPCh3
+open TimeScale
 
 variable {T : TimeScale} {c₁ c₂ c₃ f : ℝ → ℝ}
 
@@ -924,4 +926,4 @@ theorem exists_global_sol (hc : SysCoeffs T c₁ c₂ c₃ f)
       rw [(loc t ht s hs.1 hs.2).2, (hI.2.2 s hs.1 hs.2).2]
     · rw [(loc t ht _ hσT hσ).2, (hI.2.2 _ hσT hσ).2]
 
-end BPCh4
+end TimeScale.SelfAdjoint

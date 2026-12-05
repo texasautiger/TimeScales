@@ -14,33 +14,33 @@ public import TimeScales.SecondOrder.VariationOfParameters
 
 ## Main definitions
 
-* `BPCh3.iterDeltaDeriv T n f`: `Dⁿ f`.
-* `BPCh3.CanBeAnnihilated T f` (Definition 3.77).
+* `TimeScale.SecondOrder.iterDeltaDeriv T n f`: `Dⁿ f`.
+* `TimeScale.SecondOrder.CanBeAnnihilated T f` (Definition 3.77).
 
 ## Main statements
 
-* `BPCh3.annihilator_comm` (Exercise 3.79).
-* `BPCh3.annihilate_deltaExp` (Example 3.78 and Table 3.1, first rows).
-* `BPCh3.annihilate_sinΔ_cosΔ` (Table 3.1).
+* `TimeScale.SecondOrder.annihilator_comm` (Exercise 3.79).
+* `TimeScale.SecondOrder.annihilate_deltaExp` (Example 3.78 and Table 3.1, first rows).
+* `TimeScale.SecondOrder.annihilate_sinΔ_cosΔ` (Table 3.1).
 -/
 
 @[expose] public section
 
 open Set Filter Topology
 
-namespace BPCh3
+namespace TimeScale.SecondOrder
 
 open TimeScale
 
 variable (T : TimeScale)
 
 /-- `Dⁿ f = f^{Δⁿ}`, the `n`-th iterated delta derivative. -/
-noncomputable def iterDeltaDeriv (n : ℕ) (f : ℝ → ℂ) : ℝ → ℂ :=
-  (T.deltaDeriv)^[n] f
+noncomputable abbrev iterDeltaDeriv (n : ℕ) (f : ℝ → ℂ) : ℝ → ℂ :=
+  TimeScale.iterDeltaDeriv T n f
 
 /-- **Definition 3.77.** `f` *can be annihilated* if some operator
-`aₙ Dⁿ + ⋯ + a₀ I`, with constants not all zero, sends `f` to `0` on `T^{κⁿ}`. Here
-`T^{κⁿ}` is replaced by the set of `t ∈ T` with `σ^[n] t ∈ T^κ` whenever `n ≥ 1`. -/
+`aₙ Dⁿ + ⋯ + a₀ I`, with constants not all zero, sends `f` to `0` on `T^{κⁿ}`. The domain
+is expressed by requiring `σ^[k] t ∈ T^κ` for every `k < n`, as in `TimeScale.kappaN`. -/
 def CanBeAnnihilated (f : ℝ → ℂ) : Prop :=
   ∃ (n : ℕ) (a : Fin (n + 1) → ℂ), a ≠ 0 ∧
     ∀ t ∈ T, (∀ k < n, (T.σ)^[k] t ∈ T.kappa) →
@@ -95,4 +95,4 @@ theorem annihilate_sinΔ_cosΔ {a : ℝ} (ha : 0 < a) {t₀ : ℝ} (ht₀ : t₀
   rw [hs2, hc2]
   constructor <;> ring
 
-end BPCh3
+end TimeScale.SecondOrder

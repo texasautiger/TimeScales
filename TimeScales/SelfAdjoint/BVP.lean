@@ -17,34 +17,44 @@ We consider (4.34) `Lx = 0`, `αx(a) - βx^Δ(a) = 0`, `γx(σ²(b)) + δx^Δ(σ
 
 ## Main definitions
 
-* `BPCh4.HasOnlyTrivialSolution T p q B₁ B₂`: the homogeneous problem `Lx = 0`, `B₁ x = 0`,
+* `TimeScale.SelfAdjoint.HasOnlyTrivialSolution T p q B₁ B₂`: the homogeneous problem `Lx = 0`,
+  `B₁ x = 0`,
   `B₂ x = 0` has only the trivial solution.
-* `BPCh4.IsGreenFunction T p q a b B₁ B₂ G`: for every `h ∈ C_rd`,
+* `TimeScale.SelfAdjoint.IsGreenFunction T p q a b B₁ B₂ G`: for every `h ∈ C_rd`,
   `x(t) = ∫_a^{σ(b)} G(t, s) h(s) Δs` agrees on `[a, σ²(b)]` with a solution of `Lx = h`,
   `B₁ x = B₂ x = 0`.
-* `BPCh4.endBC T a b c₁ c₂ c₃ c₄`: the boundary operator
+* `TimeScale.SelfAdjoint.endBC T a b c₁ c₂ c₃ c₄`: the boundary operator
   `c₁ x(a) + c₂ x^Δ(a) + c₃ x(σ²(b)) + c₄ x^Δ(σ(b))`.
-* `BPCh4.greenFun K U`: `G(t, s) = U(t, s)` for `t ≤ s`, `U(t, s) + K(t, s)` for `t ≥ σ(s)`.
-* `BPCh4.IsDisfocalOn T p q a b` (Definition 4.85).
+* `TimeScale.SelfAdjoint.greenFun K U`: `G(t, s) = U(t, s)` for `t ≤ s`, `U(t, s) + K(t, s)` for
+  `t ≥ σ(s)`.
+* `TimeScale.SelfAdjoint.IsDisfocalOn T p q a b` (Definition 4.85).
 
 ## Main statements
 
-* `BPCh4.bvp_existsUnique` (Theorem 4.67), `BPCh4.hasOnlyTrivial_q_zero_iff` (Exercise 4.69).
-* `BPCh4.isGreenFunction_greenFun` (Theorem 4.70), `BPCh4.greenFun_jump` (Exercise 4.71),
-  `BPCh4.L_greenFun_isolated` (Exercise 4.72).
-* `BPCh4.isGreenFunction_phi_psi`, `BPCh4.green_symm` (Theorem 4.73).
-* `BPCh4.isGreenFunction_conjugate` (Corollary 4.74), `BPCh4.isGreenFunction_conjugate_q_zero`
-  (Corollary 4.75), `BPCh4.isGreenFunction_conjugate_one` (Corollary 4.76).
-* `BPCh4.greenFun_conjugate_neg` (Theorem 4.80), `BPCh4.comparison_conjugate` (Theorem 4.81).
-* `BPCh4.isGreenFunction_focal` (Corollary 4.82), `BPCh4.isGreenFunction_focal_q_zero`
-  (Corollary 4.83), `BPCh4.isGreenFunction_focal_one` (Corollary 4.84),
-  `BPCh4.comparison_focal` (Corollary 4.86).
+* `TimeScale.SelfAdjoint.bvp_existsUnique` (Theorem 4.67),
+  `TimeScale.SelfAdjoint.hasOnlyTrivial_q_zero_iff` (Exercise 4.69).
+* `TimeScale.SelfAdjoint.isGreenFunction_greenFun` (Theorem 4.70),
+  `TimeScale.SelfAdjoint.greenFun_jump` (Exercise 4.71),
+  `TimeScale.SelfAdjoint.L_greenFun_isolated` (Exercise 4.72).
+* `TimeScale.SelfAdjoint.isGreenFunction_phi_psi`, `TimeScale.SelfAdjoint.green_symm` (Theorem
+  4.73).
+* `TimeScale.SelfAdjoint.isGreenFunction_conjugate` (Corollary 4.74),
+  `TimeScale.SelfAdjoint.isGreenFunction_conjugate_q_zero`
+  (Corollary 4.75), `TimeScale.SelfAdjoint.isGreenFunction_conjugate_one` (Corollary 4.76).
+* `TimeScale.SelfAdjoint.greenFun_conjugate_neg` (Theorem 4.80),
+  `TimeScale.SelfAdjoint.comparison_conjugate` (Theorem 4.81).
+* `TimeScale.SelfAdjoint.isGreenFunction_focal` (Corollary 4.82),
+  `TimeScale.SelfAdjoint.isGreenFunction_focal_q_zero`
+  (Corollary 4.83), `TimeScale.SelfAdjoint.isGreenFunction_focal_one` (Corollary 4.84),
+  `TimeScale.SelfAdjoint.comparison_focal` (Corollary 4.86).
 
 ## Implementation notes
 
 * Boundary conditions are given as maps `B : (ℝ → ℝ) → ℝ`. All of them are of the form
-  `BPCh4.endBC`, and the general results (`BPCh4.hasOnlyTrivial_endBC_iff`,
-  `BPCh4.exists_endBC`, `BPCh4.eq_of_endBC`, `BPCh4.isGreenFunction_endBC`) are proved for
+  `TimeScale.SelfAdjoint.endBC`, and the general results
+  (`TimeScale.SelfAdjoint.hasOnlyTrivial_endBC_iff`,
+  `TimeScale.SelfAdjoint.exists_endBC`, `TimeScale.SelfAdjoint.eq_of_endBC`,
+  `TimeScale.SelfAdjoint.isGreenFunction_endBC`) are proved for
   `endBC`.
 * `x(t) = ∫_a^{σ(b)} G(t, s) h(s) Δs` is only meaningful on `[a, σ²(b)]`: on `T = ℝ` it solves
   `Lx = 0` for `t > b`, so `(p x')'` jumps at `b`. Hence `IsGreenFunction` asks for a solution
@@ -70,9 +80,9 @@ We consider (4.34) `Lx = 0`, `αx(a) - βx^Δ(a) = 0`, `γx(σ²(b)) + δx^Δ(σ
 
 open Set Filter Topology
 
-namespace BPCh4
+namespace TimeScale.SelfAdjoint
 
-open TimeScale BPCh3
+open TimeScale
 
 variable (T : TimeScale)
 
@@ -1425,4 +1435,4 @@ theorem comparison_focal {p q u v : ℝ → ℝ} (hyp : SelfAdjointHyp T p q)
   intro t ht h1 h2
   linarith [key t ht h1 h2]
 
-end BPCh4
+end TimeScale.SelfAdjoint

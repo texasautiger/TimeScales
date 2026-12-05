@@ -12,24 +12,27 @@ public import TimeScales.Laplace.Basic
 
 ## Main definitions
 
-* `BPCh3.Kernel`: the functions `e_α, cosh_α, sinh_α, cos_α, sin_α, h_k` of Definition 3.104.
-* `BPCh3.conv T f g`: `(f * g)(t) = ∫₀^t f(t, σ(s)) g(s) Δs` (Definition 3.104).
+* `TimeScale.Laplace.Kernel`: the functions `e_α, cosh_α, sinh_α, cos_α, sin_α, h_k` of Definition
+  3.104.
+* `TimeScale.Laplace.conv T f g`: `(f * g)(t) = ∫₀^t f(t, σ(s)) g(s) Δs` (Definition 3.104).
 
 ## Main statements
 
-* `BPCh3.hasLaplace_conv` (Theorem 3.106, Exercise 3.107) and `BPCh3.conv_comm`
+* `TimeScale.Laplace.hasLaplace_conv` (Theorem 3.106, Exercise 3.107) and
+  `TimeScale.Laplace.conv_comm`
   (Corollary 3.110), for all kernels `e_α, cosh_α, sinh_α, cos_α, sin_α, h_k`.
-* `BPCh3.hasDeltaDerivAt_conv_taylorMono_succ`: `(h_{k+1} * g)^Δ = h_k * g`, from
+* `TimeScale.Laplace.hasDeltaDerivAt_conv_taylorMono_succ`: `(h_{k+1} * g)^Δ = h_k * g`, from
   Theorem 1.117.
-* `BPCh3.conv_taylorMono_taylorMono`: `h_m * h_n = h_{m+n+1}`.
-* `BPCh3.conv_deltaExp_deltaExp`, …, `BPCh3.conv_cosΔ_taylorMono` (Theorem 3.112 (i)–(xii),
+* `TimeScale.Laplace.conv_taylorMono_taylorMono`: `h_m * h_n = h_{m+n+1}`.
+* `TimeScale.Laplace.conv_deltaExp_deltaExp`, …, `TimeScale.Laplace.conv_cosΔ_taylorMono` (Theorem
+  3.112 (i)–(xii),
   Exercise 3.113).
 
 ## Implementation notes
 
 Every exponential-type kernel is `c₁ e_{λ₁}(t, s) + c₂ e_{λ₂}(t, s)`, and
 `e_λ(t, σ(s)) = e_λ(t, 0) e_{⊖λ}(σ(s), 0)`, so all convolutions reduce to
-`V(λ, ν)(t) = (e_λ * e_ν)(t)` (`BPCh3.convV`), computed in Theorem 3.112 (i)–(ii).
+`V(λ, ν)(t) = (e_λ * e_ν)(t)` (`TimeScale.Laplace.convV`), computed in Theorem 3.112 (i)–(ii).
 For `f = h_k`, Theorem 1.117 (`TimeScale.hasDeltaDerivAt_deltaIntegral_param`) gives
 `(h_{k+1} * g)^Δ = h_k * g` and `(h_0 * g)(t) = ∫₀^t g`, so `h_k * g` is a `(k+1)`-fold integral
 of `g`. Theorem 3.106 then follows from Theorem 3.89, in place of the book's appeal to the
@@ -44,9 +47,9 @@ for `e_{±iα} * h_k` by induction on `k`.
 
 open Set Filter Topology
 
-namespace BPCh3
+namespace TimeScale.Laplace
 
-open TimeScale
+open TimeScale TimeScale.SecondOrder
 
 /-- The kernels allowed in Definition 3.104. -/
 inductive Kernel
@@ -330,7 +333,8 @@ theorem conv_comb_eq (h0 : (0 : ℝ) ∈ T) {f : ℝ → ℝ → ℂ} {g : ℝ �
 /-- **Theorem 3.106 (Convolution Theorem)** (Exercise 3.107), for the exponential-type
 kernels `e_α, cosh_α, sinh_α, cos_α, sin_α`. For each exponent `λ` of the kernel
 (`f = Σ cᵢ e_{λᵢ}`) we assume `e_λ e_{⊖z} → 0` and `(e_λ * g) e_{⊖z} → 0`, which is what the
-book's proof uses (through Theorem 3.87 and Example 3.91). See `BPCh3.hasLaplace_conv` for all
+book's proof uses (through Theorem 3.87 and Example 3.91). See `TimeScale.Laplace.hasLaplace_conv`
+for all
 kernels. -/
 theorem hasLaplace_conv_exp (hT : IsT0 T) (K : Kernel) (hK : K.Admissible T) (hK' : K.IsExp)
     {g : ℝ → ℂ} (hg : T.IsRdContinuous g) {z F G : ℂ}
@@ -357,7 +361,7 @@ theorem hasLaplace_conv_exp (hT : IsT0 T) (K : Kernel) (hK : K.Admissible T) (hK
   field_simp
 
 /-- **Corollary 3.110** for exponential-type kernels `f, g`: `f * g = g * f` on `T₀`. See
-`BPCh3.conv_comm` for all kernels. -/
+`TimeScale.Laplace.conv_comm` for all kernels. -/
 theorem conv_comm_exp (hT : IsT0 T) (K L : Kernel) (hK : K.Admissible T) (hL : L.Admissible T)
     (hK' : K.IsExp) (hL' : L.IsExp) {t : ℝ} (ht : t ∈ T) :
     conv T (K.eval T) (fun s ↦ L.eval T s 0) t = conv T (L.eval T) (fun s ↦ K.eval T s 0) t := by
@@ -945,7 +949,7 @@ theorem taylorConvRHS_I (hα0 : (α : ℝ) ≠ 0) (k : ℕ) (t : ℝ) :
 `(sin_α * h_k)(t) = (-1)^{(k+1)(k+2)/2} α^{-(k+1)} cos_α(t, 0)
   + ∑_{j=0}^{k/2} (-1)^j h_{k-2j}(t, 0)/α^{2j+1}` for even `k`,
 and the same with `sin_α` and upper limit `(k-1)/2` for odd `k`
-(`BPCh3.sinTaylorRHS`). -/
+(`TimeScale.Laplace.sinTaylorRHS`). -/
 theorem conv_sinΔ_taylorMono (hT : IsT0 T) {α : ℝ} (h0 : α ≠ 0) (k : ℕ) {t : ℝ} (ht : t ∈ T) :
     conv T (Kernel.eval T (.sin α)) (fun s ↦ taylorMono T k s 0) t = sinTaylorRHS T α k t := by
   obtain ⟨ha₁, ha₂⟩ := isRegressive_I_mul_real (T := T) α
@@ -965,7 +969,7 @@ theorem conv_sinΔ_taylorMono (hT : IsT0 T) {α : ℝ} (h0 : α ≠ 0) (k : ℕ)
 `(cos_α * h_k)(t) = (-1)^{k(k+1)/2} α^{-(k+1)} sin_α(t, 0)
   + ∑_{j=0}^{(k-2)/2} (-1)^j h_{k-2j-1}(t, 0)/α^{2j+2}` for even `k`,
 and the same with `cos_α` and upper limit `(k-1)/2` for odd `k`
-(`BPCh3.cosTaylorRHS`). -/
+(`TimeScale.Laplace.cosTaylorRHS`). -/
 theorem conv_cosΔ_taylorMono (hT : IsT0 T) {α : ℝ} (h0 : α ≠ 0) (k : ℕ) {t : ℝ} (ht : t ∈ T) :
     conv T (Kernel.eval T (.cos α)) (fun s ↦ taylorMono T k s 0) t = cosTaylorRHS T α k t := by
   obtain ⟨ha₁, ha₂⟩ := isRegressive_I_mul_real (T := T) α
@@ -1307,4 +1311,4 @@ theorem conv_comm (hT : IsT0 T) (K L : Kernel) (hK : K.Admissible T) (hL : L.Adm
       conv T (taylorMono T n) (fun s ↦ taylorMono T m s 0) t
     rw [conv_taylorMono_taylorMono hT m n ht, conv_taylorMono_taylorMono hT n m ht, add_comm m n]
 
-end BPCh3
+end TimeScale.Laplace

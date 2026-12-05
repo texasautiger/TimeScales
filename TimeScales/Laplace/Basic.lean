@@ -6,6 +6,7 @@ Authors: John M. Davis
 module
 
 public import TimeScales.TaylorMonomials
+public import TimeScales.SecondOrder.Annihilator
 
 /-!
 # The Laplace transform (Bohner & Peterson, §3.10, first part)
@@ -16,31 +17,36 @@ limit of `∫₀^b` as `b → ∞`.
 
 ## Main definitions
 
-* `BPCh3.IsT0 T`, `BPCh3.HasLaplace T x z X` (`ℒ{x}(z) = X`), `BPCh3.laplace T x z`.
+* `TimeScale.Laplace.IsT0 T`, `TimeScale.Laplace.HasLaplace T x z X` (`ℒ{x}(z) = X`),
+  `TimeScale.Laplace.laplace T x z`.
 
 ## Main statements
 
-* `BPCh3.HasLaplace.linear` (Theorem 3.84), `BPCh3.deltaExp_circleMinus_sigma` (Lemma 3.85),
-  `BPCh3.hasLaplace_one` (Example 3.86), `BPCh3.HasLaplace.deltaDeriv` (Theorem 3.87),
-  `BPCh3.HasLaplace.deltaDeriv_two` (Exercise 3.88), `BPCh3.HasLaplace.deltaIntegral`
-  (Theorem 3.89), `BPCh3.hasLaplace_taylorMono` (Theorem 3.90), `BPCh3.hasLaplace_deltaExp`
-  (Example 3.91), `BPCh3.shifting` (Theorem 3.99, Exercise 3.100).
+* `TimeScale.Laplace.HasLaplace.linear` (Theorem 3.84),
+  `TimeScale.Laplace.deltaExp_circleMinus_sigma` (Lemma 3.85),
+  `TimeScale.Laplace.hasLaplace_one` (Example 3.86), `TimeScale.Laplace.HasLaplace.deltaDeriv`
+  (Theorem 3.87),
+  `TimeScale.Laplace.HasLaplace.deltaDeriv_two` (Exercise 3.88),
+  `TimeScale.Laplace.HasLaplace.deltaIntegral`
+  (Theorem 3.89), `TimeScale.Laplace.hasLaplace_taylorMono` (Theorem 3.90),
+  `TimeScale.Laplace.hasLaplace_deltaExp`
+  (Example 3.91), `TimeScale.Laplace.shifting` (Theorem 3.99, Exercise 3.100).
 
 ## Implementation notes
 
 The book takes `x` regulated; we assume `x` rd-continuous, which is what TimeScales'
 integration theory currently supports. The "suitable assumptions" of the book (limits such as
 (3.52), (3.54), (3.55)) are explicit hypotheses.
-Improper integrals and limits at infinity are taken along `t ∈ T` (`BPCh3.atTopT`).
+Improper integrals and limits at infinity are taken along `t ∈ T` (`TimeScale.Laplace.atTopT`).
 -/
 
 @[expose] public section
 
 open Set Filter Topology
 
-namespace BPCh3
+namespace TimeScale.Laplace
 
-open TimeScale
+open TimeScale TimeScale.SecondOrder
 
 variable (T : TimeScale)
 
@@ -465,4 +471,4 @@ theorem shifting (hT : IsT0 T) {α β z : ℝ} (hα : T.IsRegressive (fun _ ↦ 
       (fun h ↦ hDc (by linear_combination h)) using 1
     congr 1 <;> ring
 
-end BPCh3
+end TimeScale.Laplace

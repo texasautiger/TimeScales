@@ -15,17 +15,22 @@ time scale hyperbolic and trigonometric functions.
 
 ## Main definitions
 
-* `BPCh3.coshΔ T p t s`, `BPCh3.sinhΔ T p t s` (Definition 3.17).
-* `BPCh3.cosΔ T p t s`, `BPCh3.sinΔ T p t s` (Definition 3.25).
+* `TimeScale.SecondOrder.coshΔ T p t s`, `TimeScale.SecondOrder.sinhΔ T p t s` (Definition 3.17).
+* `TimeScale.SecondOrder.cosΔ T p t s`, `TimeScale.SecondOrder.sinΔ T p t s` (Definition 3.25).
 
 ## Main statements
 
-* `BPCh3.isRegressiveEq_const_iff` (Exercise 3.15), `BPCh3.fundamental_deltaExp`
-  (Theorem 3.16), `BPCh3.hasDeltaDerivAt_coshΔ`, `BPCh3.coshΔ_sq_sub_sinhΔ_sq` (Lemma 3.18),
-  `BPCh3.isSolution_coshΔ` (Exercise 3.20), `BPCh3.fundamental_coshΔ_sinhΔ` (Theorem 3.21),
-  `BPCh3.fundamental_coshΔ_mul_deltaExp` (Theorem 3.24), `BPCh3.hasDeltaDerivAt_cosΔ`,
-  `BPCh3.cosΔ_sq_add_sinΔ_sq` (Lemma 3.26), `BPCh3.fundamental_cosΔ_sinΔ` (Theorem 3.31),
-  `BPCh3.fundamental_cosΔ_mul_deltaExp` (Theorem 3.32, Exercise 3.33).
+* `TimeScale.SecondOrder.isRegressiveEq_const_iff` (Exercise 3.15),
+  `TimeScale.SecondOrder.fundamental_deltaExp`
+  (Theorem 3.16), `TimeScale.SecondOrder.hasDeltaDerivAt_coshΔ`,
+  `TimeScale.SecondOrder.coshΔ_sq_sub_sinhΔ_sq` (Lemma 3.18),
+  `TimeScale.SecondOrder.isSolution_coshΔ` (Exercise 3.20),
+  `TimeScale.SecondOrder.fundamental_coshΔ_sinhΔ` (Theorem 3.21),
+  `TimeScale.SecondOrder.fundamental_coshΔ_mul_deltaExp` (Theorem 3.24),
+  `TimeScale.SecondOrder.hasDeltaDerivAt_cosΔ`,
+  `TimeScale.SecondOrder.cosΔ_sq_add_sinΔ_sq` (Lemma 3.26),
+  `TimeScale.SecondOrder.fundamental_cosΔ_sinΔ` (Theorem 3.31),
+  `TimeScale.SecondOrder.fundamental_cosΔ_mul_deltaExp` (Theorem 3.32, Exercise 3.33).
 
 ## Implementation notes
 
@@ -38,7 +43,7 @@ appear where the book needs them (Theorems 3.24, 3.31, 3.32).
 
 open Set Filter Topology
 
-namespace BPCh3
+namespace TimeScale.SecondOrder
 
 open TimeScale
 
@@ -637,4 +642,4 @@ theorem fundamental_cosΔ_mul_deltaExp {α β : ℝ} (hd : α ^ 2 - 4 * β < 0)
     field_simp
     ring
 
-end BPCh3
+end TimeScale.SecondOrder
