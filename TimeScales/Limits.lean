@@ -128,7 +128,6 @@ private theorem intermediateValue_of_endpoint_signs (T : TimeScale) {x : ℝ →
       intro hrd
       have hfilter : (𝓝[(T : Set ℝ) ∩ Ioi c] c).NeBot :=
         (T.isRightDense_iff_nhdsWithin_Ioi_neBot hcT).mp hrd
-      letI := hfilter
       have hnegEvent : ∀ᶠ s in 𝓝[(T : Set ℝ) ∩ Ioi c] c, x s < 0 :=
         ((hxc c hcT).tendsto.mono_left (nhdsWithin_mono c inter_subset_left)).eventually
           (Iio_mem_nhds hneg)
@@ -136,7 +135,10 @@ private theorem intermediateValue_of_endpoint_signs (T : TimeScale) {x : ℝ →
         self_mem_nhdsWithin
       have hbelow : ∀ᶠ s in 𝓝[(T : Set ℝ) ∩ Ioi c] c, s < b :=
         nhdsWithin_le_nhds (Iio_mem_nhds hnotb)
-      obtain ⟨s, ⟨hsT, hcs⟩, hxs, hsb⟩ := (hT.and (hnegEvent.and hbelow)).exists
+      obtain ⟨s, ⟨⟨hsT, hcs⟩, ⟨hxs, hsb⟩⟩⟩ :=
+        @Filter.Eventually.exists ℝ
+          (fun s ↦ (s ∈ T ∧ c < s) ∧ (x s < 0 ∧ s < b))
+          (𝓝[(T : Set ℝ) ∩ Ioi c] c) hfilter (hT.and (hnegEvent.and hbelow))
       have hsA : s ∈ A := ⟨hsT, hac.trans hcs.le, hsb.le, hxs⟩
       exact (not_lt_of_ge (le_csSup hAbdd hsA)) hcs
     have hrs : T.IsRightScattered c := by
