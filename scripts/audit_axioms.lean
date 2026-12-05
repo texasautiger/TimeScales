@@ -144,6 +144,19 @@ import TimeScales
 #print axioms TimeScale.lhopital_infty_atTop
 #print axioms TimeScale.lhopital_infty_atBot
 
+-- Chapter 1.6: Higher derivatives and generalized Taylor polynomials
+#print axioms TimeScale.kappaN
+#print axioms TimeScale.iterDeltaDeriv
+#print axioms TimeScale.gPoly
+#print axioms TimeScale.hPoly
+#print axioms TimeScale.isRdContinuous_gPoly
+#print axioms TimeScale.isRdContinuous_hPoly
+#print axioms TimeScale.hasDeltaDerivAt_gPoly
+#print axioms TimeScale.hasDeltaDerivAt_hPoly
+#print axioms TimeScale.hasDeltaDerivAt_leibniz_one
+#print axioms TimeScale.taylor_via_gPoly_one
+#print axioms TimeScale.taylor_via_hPoly_one
+
 -- Chapter 3
 #print axioms BPCh3.annihilator_comm
 #print axioms BPCh3.annihilate_deltaExp

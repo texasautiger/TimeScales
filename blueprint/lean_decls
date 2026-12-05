@@ -449,3 +449,14 @@ TimeScale.lhopital_infty
 TimeScale.lhopital_infty_lower
 TimeScale.lhopital_infty_atTop
 TimeScale.lhopital_infty_atBot
+TimeScale.kappaN
+TimeScale.iterDeltaDeriv
+TimeScale.gPoly
+TimeScale.hPoly
+TimeScale.isRdContinuous_gPoly
+TimeScale.isRdContinuous_hPoly
+TimeScale.hasDeltaDerivAt_gPoly
+TimeScale.hasDeltaDerivAt_hPoly
+TimeScale.hasDeltaDerivAt_leibniz_one
+TimeScale.taylor_via_gPoly_one
+TimeScale.taylor_via_hPoly_one

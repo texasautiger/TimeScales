@@ -192,6 +192,51 @@ rd-continuous and nonnegative on $\Tk$, then $f$ is nondecreasing on $\T$. On $h
 delta integral is $h$ times the corresponding finite sum.
 \end{theorem}
 
+\section{Higher Derivatives and Taylor Polynomials (\S 1.6)}
+
+\begin{definition}[Higher delta derivatives and truncated time scales]
+\label{def:higher_delta_deriv}
+\lean{TimeScale.kappaN, TimeScale.iterDeltaDeriv}
+\leanok
+We define $\T^{\kappa^0}=\T$ and characterize $\T^{\kappa^n}$ for $n>0$ by requiring that
+the first $n$ forward shifts belong to $\T^\kappa$. The $n$-th delta derivative is the
+$n$-fold iterate of the delta-derivative operator.
+\end{definition}
+
+\begin{definition}[Generalized Taylor polynomials]
+\label{def:generalized_taylor_polynomials}
+\uses{def:delta_integral}
+\lean{TimeScale.gPoly, TimeScale.hPoly}
+\leanok
+The real-valued generalized Taylor polynomials are given by
+$g_0(t,s)=h_0(t,s)=1$,
+$g_{k+1}(t,s)=\int_s^t g_k(\sigma(\tau),s)\,\ddelta\tau$, and
+$h_{k+1}(t,s)=\int_s^t h_k(\tau,s)\,\ddelta\tau$.
+\end{definition}
+
+\begin{theorem}[Delta derivatives of generalized Taylor polynomials]
+\label{thm:taylor_polynomial_derivatives}
+\uses{def:generalized_taylor_polynomials}
+\lean{TimeScale.isRdContinuous_gPoly, TimeScale.isRdContinuous_hPoly, TimeScale.hasDeltaDerivAt_gPoly, TimeScale.hasDeltaDerivAt_hPoly}
+\leanok
+For $s,t\in\T$, both polynomial families are rd-continuous in their first variable, and
+$g_{k+1}^\ddelta(t,s)=g_k(\sigma(t),s)$ while
+$h_{k+1}^\ddelta(t,s)=h_k(t,s)$.
+\end{theorem}
+
+\begin{theorem}[First-order Leibniz and Taylor formulas]
+\label{thm:first_order_leibniz_taylor}
+\uses{thm:delta_deriv_rules, thm:ftc, def:generalized_taylor_polynomials}
+\lean{TimeScale.hasDeltaDerivAt_leibniz_one, TimeScale.taylor_via_gPoly_one, TimeScale.taylor_via_hPoly_one}
+\leanok
+The first-order Leibniz identity follows from the delta product rule. If $f^\ddelta$ is
+rd-continuous and $f$ has delta derivative $f^\ddelta$ on $\Tk$, then
+\[
+ f(t)=f(\alpha)+\int_\alpha^t f^\ddelta(\tau)\,\ddelta\tau,
+\]
+which is the $n=1$ case of both Taylor formulas.
+\end{theorem}
+
 \section{Chain Rules and Substitution (\S 1.5)}
 
 \begin{theorem}[Mean Value Chain Rule (Theorem~1.87)]
