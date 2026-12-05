@@ -122,4 +122,34 @@ theorem hasDeltaDerivAt_hPoly (k : ℕ) {s t : ℝ} (hs : s ∈ T) (ht : t ∈ T
     T.HasDeltaDerivAt (fun u ↦ hPoly T (k + 1) u s) (hPoly T k t s) t := by
   exact T.hasDeltaDerivAt_deltaIntegral (isRdContinuous_hPoly k hs) hs ht
 
+/-- The first-order case of the Leibniz formula (Theorem 1.32). -/
+theorem hasDeltaDerivAt_leibniz_one {f f' g g' : ℝ → ℝ} {t : ℝ}
+    (hf : T.HasDeltaDerivAt f (f' t) t) (hg : T.HasDeltaDerivAt g (g' t) t) (ht : t ∈ T) :
+    T.HasDeltaDerivAt (fun s ↦ f s * g s) (f' t * g t + f (T.σ t) * g' t) t :=
+  hf.mul hg ht
+
+/-- Taylor's formula via `g_k` in the first-order case. -/
+theorem taylor_via_gPoly_one {f : ℝ → ℝ} {α t : ℝ} (hα : α ∈ T) (ht : t ∈ T)
+    (hderiv : ∀ u ∈ T.kappa, T.HasDeltaDerivAt f (T.deltaDeriv f u) u)
+    (hrd : T.IsRdContinuous (T.deltaDeriv f)) :
+    f t = gPoly T 0 α t * iterDeltaDeriv T 0 f α +
+      T.deltaIntegral (fun τ ↦
+        gPoly T 0 (T.σ τ) t * iterDeltaDeriv T 1 f τ) α t := by
+  have hI := T.deltaIntegral_eq_sub_of_hasDeltaDerivAt hrd hderiv hα ht
+  simp only [gPoly_zero_apply, iterDeltaDeriv_zero, iterDeltaDeriv_succ, one_mul] at *
+  rw [hI]
+  ring
+
+/-- Taylor's formula via `h_k` in the first-order case. -/
+theorem taylor_via_hPoly_one {f : ℝ → ℝ} {α t : ℝ} (hα : α ∈ T) (ht : t ∈ T)
+    (hderiv : ∀ u ∈ T.kappa, T.HasDeltaDerivAt f (T.deltaDeriv f u) u)
+    (hrd : T.IsRdContinuous (T.deltaDeriv f)) :
+    f t = hPoly T 0 t α * iterDeltaDeriv T 0 f α +
+      T.deltaIntegral (fun τ ↦
+        hPoly T 0 t (T.σ τ) * iterDeltaDeriv T 1 f τ) α t := by
+  have hI := T.deltaIntegral_eq_sub_of_hasDeltaDerivAt hrd hderiv hα ht
+  simp only [hPoly_zero_apply, iterDeltaDeriv_zero, iterDeltaDeriv_succ, one_mul] at *
+  rw [hI]
+  ring
+
 end TimeScale

@@ -71,6 +71,12 @@ BP_MODULES = [
         "ch01_calculus",
     ),
     (
+        "TimeScales/Taylor.lean",
+        "§1.6",
+        "Higher-order delta derivatives, real generalized Taylor polynomials, derivative identities, and first-order Leibniz/Taylor formulas",
+        "ch01_calculus",
+    ),
+    (
         "TimeScales/Regressive.lean",
         "§2.1–2.2 (Thm. 2.26)",
         "Regressive functions ℛ, circle operations ⊕ / ⊖, bundled AddCommGroup (Regressive T 𝕂), positively regressive subgroup ℛ⁺",

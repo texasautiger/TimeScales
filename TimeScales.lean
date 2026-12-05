@@ -16,6 +16,7 @@ public import TimeScales.Exponential
 public import TimeScales.HilgerPlane
 public import TimeScales.LinearEquations
 public import TimeScales.Leibniz
+public import TimeScales.Taylor
 public import TimeScales.TaylorMonomials
 public import TimeScales.SecondOrder.SecondOrder
 public import TimeScales.SecondOrder.Uniqueness
