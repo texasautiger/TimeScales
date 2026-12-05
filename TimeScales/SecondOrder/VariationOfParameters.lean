@@ -12,14 +12,14 @@ public import TimeScales.SecondOrder.EulerCauchy
 
 ## Main statements
 
-* `BPCh3.variationOfParameters` (Theorem 3.73).
+* `TimeScale.SecondOrder.variationOfParameters` (Theorem 3.73).
 -/
 
 @[expose] public section
 
 open Set Filter Topology
 
-namespace BPCh3
+namespace TimeScale.SecondOrder
 
 open TimeScale
 
@@ -190,4 +190,4 @@ theorem variationOfParameters {p q g y₁ y₂ : ℝ → ℂ} (hreg : IsRegressi
     simp only [wronskian]
     ring
 
-end BPCh3
+end TimeScale.SecondOrder

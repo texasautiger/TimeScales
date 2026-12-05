@@ -13,12 +13,14 @@ public import TimeScales.HilgerPlane
 
 ## Main definitions
 
-* `BPCh3.angleSq T z`: `z^⟨2⟩ = z² / (1 + μ z) = -z (⊖z)`.
+* `TimeScale.SecondOrder.angleSq T z`: `z^⟨2⟩ = z² / (1 + μ z) = -z (⊖z)`.
 
 ## Main statements
 
-* `BPCh3.factored_form` (Theorem 3.43 (i)), `BPCh3.factored_form_const` (Theorem 3.43 (ii)).
-* `BPCh3.general_solution_angleSq` (Theorem 3.45) is in `BPCh3.NonconstantCoeff`, since its proof
+* `TimeScale.SecondOrder.factored_form` (Theorem 3.43 (i)),
+  `TimeScale.SecondOrder.factored_form_const` (Theorem 3.43 (ii)).
+* `TimeScale.SecondOrder.general_solution_angleSq` (Theorem 3.45) is in
+  `TimeScales.SecondOrder.NonconstantCoeff`, since its proof
   uses Theorems 3.49 and 3.50.
 -/
 
@@ -26,7 +28,7 @@ public import TimeScales.HilgerPlane
 
 open Set Filter Topology
 
-namespace BPCh3
+namespace TimeScale.SecondOrder
 
 open TimeScale
 
@@ -62,4 +64,4 @@ theorem factored_form_const {p : ℂ} {q y : ℝ → ℂ} (hy : IsTwiceDeltaDiff
   rw [h.deltaDeriv_eq ht.1, L2]
   ring
 
-end BPCh3
+end TimeScale.SecondOrder

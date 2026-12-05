@@ -18,25 +18,32 @@ We consider the eigenvalue problem (4.51)
 
 ## Main definitions
 
-* `BPCh4.SLProblem T`: the data `q, α, β, γ, δ, a, b` with the standing assumptions.
-* `BPCh4.SLProblem.IsEigenvalue`, `BPCh4.SLProblem.IsEigenfunction` (Definition 4.92).
-* `BPCh4.SLProblem.inner`, `BPCh4.SLProblem.norm` (Definition 4.93).
-* `BPCh4.SLProblem.sol P λ`: the solution `x(·, λ)` of `L(x) + λx^σ = 0`,
-  `x(ρ(a)) = β`, `x^Δ(ρ(a)) = -α`; `BPCh4.SLProblem.charFun P λ = A(λ) = R_b(x(·, λ))`.
-* `BPCh4.SLProblem.zeroCount P λ = n(λ)`: the number of generalized zeros of `x(·, λ)` in the
+* `TimeScale.SelfAdjoint.SLProblem T`: the data `q, α, β, γ, δ, a, b` with the standing assumptions.
+* `TimeScale.SelfAdjoint.SLProblem.IsEigenvalue`, `TimeScale.SelfAdjoint.SLProblem.IsEigenfunction`
+  (Definition 4.92).
+* `TimeScale.SelfAdjoint.SLProblem.inner`, `TimeScale.SelfAdjoint.SLProblem.norm` (Definition 4.93).
+* `TimeScale.SelfAdjoint.SLProblem.sol P λ`: the solution `x(·, λ)` of `L(x) + λx^σ = 0`,
+  `x(ρ(a)) = β`, `x^Δ(ρ(a)) = -α`;
+  `TimeScale.SelfAdjoint.SLProblem.charFun P λ = A(λ) = R_b(x(·, λ))`.
+* `TimeScale.SelfAdjoint.SLProblem.zeroCount P λ = n(λ)`: the number of generalized zeros of
+  `x(·, λ)` in the
   open interval `(a, b)`.
-* `BPCh4.SLProblem.dirichlet P`: the problem (4.52) (`R_b(x) = x(b)`).
+* `TimeScale.SelfAdjoint.SLProblem.dirichlet P`: the problem (4.52) (`R_b(x) = x(b)`).
 
 ## Main statements
 
-* `BPCh4.SLProblem.isEigenvalue_iff` (Theorem 4.95), `BPCh4.SLProblem.IsEigenfunction.eq_smul`
-  (eigenvalues are simple), `BPCh4.SLProblem.inner_sigma_eq_zero` (orthogonality).
-* `BPCh4.SLProblem.hasDerivAt_sol` (Theorem 4.96), `BPCh4.SLProblem.isolated` (eigenvalues are
+* `TimeScale.SelfAdjoint.SLProblem.isEigenvalue_iff` (Theorem 4.95),
+  `TimeScale.SelfAdjoint.SLProblem.IsEigenfunction.eq_smul`
+  (eigenvalues are simple), `TimeScale.SelfAdjoint.SLProblem.inner_sigma_eq_zero` (orthogonality).
+* `TimeScale.SelfAdjoint.SLProblem.hasDerivAt_sol` (Theorem 4.96),
+  `TimeScale.SelfAdjoint.SLProblem.isolated` (eigenvalues are
   isolated).
-* `BPCh4.SLProblem.zeroCount_limsup` (Lemma 4.97).
-* `BPCh4.SLProblem.lemma_4_99_i` … `BPCh4.SLProblem.lemma_4_99_vi` (Lemma 4.99).
-* `BPCh4.SLProblem.zeroCount_atBot`, `BPCh4.SLProblem.charFun_atBot` (Theorem 4.100), with the
-  exceptional case `BPCh4.SLProblem.charFun_eq_mu`.
+* `TimeScale.SelfAdjoint.SLProblem.zeroCount_limsup` (Lemma 4.97).
+* `TimeScale.SelfAdjoint.SLProblem.lemma_4_99_i` … `TimeScale.SelfAdjoint.SLProblem.lemma_4_99_vi`
+  (Lemma 4.99).
+* `TimeScale.SelfAdjoint.SLProblem.zeroCount_atBot`,
+  `TimeScale.SelfAdjoint.SLProblem.charFun_atBot` (Theorem 4.100), with the
+  exceptional case `TimeScale.SelfAdjoint.SLProblem.charFun_eq_mu`.
 
 ## Implementation notes
 
@@ -50,7 +57,8 @@ We consider the eigenvalue problem (4.51)
   with `a < t < b`, and sign changes between `ρ(t)` and `t` with `a < t ≤ b`. (A sign change
   between `ρ(a)` and `a` does not depend on `λ`, since `x(a, λ) = β - αμ(ρ(a))`.)
 * Theorem 4.100 fails as printed when `β = αμ(ρ(a))`, `δ = 0` and `σ(a) = b`: then
-  `A(λ) = μ(a) > 0` for all `λ` (`BPCh4.SLProblem.charFun_eq_mu`); `charFun_atBot` excludes this
+  `A(λ) = μ(a) > 0` for all `λ` (`TimeScale.SelfAdjoint.SLProblem.charFun_eq_mu`); `charFun_atBot`
+  excludes this
   case. Lemma 4.99 (vi) is derived from Theorem 4.100, whose proof here does not use it.
 * Counts are in `ℕ∞` (`Set.encard`).
 * The equation is required on all of `T` (solutions of the initial value problem are global by
@@ -61,9 +69,9 @@ We consider the eigenvalue problem (4.51)
 
 open Set Filter Topology
 
-namespace BPCh4
+namespace TimeScale.SelfAdjoint
 
-open TimeScale BPCh3
+open TimeScale
 
 variable (T : TimeScale)
 
@@ -2028,4 +2036,4 @@ theorem zeroCount_limsup (lam : ℝ) :
 
 end SLProblem
 
-end BPCh4
+end TimeScale.SelfAdjoint

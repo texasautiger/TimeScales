@@ -14,16 +14,18 @@ Throughout, `T` is unbounded above (`sup T = ∞`).
 
 ## Main definitions
 
-* `BPCh4.IsGenZeroFrom T p x a t`: `t` is a generalized zero of `x` in `[a, ∞)`.
-* `BPCh4.IsOscillatory T p q a` (Definition 4.44, case `sup T = ∞`).
+* `TimeScale.SelfAdjoint.IsGenZeroFrom T p x a t`: `t` is a generalized zero of `x` in `[a, ∞)`.
+* `TimeScale.SelfAdjoint.IsOscillatory T p q a` (Definition 4.44, case `sup T = ∞`).
 
 ## Main statements
 
-* `BPCh4.wintner` (Theorem 4.45, Wintner's theorem).
-* `BPCh4.oscillatory_of_integral_ge` (Theorem 4.46), `BPCh4.integral_lt_of_not_oscillatory`
-  (Corollary 4.47), `BPCh4.oscillatory_of_seq` (Corollary 4.50),
-  `BPCh4.oscillatory_of_seq_mu` (Theorem 4.51).
-* `BPCh4.exists_pos_solution_of_not_oscillatory`: a nonoscillatory equation has a solution
+* `TimeScale.SelfAdjoint.wintner` (Theorem 4.45, Wintner's theorem).
+* `TimeScale.SelfAdjoint.oscillatory_of_integral_ge` (Theorem 4.46),
+  `TimeScale.SelfAdjoint.integral_lt_of_not_oscillatory`
+  (Corollary 4.47), `TimeScale.SelfAdjoint.oscillatory_of_seq` (Corollary 4.50),
+  `TimeScale.SelfAdjoint.oscillatory_of_seq_mu` (Theorem 4.51).
+* `TimeScale.SelfAdjoint.exists_pos_solution_of_not_oscillatory`: a nonoscillatory equation has a
+  solution
   that is positive on some `[t₀, ∞)`.
 
 ## Implementation notes
@@ -41,9 +43,9 @@ Throughout, `T` is unbounded above (`sup T = ∞`).
 
 open Set Filter Topology
 
-namespace BPCh4
+namespace TimeScale.SelfAdjoint
 
-open TimeScale BPCh3
+open TimeScale
 
 variable (T : TimeScale)
 
@@ -441,4 +443,4 @@ theorem oscillatory_of_seq_mu {q : ℝ → ℝ} (hq : T.IsRdContinuous q) (hT : 
     exact this
   linarith [hk.2.1]
 
-end BPCh4
+end TimeScale.SelfAdjoint

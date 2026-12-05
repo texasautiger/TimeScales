@@ -118,11 +118,13 @@ theorem mem_kappaN_one_iff {t : ℝ} : t ∈ kappaN T 1 ↔ t ∈ T.kappa := by
       simpa [Function.iterate_zero] using h⟩
 
 @[simp]
-theorem iterDeltaDeriv_zero (f : ℝ → ℝ) : iterDeltaDeriv T 0 f = f := by
+theorem iterDeltaDeriv_zero {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (f : ℝ → E) : iterDeltaDeriv T 0 f = f := by
   simp [iterDeltaDeriv]
 
 @[simp]
-theorem iterDeltaDeriv_succ (n : ℕ) (f : ℝ → ℝ) :
+theorem iterDeltaDeriv_succ {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (n : ℕ) (f : ℝ → E) :
     iterDeltaDeriv T (n + 1) f = iterDeltaDeriv T n (T.deltaDeriv f) := by
   simp [iterDeltaDeriv, Function.iterate_succ_apply]
 

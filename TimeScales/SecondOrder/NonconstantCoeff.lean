@@ -16,9 +16,9 @@ of the Riccati-type equation (3.29) `z^Δ + z^⟨2⟩ + p(t) z^σ + q(t) = 0` pr
 
 ## Main statements
 
-* `BPCh3.isSolutionSigma_deltaExp_of_riccati` (Theorem 3.49).
-* `BPCh3.ivp_solution_of_riccati` (Theorem 3.50).
-* `BPCh3.general_solution_angleSq` (Theorem 3.45, stated here because its proof uses
+* `TimeScale.SecondOrder.isSolutionSigma_deltaExp_of_riccati` (Theorem 3.49).
+* `TimeScale.SecondOrder.ivp_solution_of_riccati` (Theorem 3.50).
+* `TimeScale.SecondOrder.general_solution_angleSq` (Theorem 3.45, stated here because its proof uses
   Theorems 3.49 and 3.50).
 -/
 
@@ -26,7 +26,7 @@ of the Riccati-type equation (3.29) `z^Δ + z^⟨2⟩ + p(t) z^σ + q(t) = 0` pr
 
 open Set Filter Topology
 
-namespace BPCh3
+namespace TimeScale.SecondOrder
 
 open TimeScale
 
@@ -267,4 +267,4 @@ theorem general_solution_angleSq {q : ℂ} (hq : T.IsRegressive (fun _ ↦ q)) {
   exact mul_ne_zero (mul_ne_zero (T.deltaExp_ne_zero _ _ _) (T.deltaExp_ne_zero _ _ _))
     (T.deltaExp_ne_zero _ _ _)
 
-end BPCh3
+end TimeScale.SecondOrder

@@ -15,16 +15,16 @@ Let `ω = sup T`; if `ω < ∞` it is assumed that `ρ(ω) = ω`. The interval `
 
 ## Main definitions
 
-* `BPCh4.HasLeftDenseEnd T`: `sup T = ∞`, or `ω = sup T < ∞` with `ρ(ω) = ω`.
-* `BPCh4.endFilter T`: the filter of `t → ω⁻` along `T`.
-* `BPCh4.BeforeEnd T t`: `t ∈ T` and `t < ω`.
+* `TimeScale.SelfAdjoint.HasLeftDenseEnd T`: `sup T = ∞`, or `ω = sup T < ∞` with `ρ(ω) = ω`.
+* `TimeScale.SelfAdjoint.endFilter T`: the filter of `t → ω⁻` along `T`.
+* `TimeScale.SelfAdjoint.BeforeEnd T t`: `t ∈ T` and `t < ω`.
 
 ## Main statements
 
-* `BPCh4.polya_factorization` (Theorem 4.59).
-* `BPCh4.trench_factorization` (Theorem 4.60).
-* `BPCh4.exists_recessive` (Theorem 4.61).
-* `BPCh4.leighton_wintner` (Theorem 4.64, Leighton–Wintner theorem).
+* `TimeScale.SelfAdjoint.polya_factorization` (Theorem 4.59).
+* `TimeScale.SelfAdjoint.trench_factorization` (Theorem 4.60).
+* `TimeScale.SelfAdjoint.exists_recessive` (Theorem 4.61).
+* `TimeScale.SelfAdjoint.leighton_wintner` (Theorem 4.64, Leighton–Wintner theorem).
 
 ## Implementation notes
 
@@ -39,9 +39,9 @@ Let `ω = sup T`; if `ω < ∞` it is assumed that `ρ(ω) = ω`. The interval `
 
 open Set Filter Topology
 
-namespace BPCh4
+namespace TimeScale.SelfAdjoint
 
-open TimeScale BPCh3
+open TimeScale
 
 variable (T : TimeScale)
 
@@ -655,4 +655,4 @@ theorem leighton_wintner {p q : ℝ → ℝ} (hyp : SelfAdjointHyp T p q) (hp : 
   have := hpos t ht (hT₁₀.le.trans (hm1.trans hmt))
   linarith
 
-end BPCh4
+end TimeScale.SelfAdjoint

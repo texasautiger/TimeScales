@@ -12,13 +12,16 @@ public import TimeScales.SelfAdjoint.Basic
 
 ## Main definitions
 
-* `BPCh4.selfAdjointCoeff T a b`: the coefficient `α = (a - μb) / (1 - aμ + bμ²)` of (4.6).
+* `TimeScale.SelfAdjoint.selfAdjointCoeff T a b`: the coefficient `α = (a - μb) / (1 - aμ + bμ²)`
+  of (4.6).
 
 ## Main statements
 
-* `BPCh4.selfAdjoint_form` (Theorem 4.12): with `p = e_α(·, t₀)` and `q = e_α^σ(·, t₀) b`,
+* `TimeScale.SelfAdjoint.selfAdjoint_form` (Theorem 4.12): with `p = e_α(·, t₀)` and
+  `q = e_α^σ(·, t₀) b`,
   `Lx = e_α^σ(·, t₀) (x^ΔΔ + a x^Δ + b x)` on `T^{κ²}`.
-* `BPCh4.selfAdjoint_form_sigma` (Theorem 4.17): with `p = e_α(·, t₀)` and `q = b p`,
+* `TimeScale.SelfAdjoint.selfAdjoint_form_sigma` (Theorem 4.17): with `p = e_α(·, t₀)` and
+  `q = b p`,
   `Lx = e_α(·, t₀) (x^ΔΔ + α x^{Δσ} + b x^σ)` on `T^{κ²}`.
 
 Both are stated as identities for `x` twice `Δ`-differentiable, which is what "can be written
@@ -29,9 +32,9 @@ in self-adjoint form" means; in particular the two equations have the same solut
 
 open Set Filter Topology
 
-namespace BPCh4
+namespace TimeScale.SelfAdjoint
 
-open TimeScale BPCh3
+open TimeScale
 
 variable (T : TimeScale)
 
@@ -136,4 +139,4 @@ theorem selfAdjoint_form_sigma {α b x : ℝ → ℝ} (hα : T.IsRegressive α) 
   rw [hq, hσe, hdσ]
   ring
 
-end BPCh4
+end TimeScale.SelfAdjoint

@@ -18,16 +18,19 @@ We consider the second order linear dynamic equation (3.1)
 
 ## Main definitions
 
-* `BPCh3.kappa2 T`: the set `T^{κ²}` on which `y^ΔΔ` is evaluated.
-* `BPCh3.IsTwiceDeltaDiff T y`: `y^Δ` exists on `T^κ` and `(y^Δ)^Δ` exists on `T^{κ²}`.
-* `BPCh3.L2 T p q y t`: the operator `L₂ y = y^ΔΔ + p y^Δ + q y`.
-* `BPCh3.IsSolution T p q f y`: `y` solves `L₂ y = f` on `T`.
-* `BPCh3.IsRegressiveEq T p q f`: the regressivity condition (3.2), Definition 3.3.
+* `TimeScale.SecondOrder.kappa2 T`: the set `T^{κ²}` on which `y^ΔΔ` is evaluated.
+* `TimeScale.SecondOrder.IsTwiceDeltaDiff T y`: `y^Δ` exists on `T^κ` and `(y^Δ)^Δ` exists on
+  `T^{κ²}`.
+* `TimeScale.SecondOrder.L2 T p q y t`: the operator `L₂ y = y^ΔΔ + p y^Δ + q y`.
+* `TimeScale.SecondOrder.IsSolution T p q f y`: `y` solves `L₂ y = f` on `T`.
+* `TimeScale.SecondOrder.IsRegressiveEq T p q f`: the regressivity condition (3.2), Definition 3.3.
 
 ## Main statements
 
-* `BPCh3.L2_linear_comb` / `BPCh3.IsSolution.linear_comb` (Theorem 3.1).
-* `BPCh3.IsSolution.eq_of_initial` (Theorem 3.4, uniqueness) is in `BPCh3.Uniqueness`.
+* `TimeScale.SecondOrder.L2_linear_comb` / `TimeScale.SecondOrder.IsSolution.linear_comb` (Theorem
+  3.1).
+* `TimeScale.SecondOrder.IsSolution.eq_of_initial` (Theorem 3.4, uniqueness) is in
+  `TimeScales.SecondOrder.Uniqueness`.
 
 ## Implementation notes
 
@@ -44,7 +47,7 @@ is proved, which is all that Chapter 3 uses.
 
 open Set Filter Topology
 
-namespace BPCh3
+namespace TimeScale.SecondOrder
 
 open TimeScale
 
@@ -139,4 +142,4 @@ theorem IsSolution.add_homogeneous {p q f u v : ℝ → ℂ} (hu : IsSolution T 
   rw [hL, hu.2 t ht, hv.2 t ht]
   simp
 
-end BPCh3
+end TimeScale.SecondOrder

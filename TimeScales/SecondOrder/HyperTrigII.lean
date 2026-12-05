@@ -16,22 +16,26 @@ Following Pospíšil, we consider (3.30) `x^ΔΔ = (p^Δ - p² + q²) x^σ` unde
 
 ## Main definitions
 
-* `BPCh3.chΔ T p q`, `BPCh3.shΔ T p q` (Definition 3.54).
-* `BPCh3.cΔ T p q`, `BPCh3.sΔ T p q` (Definition 3.60).
+* `TimeScale.SecondOrder.chΔ T p q`, `TimeScale.SecondOrder.shΔ T p q` (Definition 3.54).
+* `TimeScale.SecondOrder.cΔ T p q`, `TimeScale.SecondOrder.sΔ T p q` (Definition 3.60).
 
 ## Main statements
 
-* `BPCh3.pospisil_lemma` (Lemma 3.52), `BPCh3.pospisil_solutions` (Theorem 3.53),
-  `BPCh3.hasDeltaDerivAt_chΔ`, `BPCh3.chΔ_sq_sub_shΔ_sq` (Lemma 3.55),
-  `BPCh3.pospisil_ivp` (Theorem 3.56), `BPCh3.fundamental_deltaExp_circleMinus`
-  (Theorem 3.58), `BPCh3.hasDeltaDerivAt_cΔ`, `BPCh3.cΔ_sq_add_sΔ_sq` (Lemma 3.61).
+* `TimeScale.SecondOrder.pospisil_lemma` (Lemma 3.52), `TimeScale.SecondOrder.pospisil_solutions`
+  (Theorem 3.53),
+  `TimeScale.SecondOrder.hasDeltaDerivAt_chΔ`, `TimeScale.SecondOrder.chΔ_sq_sub_shΔ_sq` (Lemma
+  3.55),
+  `TimeScale.SecondOrder.pospisil_ivp` (Theorem 3.56),
+  `TimeScale.SecondOrder.fundamental_deltaExp_circleMinus`
+  (Theorem 3.58), `TimeScale.SecondOrder.hasDeltaDerivAt_cΔ`,
+  `TimeScale.SecondOrder.cΔ_sq_add_sΔ_sq` (Lemma 3.61).
 -/
 
 @[expose] public section
 
 open Set Filter Topology
 
-namespace BPCh3
+namespace TimeScale.SecondOrder
 
 open TimeScale
 
@@ -335,4 +339,4 @@ theorem cΔ_sq_add_sΔ_sq {p q : ℝ → ℂ} (hc : Cond334 T p q) (hp : T.IsRdC
   linear_combination he + ((T.deltaExp (fun u ↦ p u + Complex.I * q u) t s -
     T.deltaExp (fun u ↦ p u - Complex.I * q u) t s) ^ 2 / 4) * Complex.I_sq
 
-end BPCh3
+end TimeScale.SecondOrder

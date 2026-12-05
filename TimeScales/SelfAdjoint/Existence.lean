@@ -15,16 +15,17 @@ writing `Lx = f` as the first order system for `(x, p x^Δ)`:
 `x^Δ = y / p`, `y^Δ = -q (x + μ y / p) + f`.
 
 * Uniqueness, forward and backward, follows from a Gronwall-type estimate for the pair, as in
-  `BPCh3.Uniqueness`.
+  `TimeScales.SecondOrder.Uniqueness`.
 * Forward existence on `[t₀, b]` follows from Picard iteration in a weighted sup norm.
 * Backward existence follows from forward existence and uniqueness: for `a < t₀` the map from
   the data at `a` to the data at `t₀` is linear and injective on `ℝ²`, hence onto.
 
 ## Main statements
 
-* `BPCh4.IsSolution.eq_of_initial` (Theorem 4.5, uniqueness).
-* `BPCh4.exists_isSolution` (Theorem 4.5, existence on all of `T`).
-* `BPCh4.IsSolutionOn.eq_of_initial`: uniqueness on `[a, σ²(b)]`, used for boundary value
+* `TimeScale.SelfAdjoint.IsSolution.eq_of_initial` (Theorem 4.5, uniqueness).
+* `TimeScale.SelfAdjoint.exists_isSolution` (Theorem 4.5, existence on all of `T`).
+* `TimeScale.SelfAdjoint.IsSolutionOn.eq_of_initial`: uniqueness on `[a, σ²(b)]`, used for boundary
+  value
   problems.
 
 ## Implementation notes
@@ -38,9 +39,9 @@ Chapter 3.
 
 open Set Filter Topology
 
-namespace BPCh4
+namespace TimeScale.SelfAdjoint
 
-open TimeScale BPCh3
+open TimeScale
 
 variable {T : TimeScale}
 
@@ -513,4 +514,4 @@ theorem existsUnique_isSolution {p q f : ℝ → ℝ} (hyp : SelfAdjointHyp T p 
   exact ⟨x, ⟨hx, h0, h1⟩, fun y hy hy0 hy1 ↦
     hy.eq_of_initial hyp hx ht₀ (hy0.trans h0.symm) (hy1.trans h1.symm)⟩
 
-end BPCh4
+end TimeScale.SelfAdjoint

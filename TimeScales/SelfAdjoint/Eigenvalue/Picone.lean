@@ -15,9 +15,10 @@ For `α ∈ ℝ` the book writes `α† = 1/α` if `α ≠ 0` and `α† = 0` if
 
 ## Main statements
 
-* `BPCh4.SLProblem.picone` (Theorem 4.101).
-* `BPCh4.SLProblem.extended_picone` (Theorem 4.102, extended Picone identity), and its
-  inequality form `BPCh4.SLProblem.extended_picone_le`.
+* `TimeScale.SelfAdjoint.SLProblem.picone` (Theorem 4.101).
+* `TimeScale.SelfAdjoint.SLProblem.extended_picone` (Theorem 4.102, extended Picone identity), and
+  its
+  inequality form `TimeScale.SelfAdjoint.SLProblem.extended_picone_le`.
 
 ## Implementation notes
 
@@ -38,9 +39,9 @@ For `α ∈ ℝ` the book writes `α† = 1/α` if `α ≠ 0` and `α† = 0` if
 
 open Set Filter Topology
 
-namespace BPCh4
+namespace TimeScale.SelfAdjoint
 
-open TimeScale BPCh3
+open TimeScale
 
 namespace SLProblem
 
@@ -549,4 +550,4 @@ theorem extended_picone_le {k : ℕ} {lam : ℝ} {x y : ℝ → ℝ} {xs : Fin k
 
 end SLProblem
 
-end BPCh4
+end TimeScale.SelfAdjoint

@@ -19,15 +19,15 @@ condition (3.2)) determines the next value. The two induction principles on time
 
 ## Main statements
 
-* `BPCh3.eq_zero_of_initial`: the homogeneous case.
-* `BPCh3.IsSolution.eq_of_initial` (Theorem 3.4, uniqueness).
+* `TimeScale.SecondOrder.eq_zero_of_initial`: the homogeneous case.
+* `TimeScale.SecondOrder.IsSolution.eq_of_initial` (Theorem 3.4, uniqueness).
 -/
 
 @[expose] public section
 
 open Set Filter Topology Metric
 
-namespace BPCh3
+namespace TimeScale.SecondOrder
 
 open TimeScale
 
@@ -349,4 +349,4 @@ theorem IsSolution.eq_of_initial {p q f y z : ℝ → ℂ} (hreg : IsRegressiveE
   have := h t ht
   linear_combination this
 
-end BPCh3
+end TimeScale.SecondOrder

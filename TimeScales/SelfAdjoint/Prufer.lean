@@ -16,9 +16,10 @@ For a nontrivial solution `x` of (4.1) we have `x² + (p x^Δ)² ≠ 0` on `T^κ
 
 ## Main statements
 
-* `BPCh4.sq_add_quasiDeriv_sq_pos`: `x² + (p x^Δ)² > 0` on `T^κ` for a nontrivial solution.
-* `BPCh4.exists_prufer` ((4.9), (4.10)).
-* `BPCh4.prufer` (Theorem 4.19): the equations (4.11) and (4.12).
+* `TimeScale.SelfAdjoint.sq_add_quasiDeriv_sq_pos`: `x² + (p x^Δ)² > 0` on `T^κ` for a nontrivial
+  solution.
+* `TimeScale.SelfAdjoint.exists_prufer` ((4.9), (4.10)).
+* `TimeScale.SelfAdjoint.prufer` (Theorem 4.19): the equations (4.11) and (4.12).
 
 ## Implementation notes
 
@@ -35,9 +36,9 @@ hold, where (4.11) and (4.12) were rebuilt from (4.13), (4.14) of the proof:
 
 open Set Filter Topology
 
-namespace BPCh4
+namespace TimeScale.SelfAdjoint
 
-open TimeScale BPCh3
+open TimeScale
 
 variable {T : TimeScale}
 
@@ -198,4 +199,4 @@ theorem prufer {p q x : ℝ → ℝ} (hyp : SelfAdjointHyp T p q) (hx : IsSoluti
   exact ⟨prufer_alg₁ hx' h1 hX' h2 hxσ hxS hXC hϱσ' hSσ hCσ hn,
     prufer_alg₂ hϱt hx' h1 hX' h2 hxσ hxS hXC hϱσ' hSσ hCσ⟩
 
-end BPCh4
+end TimeScale.SelfAdjoint

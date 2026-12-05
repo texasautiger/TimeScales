@@ -12,19 +12,20 @@ public import TimeScales.SelfAdjoint.Lagrange
 
 ## Main definitions
 
-* `BPCh4.IsCauchyFunction T p q K` (Definition 4.21).
-* `BPCh4.cauchyFormula T p u v` : the right-hand side of (4.15).
+* `TimeScale.SelfAdjoint.IsCauchyFunction T p q K` (Definition 4.21).
+* `TimeScale.SelfAdjoint.cauchyFormula T p u v` : the right-hand side of (4.15).
 
 ## Main statements
 
-* `BPCh4.isCauchyFunction_integral_inv` (Example 4.22, Exercise 4.23),
-  `BPCh4.isCauchyFunction_sub_sigma` (Example 4.22, `p = 1`).
-* `BPCh4.variationOfConstants` (Theorem 4.24).
-* `BPCh4.comparison_ivp` (Theorem 4.26).
-* `BPCh4.isCauchyFunction_cauchyFormula`, `BPCh4.IsCauchyFunction.eq_cauchyFormula`
+* `TimeScale.SelfAdjoint.isCauchyFunction_integral_inv` (Example 4.22, Exercise 4.23),
+  `TimeScale.SelfAdjoint.isCauchyFunction_sub_sigma` (Example 4.22, `p = 1`).
+* `TimeScale.SelfAdjoint.variationOfConstants` (Theorem 4.24).
+* `TimeScale.SelfAdjoint.comparison_ivp` (Theorem 4.26).
+* `TimeScale.SelfAdjoint.isCauchyFunction_cauchyFormula`,
+  `TimeScale.SelfAdjoint.IsCauchyFunction.eq_cauchyFormula`
   (Theorem 4.33).
-* `BPCh4.exists_isCauchyFunction`, `BPCh4.IsCauchyFunction.unique`.
-* `BPCh4.fundamental_integral_inv` (Exercise 4.34).
+* `TimeScale.SelfAdjoint.exists_isCauchyFunction`, `TimeScale.SelfAdjoint.IsCauchyFunction.unique`.
+* `TimeScale.SelfAdjoint.fundamental_integral_inv` (Exercise 4.34).
 
 ## Implementation notes
 
@@ -43,9 +44,9 @@ which reduces it to the product rule; this avoids regularity questions for `x(t,
 
 open Set Filter Topology
 
-namespace BPCh4
+namespace TimeScale.SelfAdjoint
 
-open TimeScale BPCh3
+open TimeScale
 
 variable (T : TimeScale)
 
@@ -450,4 +451,4 @@ theorem comparison_ivp {p q u v : ℝ → ℝ} {K : ℝ → ℝ → ℝ} (hyp : 
     have e2 : t = T.σ s := le_antisymm (e1 ▸ htb) hσst
     rw [e2, (hK s hsκ).2.1, zero_mul]
 
-end BPCh4
+end TimeScale.SelfAdjoint

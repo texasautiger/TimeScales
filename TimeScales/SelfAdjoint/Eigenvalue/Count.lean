@@ -14,10 +14,11 @@ public import Mathlib.Topology.Algebra.Polynomial
 
 ## Main statements
 
-* `BPCh4.SLProblem.encard_dirichlet`: `|E| + 1 + d = N` for (4.52).
-* `BPCh4.SLProblem.encard_robin`, `BPCh4.SLProblem.encard_robin_top`: `|F| = |E| + 1` for
+* `TimeScale.SelfAdjoint.SLProblem.encard_dirichlet`: `|E| + 1 + d = N` for (4.52).
+* `TimeScale.SelfAdjoint.SLProblem.encard_robin`,
+  `TimeScale.SelfAdjoint.SLProblem.encard_robin_top`: `|F| = |E| + 1` for
   `δ ≠ 0`.
-* `BPCh4.SLProblem.encard_eigenvalues` (Theorem 4.105).
+* `TimeScale.SelfAdjoint.SLProblem.encard_eigenvalues` (Theorem 4.105).
 
 ## Implementation notes
 
@@ -44,9 +45,9 @@ Write `N = |[a, b]|`, `d = def(β - αμ(ρ(a)))`, and `E`, `F` for the sets of 
 
 open Set Filter Topology
 
-namespace BPCh4
+namespace TimeScale.SelfAdjoint
 
-open TimeScale BPCh3
+open TimeScale
 
 namespace SLProblem
 
@@ -881,4 +882,4 @@ theorem encard_eigenvalues :
 
 end SLProblem
 
-end BPCh4
+end TimeScale.SelfAdjoint
