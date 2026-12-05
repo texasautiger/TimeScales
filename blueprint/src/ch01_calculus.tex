@@ -267,3 +267,38 @@ fundamental theorem of calculus. Then, for all $a,b\in\T$,
 =\int_{\nu(a)}^{\nu(b)} f(\nu^{-1}(s))\,\widetilde{\ddelta}s.
 \]
 \end{theorem}
+
+\section{The Intermediate Value Theorem and L'Hôpital's Rules (\S 1.7)}
+
+\begin{theorem}[Intermediate Value Theorem on Time Scales (Theorem~1.115)]
+\label{thm:time_scale_ivt}
+\uses{def:classification}
+\lean{TimeScale.intermediateValue}
+\leanok
+Let $x:\R\to\R$ be continuous on $\T$, and let $a,b\in\T$ with $a<b$ and
+$x(a)x(b)<0$. Then some $c\in\T$ satisfies $a\le c<b$ and either $x(c)=0$ or
+$x(c)x(\sigma(c))<0$.
+\end{theorem}
+
+\begin{theorem}[L'Hôpital's Rule, zero-over-zero form (Theorem~1.119)]
+\label{thm:lhopital_zero_zero}
+\uses{thm:ftc}
+\lean{TimeScale.leftLimitFilter, TimeScale.atTopFilter, TimeScale.lhopital_zero_zero_sandwich, TimeScale.lhopital_zero_zero}
+\leanok
+At a finite left-dense point the limit filter is
+$\mathcal{N}_{(\T\cap(-\infty,t_0))}(t_0)$; at $+\infty$ it is
+$\mathrm{atTop}\wedge\mathcal{P}(\T)$. If $f,g\to0$, $g>0$, $g^\Delta<0$, and the quotient
+$f^\Delta/g^\Delta$ is eventually bounded between $\alpha$ and $\beta$ on final
+segments, then $f/g$ is eventually bounded between the same constants. In particular,
+if $f^\Delta/g^\Delta\to r$ in this final-segment sense, then $f/g\to r$.
+\end{theorem}
+
+\begin{theorem}[L'Hôpital's Rule, infinity form (Theorem~1.120)]
+\label{thm:lhopital_infty}
+\uses{thm:ftc}
+\lean{TimeScale.lhopital_infty, TimeScale.lhopital_infty_atTop, TimeScale.lhopital_infty_atBot}
+\leanok
+At a finite left-dense point or at $+\infty$, if $g\to+\infty$, $g>0$, and
+$g^\Delta>0$, then convergence of $f^\Delta/g^\Delta$ to a finite real $r$, $+\infty$,
+or $-\infty$ implies the corresponding convergence of $f/g$.
+\end{theorem}

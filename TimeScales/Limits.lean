@@ -20,6 +20,51 @@ open Set Filter Topology
 
 namespace TimeScale
 
+/-- The filter of points of `T` approaching a finite point from the left. -/
+def leftLimitFilter (T : TimeScale) (t₀ : ℝ) : Filter ℝ :=
+  𝓝[(T : Set ℝ) ∩ Iio t₀] t₀
+
+/-- The filter of points of `T` tending to `+∞`. -/
+def atTopFilter (T : TimeScale) : Filter ℝ :=
+  atTop ⊓ 𝓟 (T : Set ℝ)
+
+/-- A left-dense point determines a nontrivial left-limit filter. -/
+theorem leftLimitFilter_neBot {T : TimeScale} {t₀ : ℝ} (hld : T.IsLeftDense t₀) :
+    (T.leftLimitFilter t₀).NeBot :=
+  (T.isLeftDense_iff_nhdsWithin_Iio_neBot hld.mem).mp hld
+
+/-- Eventually, points in a finite left-limit filter lie in the time scale. -/
+theorem eventually_mem_leftLimitFilter (T : TimeScale) (t₀ : ℝ) :
+    ∀ᶠ t in T.leftLimitFilter t₀, t ∈ T := by
+  change ∀ᶠ t in 𝓝[(T : Set ℝ) ∩ Iio t₀] t₀, t ∈ T
+  filter_upwards [self_mem_nhdsWithin] with t ht
+  exact ht.1
+
+/-- A finite left-limit filter is cofinal with respect to its own points. -/
+theorem leftLimitFilter_cofinal {T : TimeScale} {t₀ : ℝ} :
+    ∀ᶠ s in T.leftLimitFilter t₀, ∀ᶠ t in T.leftLimitFilter t₀, s < t := by
+  filter_upwards [self_mem_nhdsWithin] with s hs
+  exact nhdsWithin_le_nhds (Ioi_mem_nhds hs.2)
+
+/-- If `T` is unbounded above, its `atTop` filter is nontrivial. -/
+theorem atTopFilter_neBot {T : TimeScale} (hT : ¬BddAbove (T : Set ℝ)) :
+    (T.atTopFilter).NeBot := by
+  rw [atTopFilter, inf_principal_neBot_iff]
+  intro U hU
+  obtain ⟨a, ha⟩ := mem_atTop_sets.mp hU
+  obtain ⟨t, htT, hat⟩ := not_bddAbove_iff.mp hT a
+  exact ⟨t, ha t hat.le, htT⟩
+
+/-- The `atTop` filter on a time scale is supported on that time scale. -/
+theorem eventually_mem_atTopFilter (T : TimeScale) :
+    ∀ᶠ t in T.atTopFilter, t ∈ T :=
+  mem_inf_of_right (mem_principal_self _)
+
+/-- The `atTop` filter is cofinal with respect to its own points. -/
+theorem atTopFilter_cofinal (T : TimeScale) :
+    ∀ᶠ s in T.atTopFilter, ∀ᶠ t in T.atTopFilter, s < t :=
+  Filter.Eventually.of_forall fun s ↦ (eventually_gt_atTop s).filter_mono inf_le_left
+
 private theorem intermediateValue_of_endpoint_signs (T : TimeScale) {x : ℝ → ℝ}
     {a b : ℝ} (ha : a ∈ T) (hb : b ∈ T) (hab : a < b)
     (hxa : x a < 0) (hxb : 0 < x b) (hxc : ContinuousOn x (T : Set ℝ)) :
@@ -148,6 +193,336 @@ theorem intermediateValue (T : TimeScale) {x : ℝ → ℝ} {a b : ℝ}
     · right
       change (-(x c)) * (-(x (T.σ c))) < 0 at hprod
       nlinarith [hprod]
+
+section LHopitalZeroZero
+
+variable {T : TimeScale} {l : Filter ℝ} [NeBot l]
+variable {f g f' g' : ℝ → ℝ}
+
+/-- **L'Hôpital's Rule, zero-over-zero form** (Bohner & Peterson, Theorem 1.119):
+if the derivative quotient is eventually between `α` and `β` on every final segment
+approaching an endpoint, then so is the function quotient. The filter hypotheses allow both
+finite left-dense endpoints and `atTop` on an unbounded time scale. -/
+theorem lhopital_zero_zero_sandwich {α β : ℝ}
+    (hf'rd : T.IsRdContinuous f') (hg'rd : T.IsRdContinuous g')
+    (hdf : ∀ t ∈ T.kappa, T.HasDeltaDerivAt f (f' t) t)
+    (hdg : ∀ t ∈ T.kappa, T.HasDeltaDerivAt g (g' t) t)
+    (hf0 : Tendsto f l (𝓝 0)) (hg0 : Tendsto g l (𝓝 0))
+    (hsupport : ∀ᶠ t in l, t ∈ T)
+    (hstart : ∀ᶠ s in l, 0 < g s)
+    (hcofinal : ∀ᶠ s in l, ∀ᶠ t in l, s < t)
+    (hg'neg : ∀ t ∈ T.kappa, g' t < 0)
+    (hbound : ∀ᶠ s in l, ∀ t ∈ T.kappa, s ≤ t →
+      α ≤ f' t / g' t ∧ f' t / g' t ≤ β) :
+    ∀ᶠ s in l, α ≤ f s / g s ∧ f s / g s ≤ β := by
+  filter_upwards [hsupport, hstart, hbound, hcofinal] with s hsT hgs htail hcofinal_s
+  have hlow : ∀ᶠ t in l, f t - f s ≤ α * (g t - g s) := by
+    filter_upwards [hsupport, hcofinal_s] with t htT hst
+    have hle : ∀ τ ∈ (T : Set ℝ) ∩ Ico s t, f' τ ≤ α * g' τ := by
+      intro τ hτ
+      have hτκ : τ ∈ T.kappa := T.mem_kappa_of_lt hτ.1 htT hτ.2.2
+      have hratio := htail τ hτκ hτ.2.1
+      have hgn := hg'neg τ hτκ
+      have hmul := mul_le_mul_of_nonpos_right hratio.1 (le_of_lt hgn)
+      have hcancel : (f' τ / g' τ) * g' τ = f' τ :=
+        div_mul_cancel₀ _ (ne_of_lt hgn)
+      calc
+        f' τ = (f' τ / g' τ) * g' τ := hcancel.symm
+        _ ≤ α * g' τ := hmul
+    have hmono := T.deltaIntegral_mono hf'rd (IsRdContinuous.const_mul α hg'rd)
+      hsT htT hst.le hle
+    have hftc := T.deltaIntegral_eq_sub_of_hasDeltaDerivAt hf'rd hdf hsT htT
+    have hgtc := T.deltaIntegral_eq_sub_of_hasDeltaDerivAt hg'rd hdg hsT htT
+    calc
+      f t - f s = T.deltaIntegral f' s t := hftc.symm
+      _ ≤ T.deltaIntegral (fun τ ↦ α * g' τ) s t := hmono
+      _ = α * T.deltaIntegral g' s t := T.deltaIntegral_const_mul α g' s t
+      _ = α * (g t - g s) := by rw [hgtc]
+  have hup : ∀ᶠ t in l, β * (g t - g s) ≤ f t - f s := by
+    filter_upwards [hsupport, hcofinal_s] with t htT hst
+    have hle : ∀ τ ∈ (T : Set ℝ) ∩ Ico s t, β * g' τ ≤ f' τ := by
+      intro τ hτ
+      have hτκ : τ ∈ T.kappa := T.mem_kappa_of_lt hτ.1 htT hτ.2.2
+      have hratio := htail τ hτκ hτ.2.1
+      have hgn := hg'neg τ hτκ
+      have hmul := mul_le_mul_of_nonpos_right hratio.2 (le_of_lt hgn)
+      have hcancel : (f' τ / g' τ) * g' τ = f' τ :=
+        div_mul_cancel₀ _ (ne_of_lt hgn)
+      calc
+        β * g' τ ≤ (f' τ / g' τ) * g' τ := hmul
+        _ = f' τ := hcancel
+    have hmono := T.deltaIntegral_mono (IsRdContinuous.const_mul β hg'rd) hf'rd
+      hsT htT hst.le hle
+    have hftc := T.deltaIntegral_eq_sub_of_hasDeltaDerivAt hf'rd hdf hsT htT
+    have hgtc := T.deltaIntegral_eq_sub_of_hasDeltaDerivAt hg'rd hdg hsT htT
+    calc
+      β * (g t - g s) = T.deltaIntegral (fun τ ↦ β * g' τ) s t := by
+        rw [T.deltaIntegral_const_mul β g' s t, hgtc]
+      _ ≤ T.deltaIntegral f' s t := hmono
+      _ = f t - f s := hftc
+  have hlimf : Tendsto (fun t ↦ f t - f s) l (𝓝 (0 - f s)) :=
+    hf0.sub tendsto_const_nhds
+  have hlimα : Tendsto (fun t ↦ α * (g t - g s)) l (𝓝 (α * (0 - g s))) :=
+    tendsto_const_nhds.mul (hg0.sub tendsto_const_nhds)
+  have hlimβ : Tendsto (fun t ↦ β * (g t - g s)) l (𝓝 (β * (0 - g s))) :=
+    tendsto_const_nhds.mul (hg0.sub tendsto_const_nhds)
+  have hlowlim := le_of_tendsto_of_tendsto hlimf hlimα hlow
+  have huplim := le_of_tendsto_of_tendsto hlimβ hlimf hup
+  have hlowval : α * g s ≤ f s := by linarith
+  have hupval : f s ≤ β * g s := by linarith
+  exact ⟨(le_div_iff₀ hgs).2 hlowval, (div_le_iff₀ hgs).2 hupval⟩
+
+/-- Direct zero-over-zero L'Hôpital rule: convergence of `f' / g'` to `r`, expressed as
+uniform bounds on final time-scale segments, implies convergence of `f / g` to `r`. -/
+theorem lhopital_zero_zero {r : ℝ}
+    (hf'rd : T.IsRdContinuous f') (hg'rd : T.IsRdContinuous g')
+    (hdf : ∀ t ∈ T.kappa, T.HasDeltaDerivAt f (f' t) t)
+    (hdg : ∀ t ∈ T.kappa, T.HasDeltaDerivAt g (g' t) t)
+    (hf0 : Tendsto f l (𝓝 0)) (hg0 : Tendsto g l (𝓝 0))
+    (hsupport : ∀ᶠ t in l, t ∈ T)
+    (hstart : ∀ᶠ s in l, 0 < g s)
+    (hcofinal : ∀ᶠ s in l, ∀ᶠ t in l, s < t)
+    (hg'neg : ∀ t ∈ T.kappa, g' t < 0)
+    (hbound : ∀ ε > 0, ∀ᶠ s in l, ∀ t ∈ T.kappa, s ≤ t →
+      r - ε ≤ f' t / g' t ∧ f' t / g' t ≤ r + ε) :
+    Tendsto (fun t ↦ f t / g t) l (𝓝 r) := by
+  rw [Metric.tendsto_nhds]
+  intro ε hε
+  have hε' : 0 < ε / 2 := by linarith
+  have hsand := lhopital_zero_zero_sandwich (α := r - ε / 2) (β := r + ε / 2)
+    hf'rd hg'rd hdf hdg hf0 hg0 hsupport hstart hcofinal hg'neg (hbound (ε / 2) hε')
+  filter_upwards [hsand] with t ht
+  rw [Real.dist_eq]
+  rw [abs_lt]
+  constructor <;> linarith
+
+end LHopitalZeroZero
+
+section LHopitalInfinity
+
+variable {T : TimeScale} {l : Filter ℝ} [NeBot l]
+variable {f g f' g' : ℝ → ℝ}
+
+/-- **L'Hôpital's Rule, infinity form** (Bohner & Peterson, Theorem 1.120), in a
+two-sided estimate form. If `g` tends to `+∞`, `g'` is positive, and `f' / g'` is eventually
+between `α` and `β` on final segments, then `f / g` is eventually between any slightly
+wider bounds. -/
+theorem lhopital_infty_sandwich {α β : ℝ}
+    (hf'rd : T.IsRdContinuous f') (hg'rd : T.IsRdContinuous g')
+    (hdf : ∀ t ∈ T.kappa, T.HasDeltaDerivAt f (f' t) t)
+    (hdg : ∀ t ∈ T.kappa, T.HasDeltaDerivAt g (g' t) t)
+    (hgTop : Tendsto g l atTop)
+    (hsupport : ∀ᶠ t in l, t ∈ T)
+    (hstart : ∀ᶠ s in l, 0 < g s)
+    (hcofinal : ∀ᶠ s in l, ∀ᶠ t in l, s < t)
+    (hg'pos : ∀ t ∈ T.kappa, 0 < g' t)
+    (hbound : ∀ᶠ s in l, ∀ t ∈ T.kappa, s ≤ t →
+      α ≤ f' t / g' t ∧ f' t / g' t ≤ β)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ t in l, α - ε ≤ f t / g t ∧ f t / g t ≤ β + ε := by
+  have hgood : ∀ᶠ s in l, s ∈ T ∧ 0 < g s ∧
+      (∀ t ∈ T.kappa, s ≤ t → α ≤ f' t / g' t ∧ f' t / g' t ≤ β) ∧
+      ∀ᶠ t in l, s < t :=
+    hsupport.and (hstart.and (hbound.and hcofinal))
+  obtain ⟨s, hsT, hgs, htail, hcofinal_s⟩ := hgood.exists
+  have hlowInt : ∀ᶠ t in l, α * (g t - g s) ≤ f t - f s := by
+    filter_upwards [hsupport, hcofinal_s] with t htT hst
+    have hle : ∀ τ ∈ (T : Set ℝ) ∩ Ico s t, α * g' τ ≤ f' τ := by
+      intro τ hτ
+      have hτκ : τ ∈ T.kappa := T.mem_kappa_of_lt hτ.1 htT hτ.2.2
+      have hratio := htail τ hτκ hτ.2.1
+      have hgn := hg'pos τ hτκ
+      have hmul := mul_le_mul_of_nonneg_right hratio.1 (le_of_lt hgn)
+      have hcancel : (f' τ / g' τ) * g' τ = f' τ :=
+        div_mul_cancel₀ _ (ne_of_gt hgn)
+      calc
+        α * g' τ ≤ (f' τ / g' τ) * g' τ := hmul
+        _ = f' τ := hcancel
+    have hmono := T.deltaIntegral_mono (IsRdContinuous.const_mul α hg'rd) hf'rd
+      hsT htT hst.le hle
+    have hftc := T.deltaIntegral_eq_sub_of_hasDeltaDerivAt hf'rd hdf hsT htT
+    have hgtc := T.deltaIntegral_eq_sub_of_hasDeltaDerivAt hg'rd hdg hsT htT
+    calc
+      α * (g t - g s) = T.deltaIntegral (fun τ ↦ α * g' τ) s t := by
+        rw [T.deltaIntegral_const_mul α g' s t, hgtc]
+      _ ≤ T.deltaIntegral f' s t := hmono
+      _ = f t - f s := hftc
+  have hupInt : ∀ᶠ t in l, f t - f s ≤ β * (g t - g s) := by
+    filter_upwards [hsupport, hcofinal_s] with t htT hst
+    have hle : ∀ τ ∈ (T : Set ℝ) ∩ Ico s t, f' τ ≤ β * g' τ := by
+      intro τ hτ
+      have hτκ : τ ∈ T.kappa := T.mem_kappa_of_lt hτ.1 htT hτ.2.2
+      have hratio := htail τ hτκ hτ.2.1
+      have hgn := hg'pos τ hτκ
+      have hmul := mul_le_mul_of_nonneg_right hratio.2 (le_of_lt hgn)
+      have hcancel : (f' τ / g' τ) * g' τ = f' τ :=
+        div_mul_cancel₀ _ (ne_of_gt hgn)
+      calc
+        f' τ = (f' τ / g' τ) * g' τ := hcancel.symm
+        _ ≤ β * g' τ := hmul
+    have hmono := T.deltaIntegral_mono hf'rd (IsRdContinuous.const_mul β hg'rd)
+      hsT htT hst.le hle
+    have hftc := T.deltaIntegral_eq_sub_of_hasDeltaDerivAt hf'rd hdf hsT htT
+    have hgtc := T.deltaIntegral_eq_sub_of_hasDeltaDerivAt hg'rd hdg hsT htT
+    calc
+      f t - f s = T.deltaIntegral f' s t := hftc.symm
+      _ ≤ T.deltaIntegral (fun τ ↦ β * g' τ) s t := hmono
+      _ = β * T.deltaIntegral g' s t := T.deltaIntegral_const_mul β g' s t
+      _ = β * (g t - g s) := by rw [hgtc]
+  have hgtoppos : ∀ᶠ t in l, 0 < g t :=
+    hgTop.eventually (eventually_gt_atTop 0)
+  have hinv : Tendsto (fun t ↦ (g t)⁻¹) l (𝓝 0) :=
+    tendsto_inv_atTop_zero.comp hgTop
+  have hlowLimit : Tendsto (fun t ↦ α + (f s - α * g s) / g t) l (𝓝 α) := by
+    have hmul := (tendsto_const_nhds (x := f s - α * g s)).mul hinv
+    simpa [div_eq_mul_inv] using (tendsto_const_nhds.add hmul)
+  have hupLimit : Tendsto (fun t ↦ β + (f s - β * g s) / g t) l (𝓝 β) := by
+    have hmul := (tendsto_const_nhds (x := f s - β * g s)).mul hinv
+    simpa [div_eq_mul_inv] using (tendsto_const_nhds.add hmul)
+  have hlowClose : ∀ᶠ t in l, α - ε < α + (f s - α * g s) / g t :=
+    hlowLimit.eventually (Ioi_mem_nhds (sub_lt_self α hε))
+  have hupClose : ∀ᶠ t in l, β + (f s - β * g s) / g t < β + ε :=
+    hupLimit.eventually (Iio_mem_nhds (lt_add_of_pos_right β hε))
+  have hlow : ∀ᶠ t in l, α + (f s - α * g s) / g t ≤ f t / g t := by
+    filter_upwards [hgtoppos, hlowInt] with t hgt hineq
+    have hcalc : α * g t + (f s - α * g s) ≤ f t := by nlinarith
+    field_simp [ne_of_gt hgt]
+    nlinarith
+  have hup : ∀ᶠ t in l, f t / g t ≤ β + (f s - β * g s) / g t := by
+    filter_upwards [hgtoppos, hupInt] with t hgt hineq
+    have hcalc : f t ≤ β * g t + (f s - β * g s) := by nlinarith
+    field_simp [ne_of_gt hgt]
+    nlinarith
+  filter_upwards [hlowClose, hupClose, hlow, hup] with t hlowε hupε hlow hupper
+  exact ⟨le_of_lt (lt_of_lt_of_le hlowε hlow),
+    le_of_lt (lt_of_le_of_lt hupper hupε)⟩
+
+/-- Finite-r L'Hôpital rule in the infinity form. -/
+theorem lhopital_infty {r : ℝ}
+    (hf'rd : T.IsRdContinuous f') (hg'rd : T.IsRdContinuous g')
+    (hdf : ∀ t ∈ T.kappa, T.HasDeltaDerivAt f (f' t) t)
+    (hdg : ∀ t ∈ T.kappa, T.HasDeltaDerivAt g (g' t) t)
+    (hgTop : Tendsto g l atTop)
+    (hsupport : ∀ᶠ t in l, t ∈ T)
+    (hstart : ∀ᶠ s in l, 0 < g s)
+    (hcofinal : ∀ᶠ s in l, ∀ᶠ t in l, s < t)
+    (hg'pos : ∀ t ∈ T.kappa, 0 < g' t)
+    (hbound : ∀ ε > 0, ∀ᶠ s in l, ∀ t ∈ T.kappa, s ≤ t →
+      r - ε ≤ f' t / g' t ∧ f' t / g' t ≤ r + ε) :
+    Tendsto (fun t ↦ f t / g t) l (𝓝 r) := by
+  rw [Metric.tendsto_nhds]
+  intro ε hε
+  have hε' : 0 < ε / 4 := by linarith
+  have hsand := lhopital_infty_sandwich (α := r - ε / 4) (β := r + ε / 4)
+    hf'rd hg'rd hdf hdg hgTop hsupport hstart hcofinal hg'pos
+    (hbound (ε / 4) hε') hε'
+  filter_upwards [hsand] with t ht
+  rw [Real.dist_eq, abs_lt]
+  constructor <;> linarith
+
+/-- One-sided estimate for the `+∞` denominator form of L'Hôpital's rule. -/
+theorem lhopital_infty_lower {α ε : ℝ} (hε : 0 < ε)
+    (hf'rd : T.IsRdContinuous f') (hg'rd : T.IsRdContinuous g')
+    (hdf : ∀ t ∈ T.kappa, T.HasDeltaDerivAt f (f' t) t)
+    (hdg : ∀ t ∈ T.kappa, T.HasDeltaDerivAt g (g' t) t)
+    (hgTop : Tendsto g l atTop)
+    (hsupport : ∀ᶠ t in l, t ∈ T)
+    (hstart : ∀ᶠ s in l, 0 < g s)
+    (hcofinal : ∀ᶠ s in l, ∀ᶠ t in l, s < t)
+    (hg'pos : ∀ t ∈ T.kappa, 0 < g' t)
+    (hbound : ∀ᶠ s in l, ∀ t ∈ T.kappa, s ≤ t → α ≤ f' t / g' t) :
+    ∀ᶠ t in l, α - ε ≤ f t / g t := by
+  have hgood : ∀ᶠ s in l, s ∈ T ∧ 0 < g s ∧
+      (∀ t ∈ T.kappa, s ≤ t → α ≤ f' t / g' t) ∧ ∀ᶠ t in l, s < t :=
+    hsupport.and (hstart.and (hbound.and hcofinal))
+  obtain ⟨s, hsT, hgs, htail, hcofinal_s⟩ := hgood.exists
+  have hlowInt : ∀ᶠ t in l, α * (g t - g s) ≤ f t - f s := by
+    filter_upwards [hsupport, hcofinal_s] with t htT hst
+    have hle : ∀ τ ∈ (T : Set ℝ) ∩ Ico s t, α * g' τ ≤ f' τ := by
+      intro τ hτ
+      have hτκ : τ ∈ T.kappa := T.mem_kappa_of_lt hτ.1 htT hτ.2.2
+      have hratio := htail τ hτκ hτ.2.1
+      have hgn := hg'pos τ hτκ
+      have hmul := mul_le_mul_of_nonneg_right hratio (le_of_lt hgn)
+      have hcancel : (f' τ / g' τ) * g' τ = f' τ :=
+        div_mul_cancel₀ _ (ne_of_gt hgn)
+      calc
+        α * g' τ ≤ (f' τ / g' τ) * g' τ := hmul
+        _ = f' τ := hcancel
+    have hmono := T.deltaIntegral_mono (IsRdContinuous.const_mul α hg'rd) hf'rd
+      hsT htT hst.le hle
+    have hftc := T.deltaIntegral_eq_sub_of_hasDeltaDerivAt hf'rd hdf hsT htT
+    have hgtc := T.deltaIntegral_eq_sub_of_hasDeltaDerivAt hg'rd hdg hsT htT
+    calc
+      α * (g t - g s) = T.deltaIntegral (fun τ ↦ α * g' τ) s t := by
+        rw [T.deltaIntegral_const_mul α g' s t, hgtc]
+      _ ≤ T.deltaIntegral f' s t := hmono
+      _ = f t - f s := hftc
+  have hgtoppos : ∀ᶠ t in l, 0 < g t :=
+    hgTop.eventually (eventually_gt_atTop 0)
+  have hinv : Tendsto (fun t ↦ (g t)⁻¹) l (𝓝 0) :=
+    tendsto_inv_atTop_zero.comp hgTop
+  have hcorrection : Tendsto (fun t ↦ α + (f s - α * g s) / g t) l (𝓝 α) := by
+    have hmul := (tendsto_const_nhds (x := f s - α * g s)).mul hinv
+    simpa [div_eq_mul_inv] using (tendsto_const_nhds.add hmul)
+  have hclose : ∀ᶠ t in l, α - ε < α + (f s - α * g s) / g t :=
+    hcorrection.eventually (Ioi_mem_nhds (sub_lt_self α hε))
+  have hquot : ∀ᶠ t in l, α + (f s - α * g s) / g t ≤ f t / g t := by
+    filter_upwards [hgtoppos, hlowInt] with t hgt hineq
+    have hcalc : α * g t + (f s - α * g s) ≤ f t := by nlinarith
+    field_simp [ne_of_gt hgt]
+    nlinarith
+  filter_upwards [hclose, hquot] with t hclose hquot
+  exact le_of_lt (lt_of_lt_of_le hclose hquot)
+
+/-- **L'Hôpital's Rule, infinity form, derivative quotient tending to `+∞`**
+(Bohner & Peterson, Theorem 1.120). -/
+theorem lhopital_infty_atTop
+    (hf'rd : T.IsRdContinuous f') (hg'rd : T.IsRdContinuous g')
+    (hdf : ∀ t ∈ T.kappa, T.HasDeltaDerivAt f (f' t) t)
+    (hdg : ∀ t ∈ T.kappa, T.HasDeltaDerivAt g (g' t) t)
+    (hgTop : Tendsto g l atTop)
+    (hsupport : ∀ᶠ t in l, t ∈ T)
+    (hstart : ∀ᶠ s in l, 0 < g s)
+    (hcofinal : ∀ᶠ s in l, ∀ᶠ t in l, s < t)
+    (hg'pos : ∀ t ∈ T.kappa, 0 < g' t)
+    (hbound : ∀ M : ℝ, ∀ᶠ s in l, ∀ t ∈ T.kappa, s ≤ t →
+      M ≤ f' t / g' t) :
+    Tendsto (fun t ↦ f t / g t) l atTop := by
+  refine tendsto_atTop.2 fun M ↦ ?_
+  have he := lhopital_infty_lower (α := M + 1) (ε := 1 / 2) (by norm_num)
+    hf'rd hg'rd hdf hdg hgTop hsupport hstart hcofinal hg'pos (hbound (M + 1))
+  filter_upwards [he] with t ht
+  linarith
+
+/-- **L'Hôpital's Rule, infinity form, derivative quotient tending to `-∞`**
+(Bohner & Peterson, Theorem 1.120). -/
+theorem lhopital_infty_atBot
+    (hf'rd : T.IsRdContinuous f') (hg'rd : T.IsRdContinuous g')
+    (hdf : ∀ t ∈ T.kappa, T.HasDeltaDerivAt f (f' t) t)
+    (hdg : ∀ t ∈ T.kappa, T.HasDeltaDerivAt g (g' t) t)
+    (hgTop : Tendsto g l atTop)
+    (hsupport : ∀ᶠ t in l, t ∈ T)
+    (hstart : ∀ᶠ s in l, 0 < g s)
+    (hcofinal : ∀ᶠ s in l, ∀ᶠ t in l, s < t)
+    (hg'pos : ∀ t ∈ T.kappa, 0 < g' t)
+    (hbound : ∀ M : ℝ, ∀ᶠ s in l, ∀ t ∈ T.kappa, s ≤ t →
+      f' t / g' t ≤ M) :
+    Tendsto (fun t ↦ f t / g t) l atBot := by
+  refine tendsto_atBot.2 fun M ↦ ?_
+  have he := lhopital_infty_lower (f := fun t ↦ -f t) (f' := fun t ↦ -f' t)
+    (α := 1 - M) (ε := 1 / 2) (by norm_num)
+    hf'rd.neg hg'rd
+    (fun t ht ↦ (hdf t ht).neg) hdg hgTop hsupport hstart hcofinal hg'pos ?_
+  · filter_upwards [he, hgTop.eventually (eventually_gt_atTop 0)] with t ht hgt
+    rw [neg_div] at ht
+    linarith
+  · filter_upwards [hbound (M - 1)] with s htail t htκ hst
+    have h := htail t htκ hst
+    have hneg : 1 - M ≤ -(f' t / g' t) := by linarith
+    simpa [neg_div] using hneg
+
+end LHopitalInfinity
 
 end TimeScale
 
