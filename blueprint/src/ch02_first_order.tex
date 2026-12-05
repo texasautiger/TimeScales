@@ -3,9 +3,55 @@
 This chapter mirrors Chapter~2 (plus Gronwall's inequality from Chapter~6) of
 Bohner and Peterson. Every result below is formally verified in Lean~4 with zero \texttt{sorry}s.
 
+\section{Hilger's Complex Plane (\S 2.1)}
+
+\begin{definition}[Hilger complex numbers and axes (Definition~2.2)]
+\label{def:hilger_plane}
+\lean{TimeScale.hilgerPlane, TimeScale.hilgerRealAxis, TimeScale.hilgerAlternatingAxis, TimeScale.hilgerImaginaryCircle}
+\leanok
+For $h > 0$, the Hilger complex plane excludes $-1/h$. Its real axis is the part
+with real coordinate greater than $-1/h$, its alternating axis the part with real
+coordinate less than $-1/h$, and its imaginary circle is the circle centered at
+$-1/h$ with radius $1/h$. At $h=0$, these specialize to $\C$, $\R$, the empty set,
+and the imaginary axis.
+\end{definition}
+
+\begin{definition}[Hilger parts and circle operations (Definitions~2.3--2.4, 2.7, 2.13, 2.18)]
+\label{def:hilger_operations}
+\lean{TimeScale.hilgerRe, TimeScale.hilgerIm, TimeScale.hilgerPureIm, TimeScale.hilgerAdd, TimeScale.hilgerNeg, TimeScale.hilgerSub, TimeScale.hilgerSquare}
+\leanok
+The Hilger real and imaginary parts are
+$\Re_h(z)=(|1+hz|-1)/h$ and $\Im_h(z)=\arg(1+hz)/h$, while
+$\mathring\iota_h\omega=(e^{i\omega h}-1)/h$. Circle addition and negation are
+$z\oplus_h w=z+w+hzw$ and $\ominus_h z=-z/(1+hz)$; subtraction is
+$z\ominus_h w=(z-w)/(1+hw)$. The generalized square is
+$z^{\boxempty}=z^2/(1+hz)$.
+\end{definition}
+
+\begin{theorem}[Hilger group, decomposition, and generalized square (Theorems~2.7, 2.10, 2.19)]
+\label{thm:hilger_plane}
+\uses{def:hilger_plane, def:hilger_operations}
+\lean{TimeScale.hilgerPlaneAddCommGroup, TimeScale.hilger_decomp, TimeScale.hilgerSquare_neg, TimeScale.one_add_mul_eq_div_hilgerSquare, TimeScale.hilgerAdd_neg_eq_square_mul, TimeScale.hilgerAdd_square_eq, TimeScale.hilgerSquare_im_eq_zero_iff_axes, TimeScale.neg_hilgerSquare_hilgerPureIm}
+\leanok
+The Hilger plane is an abelian group under circle addition. Every $z$ decomposes as
+$z=\Re_h(z)\oplus_h\mathring\iota_h(\Im_h(z))$. The generalized square is invariant
+under circle negation and satisfies the identities (2.7)--(2.11); it is real exactly
+on the Hilger real axis, alternating axis, or imaginary circle.
+\end{theorem}
+
+\begin{theorem}[Arc--chord formula and cylinder coordinates (Theorems~2.6, 2.24)]
+\label{thm:hilger_cylinder}
+\lean{TimeScale.norm_hilgerPureIm_sq, TimeScale.hilgerCylinderEquiv, TimeScale.cylinder_hilgerAdd_mod, TimeScale.tendsto_hilgerRe_zero, TimeScale.tendsto_hilgerIm_zero, TimeScale.tendsto_hilgerPureIm_zero}
+\leanok
+For $h>0$, $|\mathring\iota_h\omega|^2=(4/h^2)\sin^2(\omega h/2)$. The cylinder
+transformation identifies the Hilger plane with its fundamental strip and carries
+circle addition to addition modulo $2\pi i/h$. The Hilger parts and purely imaginary
+coordinate have their continuous-time limits as $h\to0^+$.
+\end{theorem}
+
 \section{The Regressive Group (\S 2.1--2.2)}
 
-\begin{definition}[Regressivity and circle operations (Definitions~2.25, 2.34)]
+\begin{definition}[Regressivity and circle operations (Definitions~2.25, 2.45)]
 \label{def:regressive}
 \uses{def:rd_cont}
 \lean{TimeScale.IsRegressive, TimeScale.circlePlus, TimeScale.circleMinus, TimeScale.circleSub, TimeScale.IsPosRegressive}
@@ -61,14 +107,34 @@ $e_p(t, s) e_p(s, r) = e_p(t, r)$, product law $e_p e_q = e_{p \cplus q}$, and r
 $1 / e_p(t, t_0) = e_{\cminus p}(t, t_0) = e_p(t_0, t)$.
 \end{theorem}
 
+\begin{theorem}[Circle-difference exponential identities (Theorems~2.38--2.39)]
+\label{thm:circle_sub_exponential}
+\uses{thm:delta_exp_props}
+\lean{TimeScale.hasDeltaDerivAt_deltaExp_circleSub, TimeScale.deltaIntegral_mul_deltaExp_second}
+\leanok
+For $p,q\in\Reg$, the function $t\mapsto e_{p\ominus q}(t,t_0)$ has delta derivative
+$\frac{(p(t)-q(t))e_p(t,t_0)}{e_q(\sigma(t),t_0)}$. Also,
+$\int_a^b p(t)e_p(c,\sigma(t))\,\ddelta t=e_p(c,a)-e_p(c,b)$.
+\end{theorem}
+
 \begin{theorem}[Positivity and concrete evaluations (Theorem~2.48)]
 \label{thm:delta_exp_pos}
 \uses{thm:delta_exp_props}
-\lean{TimeScale.deltaExp_ofReal_im_eq_zero, TimeScale.deltaExpReal_pos, TimeScale.reals_deltaExp_const, TimeScale.integers_deltaExp_const, TimeScale.integers_deltaExp_const_zpow}
+\lean{TimeScale.deltaExp_ofReal_im_eq_zero, TimeScale.deltaExpReal_pos, TimeScale.deltaExpReal_sigma, TimeScale.deltaExpReal_mul_sigma_neg, TimeScale.deltaExpReal_changes_sign, TimeScale.reals_deltaExp_const, TimeScale.integers_deltaExp_const, TimeScale.integers_deltaExp_const_zpow}
 \leanok
 If $p \in \RegPos(\T)$, then $e_p(t, t_0) > 0$ for all $t, t_0 \in \T$.
 For constant $c$, $e_c(t, t_0) = e^{c(t - t_0)}$ on $\T = \R$ and
-$e_c(n, m) = (1 + c)^{n - m}$ on $\T = \Z$.
+$e_c(n, m) = (1 + c)^{n - m}$ on $\T = \Z$. If $1+\mu(t)p(t)<0$, then the
+real-valued exponential has opposite signs at $t$ and $\sigma(t)$.
+\end{theorem}
+
+\begin{theorem}[First-order Lagrange identity (Theorems~2.64--2.69)]
+\label{thm:first_order_lagrange}
+\lean{TimeScale.L₁, TimeScale.L₁Adjoint, TimeScale.firstOrder_lagrange_identity, TimeScale.firstOrder_lagrange_constant}
+\leanok
+For $L_1 y = y^\ddelta - p y$ and $L_1^*x = x^\ddelta + p x^\sigma$, the identity
+$x^\sigma L_1 y + y L_1^*x = (xy)^\ddelta$ holds wherever $x$ and $y$ are
+$\ddelta$-differentiable. If both equations are homogeneous, then $xy$ is constant on $\T$.
 \end{theorem}
 
 \section{Variation of Constants and Gronwall's Inequality (\S 2.3--2.4, \S 6.1)}

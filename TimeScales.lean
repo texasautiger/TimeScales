@@ -14,6 +14,7 @@ public import TimeScales.DeltaIntegral
 public import TimeScales.ChainRule
 public import TimeScales.Regressive
 public import TimeScales.Exponential
+public import TimeScales.HilgerPlane
 public import TimeScales.LinearEquations
 public import TimeScales.Leibniz
 public import TimeScales.TaylorMonomials

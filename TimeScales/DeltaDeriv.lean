@@ -591,6 +591,123 @@ theorem HasDeltaDerivAt.div (hf : T.HasDeltaDerivAt f f' t) (hg : T.HasDeltaDeri
   field_simp [hgt, hgσ]
   ring
 
+/-- **Theorem 1.24(i)**: the delta derivative of a shifted natural power is the
+finite geometric sum with the current and forward-shifted arguments. -/
+theorem hasDeltaDerivAt_sub_const_pow (T : TimeScale) (α : 𝕂) (m : ℕ) {t : ℝ}
+    (ht : t ∈ T) :
+    T.HasDeltaDerivAt (fun s ↦ (algebraMap ℝ 𝕂 s - α) ^ m)
+      (∑ ν ∈ Finset.range m,
+        ((algebraMap ℝ 𝕂 (T.σ t) - α) ^ ν *
+          (algebraMap ℝ 𝕂 t - α) ^ (m - 1 - ν))) t := by
+  induction m with
+  | zero =>
+      simp [T.hasDeltaDerivAt_const]
+  | succ n ih =>
+    let x : ℝ → 𝕂 := fun s ↦ algebraMap ℝ 𝕂 s - α
+    have hx : T.HasDeltaDerivAt x 1 t := by
+      intro ε hε
+      filter_upwards [self_mem_nhdsWithin] with s hs
+      have heq : x (T.σ t) - x s - (T.σ t - s) • (1 : 𝕂) = 0 := by
+        simp only [x, Algebra.smul_def, mul_one, map_sub]
+        ring
+      rw [heq]
+      simpa using mul_nonneg hε.le (abs_nonneg (T.σ t - s))
+    have hmul := hx.mul ih ht
+    have hfunc : (fun s : ℝ ↦ (algebraMap ℝ 𝕂 s - α) ^ (n + 1)) =
+        fun s ↦ x s * x s ^ n := by
+      funext s
+      simp only [x]
+      rw [pow_succ']
+    have hmul' : T.HasDeltaDerivAt (fun s : ℝ ↦ (algebraMap ℝ 𝕂 s - α) ^ (n + 1))
+        (1 * (algebraMap ℝ 𝕂 t - α) ^ n +
+          x (T.σ t) * ∑ ν ∈ Finset.range n,
+            (algebraMap ℝ 𝕂 (T.σ t) - α) ^ ν *
+              (algebraMap ℝ 𝕂 t - α) ^ (n - 1 - ν)) t := by
+      apply hmul.congr ht
+      intro s hs
+      change x s * x s ^ n = x s ^ (n + 1)
+      rw [pow_succ']
+    have hshift : x (T.σ t) * (∑ ν ∈ Finset.range n,
+        x (T.σ t) ^ ν * x t ^ (n - 1 - ν)) =
+        ∑ ν ∈ Finset.range n,
+          x (T.σ t) ^ (ν + 1) * x t ^ (n + 1 - 1 - (ν + 1)) := by
+      rw [Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro ν hν
+      have hsub : n + 1 - 1 - (ν + 1) = n - 1 - ν := by omega
+      rw [pow_succ', hsub]
+      ring
+    have hsum : x t ^ n + x (T.σ t) * (∑ ν ∈ Finset.range n,
+        x (T.σ t) ^ ν * x t ^ (n - 1 - ν)) =
+        ∑ ν ∈ Finset.range (n + 1),
+          x (T.σ t) ^ ν * x t ^ (n + 1 - 1 - ν) := by
+      rw [hshift, Finset.sum_range_succ']
+      simp only [pow_zero, Nat.add_sub_cancel]
+      have heq : (∑ ν ∈ Finset.range n,
+          x (T.σ t) ^ (ν + 1) * x t ^ (n - (ν + 1))) =
+          ∑ ν ∈ Finset.range n,
+            x (T.σ t) ^ (1 + ν) * x t ^ (n - (1 + ν)) := by
+        apply Finset.sum_congr rfl
+        intro ν hν
+        have hi : ν + 1 = 1 + ν := by omega
+        rw [hi]
+      rw [heq]
+      simp only [one_mul, Nat.sub_zero]
+      abel
+    have hval : 1 * x t ^ n + x (T.σ t) * (∑ ν ∈ Finset.range n,
+        x (T.σ t) ^ ν * x t ^ (n - 1 - ν)) =
+        ∑ ν ∈ Finset.range (n + 1),
+          x (T.σ t) ^ ν * x t ^ (n + 1 - 1 - ν) := by
+      simpa only [one_mul] using hsum
+    rw [hval] at hmul'
+    exact hmul'
+
+/-- **Theorem 1.24(ii)**: the delta derivative of a negative shifted power is the
+negative sum of the reciprocal mixed powers. -/
+theorem hasDeltaDerivAt_sub_const_zpow_neg (T : TimeScale) (α : 𝕂) (m : ℕ) {t : ℝ}
+    (ht : t ∈ T)
+    (hne : (algebraMap ℝ 𝕂 (T.σ t) - α) * (algebraMap ℝ 𝕂 t - α) ≠ 0) :
+    T.HasDeltaDerivAt
+      (fun s ↦ (algebraMap ℝ 𝕂 s - α) ^ (-(m : ℤ)))
+      (-∑ ν ∈ Finset.range m,
+        (((algebraMap ℝ 𝕂 (T.σ t) - α) ^ (m - ν) *
+          (algebraMap ℝ 𝕂 t - α) ^ (ν + 1))⁻¹)) t := by
+  let x : ℝ → 𝕂 := fun s ↦ algebraMap ℝ 𝕂 s - α
+  have hxtσ : x (T.σ t) ≠ 0 := (mul_ne_zero_iff.mp hne).1
+  have hxt : x t ≠ 0 := (mul_ne_zero_iff.mp hne).2
+  have hp := T.hasDeltaDerivAt_sub_const_pow α m ht
+  have hinv := hp.inv ht (pow_ne_zero m hxt) (pow_ne_zero m hxtσ)
+  have hsumCore : (∑ ν ∈ Finset.range m,
+      x (T.σ t) ^ ν * x t ^ (m - 1 - ν)) /
+      (x t ^ m * x (T.σ t) ^ m) =
+      ∑ ν ∈ Finset.range m,
+        ((x (T.σ t) ^ (m - ν) * x t ^ (ν + 1))⁻¹) := by
+    rw [div_eq_mul_inv, Finset.sum_mul]
+    apply Finset.sum_congr rfl
+    intro ν hν
+    have hνm : ν < m := Finset.mem_range.mp hν
+    have hsm : ν + (m - ν) = m := by omega
+    have htm : (m - 1 - ν) + (ν + 1) = m := by omega
+    field_simp [pow_ne_zero _ hxt, pow_ne_zero _ hxtσ]
+    calc
+      x (T.σ t) ^ ν * x t ^ (m - 1 - ν) *
+          x (T.σ t) ^ (m - ν) * x t ^ (ν + 1) =
+          (x (T.σ t) ^ ν * x (T.σ t) ^ (m - ν)) *
+            (x t ^ (m - 1 - ν) * x t ^ (ν + 1)) := by ring
+      _ = x t ^ m * x (T.σ t) ^ m := by
+        rw [← pow_add, ← pow_add, hsm, htm]
+        ring
+  have hsum := congrArg Neg.neg hsumCore
+  have hcongr : T.HasDeltaDerivAt
+      (fun s : ℝ ↦ (algebraMap ℝ 𝕂 s - α) ^ (-(m : ℤ)))
+        (-((∑ ν ∈ Finset.range m,
+          x (T.σ t) ^ ν * x t ^ (m - 1 - ν)) / (x t ^ m * x (T.σ t) ^ m))) t := by
+    apply hinv.congr ht
+    intro s hs
+    rw [zpow_neg, zpow_natCast]
+  rw [hsum] at hcongr
+  exact hcongr
+
 end NormedField
 
 end TimeScale

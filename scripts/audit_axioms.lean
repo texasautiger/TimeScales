@@ -28,6 +28,8 @@ import TimeScales
 #print axioms TimeScale.HasDeltaDerivAt.mul'
 #print axioms TimeScale.HasDeltaDerivAt.inv
 #print axioms TimeScale.HasDeltaDerivAt.div
+#print axioms TimeScale.hasDeltaDerivAt_sub_const_pow
+#print axioms TimeScale.hasDeltaDerivAt_sub_const_zpow_neg
 #print axioms TimeScale.continuousOn_of_hasDeltaDerivAt
 #print axioms TimeScale.norm_sub_le_of_hasDeltaDerivAt
 #print axioms TimeScale.eq_of_hasDeltaDerivAt_zero
@@ -55,6 +57,8 @@ import TimeScales
 #print axioms TimeScale.deltaIntegral_mul_deriv
 #print axioms TimeScale.reals_deltaIntegral_eq_intervalIntegral
 #print axioms TimeScale.integers_deltaIntegral_eq_sum
+#print axioms TimeScale.hIntegers_deltaIntegral_eq_sum
+#print axioms TimeScale.monotoneOn_of_deltaDeriv_nonneg
 
 -- Chapter 1.5: Chain Rules and Substitution
 #print axioms TimeScale.exists_hasDeltaDerivAt_comp
@@ -68,6 +72,22 @@ import TimeScales
 #print axioms TimeScale.Regressive.instAddCommGroup
 #print axioms TimeScale.Regressive.posSubgroup
 
+-- Chapter 2.1: Hilger's complex plane
+#print axioms TimeScale.hilgerPlaneAddCommGroup
+#print axioms TimeScale.hilgerCylinderEquiv
+#print axioms TimeScale.norm_hilgerPureIm_sq
+#print axioms TimeScale.neg_hilgerSquare_hilgerPureIm
+#print axioms TimeScale.hilgerSquare_neg
+#print axioms TimeScale.one_add_mul_eq_div_hilgerSquare
+#print axioms TimeScale.hilgerAdd_neg_eq_square_mul
+#print axioms TimeScale.hilgerAdd_square_eq
+#print axioms TimeScale.hilgerSquare_im_eq_zero_iff_axes
+#print axioms TimeScale.hilger_decomp
+#print axioms TimeScale.cylinder_hilgerAdd_mod
+#print axioms TimeScale.tendsto_hilgerRe_zero
+#print axioms TimeScale.tendsto_hilgerIm_zero
+#print axioms TimeScale.tendsto_hilgerPureIm_zero
+
 -- Chapter 2.2: Cylinder Transformation & Generalized Exponential e_p(t, t₀)
 #print axioms TimeScale.tendsto_cylinder
 #print axioms TimeScale.isRdContinuous_cylinder
@@ -75,7 +95,12 @@ import TimeScales
 #print axioms TimeScale.eq_mul_deltaExp_of_hasDeltaDerivAt
 #print axioms TimeScale.deltaExp_circlePlus
 #print axioms TimeScale.deltaExp_circleMinus
+#print axioms TimeScale.hasDeltaDerivAt_deltaExp_circleSub
+#print axioms TimeScale.deltaIntegral_mul_deltaExp_second
+#print axioms TimeScale.deltaExpReal_sigma
 #print axioms TimeScale.deltaExpReal_pos
+#print axioms TimeScale.deltaExpReal_mul_sigma_neg
+#print axioms TimeScale.deltaExpReal_changes_sign
 #print axioms TimeScale.reals_deltaExp_const
 #print axioms TimeScale.integers_deltaExp_const
 #print axioms TimeScale.integers_deltaExp_const_zpow
@@ -85,6 +110,10 @@ import TimeScales
 #print axioms TimeScale.eq_variationOfConstants_of_hasDeltaDerivAt
 #print axioms TimeScale.hasDeltaDerivAt_variationOfConstantsAdjoint
 #print axioms TimeScale.eq_variationOfConstantsAdjoint_of_hasDeltaDerivAt
+#print axioms TimeScale.L₁
+#print axioms TimeScale.L₁Adjoint
+#print axioms TimeScale.firstOrder_lagrange_identity
+#print axioms TimeScale.firstOrder_lagrange_constant
 #print axioms TimeScale.hasDeltaDerivAt_variationOfConstantsReal
 #print axioms TimeScale.gronwall
 #print axioms TimeScale.gronwall_const
