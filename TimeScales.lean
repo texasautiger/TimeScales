@@ -11,6 +11,7 @@ public import TimeScales.DeltaDeriv
 public import TimeScales.Examples
 public import TimeScales.RdContinuous
 public import TimeScales.DeltaIntegral
+public import TimeScales.ChainRule
 public import TimeScales.Regressive
 public import TimeScales.Exponential
 public import TimeScales.HilgerPlane

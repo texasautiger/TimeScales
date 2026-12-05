@@ -236,3 +236,79 @@ rd-continuous and $f$ has delta derivative $f^\ddelta$ on $\Tk$, then
 \]
 which is the $n=1$ case of both Taylor formulas.
 \end{theorem}
+
+\section{Chain Rules and Substitution (\S 1.5)}
+
+\begin{theorem}[Mean Value Chain Rule (Theorem~1.87)]
+\label{thm:mean_value_chain_rule}
+\uses{thm:delta_deriv_char}
+\lean{TimeScale.exists_hasDeltaDerivAt_comp}
+\leanok
+Let $g : \R \to \R$ be continuous and delta differentiable at $t \in \Tk$ with
+$g^\ddelta(t) = g'$. If $f : \R \to \R$ is continuously differentiable, then there exists
+$c \in [t,\sigma(t)]$ such that
+$(f \circ g)^\ddelta(t) = f'(g(c))g'$.
+\end{theorem}
+
+\begin{theorem}[Pötzsche's Chain Rule (Theorem~1.90)]
+\label{thm:potsche_chain_rule}
+\uses{thm:delta_deriv_char}
+\lean{TimeScale.hasDeltaDerivAt_comp}
+\leanok
+If $f : \R \to \R$ is continuously differentiable and $g$ is delta differentiable at
+$t \in \Tk$, then
+\[
+(f \circ g)^\ddelta(t)
+= \left(\int_0^1 f'\bigl(g(t)+h\mu(t)g^\ddelta(t)\bigr)\,dh\right)g^\ddelta(t).
+\]
+\end{theorem}
+
+\begin{theorem}[Jump Commutation (Exercise~1.92)]
+\label{thm:jump_commutation}
+\uses{def:jump_operators}
+\lean{TimeScale.sigma_eq_of_strictMonoOn_image}
+\leanok
+Suppose $\nu$ is strictly increasing on $\T$ and maps $\T$ onto another time scale
+$\widetilde{\T}$. If $\nu$ is continuous within $\T$ at right-dense points, then
+$\nu(\sigma(t))=\widetilde{\sigma}(\nu(t))$ for every $t\in\T$. In particular, the
+continuity condition at a right-dense point follows from delta differentiability there.
+\end{theorem}
+
+\begin{theorem}[Change-of-Time-Scale Chain Rule (Theorem~1.93)]
+\label{thm:change_time_scale_chain_rule}
+\uses{thm:jump_commutation, thm:delta_deriv_char}
+\lean{TimeScale.HasDeltaDerivAt.comp_of_sigma}
+\leanok
+Under the hypotheses of Theorem~\ref{thm:jump_commutation}, if $\nu$ is delta differentiable
+at $t$ with derivative $\nu^\ddelta(t)$ and $w$ is delta differentiable at $\nu(t)$ with
+derivative $w^\ddelta(\nu(t))$, then
+$(w\circ\nu)^\ddelta(t)=\nu^\ddelta(t)w^\ddelta(\nu(t))$ (with scalar multiplication for
+normed-space-valued $w$).
+\end{theorem}
+
+\begin{theorem}[Derivative of the Inverse (Theorem~1.97)]
+\label{thm:inverse_derivative}
+\uses{thm:jump_commutation, thm:delta_deriv_char}
+\lean{TimeScale.hasDeltaDerivAt_inverse}
+\leanok
+Under the hypotheses of Theorem~\ref{thm:jump_commutation}, suppose $\nu$ has inverse
+$\nu^{-1}$ between the time scales and is delta differentiable at $t\in\Tk$ with nonzero
+derivative $\nu^\ddelta(t)$. Assume $\nu^{-1}$ is continuous within $\widetilde{\T}$ at
+$\nu(t)$. Then $\nu^{-1}$ is delta differentiable at $\nu(t)$ and
+$(\nu^{-1})^\ddelta(\nu(t))=1/\nu^\ddelta(t)$.
+\end{theorem}
+
+\begin{theorem}[Substitution Rule for the Delta Integral (Theorem~1.98)]
+\label{thm:delta_integral_substitution}
+\uses{thm:change_time_scale_chain_rule, thm:inverse_derivative, thm:ftc}
+\lean{TimeScale.deltaIntegral_substitution}
+\leanok
+Under the hypotheses of Theorem~\ref{thm:jump_commutation}, let $f$ be rd-continuous on
+$\T$, and suppose $\nu^\ddelta$ is rd-continuous on $\T$. In addition, assume
+$s\mapsto f(\nu^{-1}(s))$ is rd-continuous on $\widetilde{\T}$, as needed for the
+fundamental theorem of calculus. Then, for all $a,b\in\T$,
+\[
+\int_a^b f(t)\nu^\ddelta(t)\,\ddelta t
+=\int_{\nu(a)}^{\nu(b)} f(\nu^{-1}(s))\,\widetilde{\ddelta}s.
+\]
+\end{theorem}
