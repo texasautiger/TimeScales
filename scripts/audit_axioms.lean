@@ -126,6 +126,32 @@ import TimeScales
 #print axioms TimeScale.hasDeltaDerivAt_deltaIntegral_param_of_continuousWithinAt
 #print axioms TimeScale.hasDeltaDerivAt_deltaIntegral_param_left_of_continuousWithinAt
 
+-- Chapter 1.7 (Thms. 1.115, 1.119–1.120): Intermediate Value Theorem and L'Hôpital's rules
+#print axioms TimeScale.leftLimitFilter
+#print axioms TimeScale.atTopFilter
+#print axioms TimeScale.leftLimitFilter_neBot
+#print axioms TimeScale.eventually_mem_leftLimitFilter
+#print axioms TimeScale.leftLimitFilter_cofinal
+#print axioms TimeScale.atTopFilter_neBot
+#print axioms TimeScale.eventually_mem_atTopFilter
+#print axioms TimeScale.atTopFilter_cofinal
+#print axioms TimeScale.intermediateValue
+#print axioms TimeScale.lhopital_zero_zero_sandwich
+#print axioms TimeScale.lhopital_zero_zero
+#print axioms TimeScale.lhopital_zero_zero_leftLimit
+#print axioms TimeScale.lhopital_zero_zero_atTop
+#print axioms TimeScale.lhopital_infty_sandwich
+#print axioms TimeScale.lhopital_infty
+#print axioms TimeScale.lhopital_infty_lower
+#print axioms TimeScale.lhopital_infty_atTop
+#print axioms TimeScale.lhopital_infty_atBot
+#print axioms TimeScale.lhopital_infty_leftLimit
+#print axioms TimeScale.lhopital_infty_atTopFilter
+#print axioms TimeScale.lhopital_infty_leftLimit_atTop
+#print axioms TimeScale.lhopital_infty_atTopFilter_atTop
+#print axioms TimeScale.lhopital_infty_leftLimit_atBot
+#print axioms TimeScale.lhopital_infty_atTopFilter_atBot
+
 -- Chapter 1.6: Higher derivatives and generalized Taylor polynomials
 #print axioms TimeScale.kappaN
 #print axioms TimeScale.iterDeltaDeriv

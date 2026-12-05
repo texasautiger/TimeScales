@@ -104,7 +104,13 @@ BP_MODULES = [
         "TimeScales/Leibniz.lean",
         "§1.7 (Thm. 1.117)",
         "Differentiation of parameter-dependent delta integrals",
-        "ch03_second_order",
+        "ch01_calculus",
+    ),
+    (
+        "TimeScales/Limits.lean",
+        "§1.7 (Thms. 1.115, 1.119–1.120)",
+        "Intermediate Value Theorem and zero-over-zero and infinity forms of L'Hôpital's Rule",
+        "ch01_calculus",
     ),
     (
         "TimeScales/TaylorMonomials.lean",
