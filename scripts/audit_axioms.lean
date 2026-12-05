@@ -56,6 +56,14 @@ import TimeScales
 #print axioms TimeScale.reals_deltaIntegral_eq_intervalIntegral
 #print axioms TimeScale.integers_deltaIntegral_eq_sum
 
+-- Chapter 1.5: Chain Rules and Substitution
+#print axioms TimeScale.exists_hasDeltaDerivAt_comp
+#print axioms TimeScale.hasDeltaDerivAt_comp
+#print axioms TimeScale.sigma_eq_of_strictMonoOn_image
+#print axioms TimeScale.HasDeltaDerivAt.comp_of_sigma
+#print axioms TimeScale.hasDeltaDerivAt_inverse
+#print axioms TimeScale.deltaIntegral_substitution
+
 -- Chapter 2.1–2.2: Regressive Group (ℛ, ⊕) and Positive Regressivity ℛ⁺
 #print axioms TimeScale.Regressive.instAddCommGroup
 #print axioms TimeScale.Regressive.posSubgroup

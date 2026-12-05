@@ -71,6 +71,12 @@ BP_MODULES = [
         "ch01_calculus",
     ),
     (
+        "TimeScales/ChainRule.lean",
+        "§1.5 (Thms. 1.87, 1.90, 1.93, 1.97–1.98; Ex. 1.92)",
+        "Mean-value and Pötzsche chain rules, jump commutation, change of time scale, inverse derivative, and Δ-integral substitution",
+        "ch01_calculus",
+    ),
+    (
         "TimeScales/Regressive.lean",
         "§2.1–2.2 (Thm. 2.26)",
         "Regressive functions ℛ, circle operations ⊕ / ⊖, bundled AddCommGroup (Regressive T 𝕂), positively regressive subgroup ℛ⁺",
