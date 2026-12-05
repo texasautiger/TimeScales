@@ -3,9 +3,55 @@
 This chapter mirrors Chapter~2 (plus Gronwall's inequality from Chapter~6) of
 Bohner and Peterson. Every result below is formally verified in Lean~4 with zero \texttt{sorry}s.
 
+\section{Hilger's Complex Plane (\S 2.1)}
+
+\begin{definition}[Hilger complex numbers and axes (Definition~2.2)]
+\label{def:hilger_plane}
+\lean{TimeScale.hilgerPlane, TimeScale.hilgerRealAxis, TimeScale.hilgerAlternatingAxis, TimeScale.hilgerImaginaryCircle}
+\leanok
+For $h > 0$, the Hilger complex plane excludes $-1/h$. Its real axis is the part
+with real coordinate greater than $-1/h$, its alternating axis the part with real
+coordinate less than $-1/h$, and its imaginary circle is the circle centered at
+$-1/h$ with radius $1/h$. At $h=0$, these specialize to $\C$, $\R$, the empty set,
+and the imaginary axis.
+\end{definition}
+
+\begin{definition}[Hilger parts and circle operations (Definitions~2.3--2.4, 2.7, 2.13, 2.18)]
+\label{def:hilger_operations}
+\lean{TimeScale.hilgerRe, TimeScale.hilgerIm, TimeScale.hilgerPureIm, TimeScale.hilgerAdd, TimeScale.hilgerNeg, TimeScale.hilgerSub, TimeScale.hilgerSquare}
+\leanok
+The Hilger real and imaginary parts are
+$\Re_h(z)=(|1+hz|-1)/h$ and $\Im_h(z)=\arg(1+hz)/h$, while
+$\mathring\iota_h\omega=(e^{i\omega h}-1)/h$. Circle addition and negation are
+$z\oplus_h w=z+w+hzw$ and $\ominus_h z=-z/(1+hz)$; subtraction is
+$z\ominus_h w=(z-w)/(1+hw)$. The generalized square is
+$z^{\boxempty}=z^2/(1+hz)$.
+\end{definition}
+
+\begin{theorem}[Hilger group, decomposition, and generalized square (Theorems~2.7, 2.10, 2.19)]
+\label{thm:hilger_plane}
+\uses{def:hilger_plane, def:hilger_operations}
+\lean{TimeScale.hilgerPlaneAddCommGroup, TimeScale.hilger_decomp, TimeScale.hilgerSquare_neg, TimeScale.one_add_mul_eq_div_hilgerSquare, TimeScale.hilgerAdd_neg_eq_square_mul, TimeScale.hilgerAdd_square_eq, TimeScale.hilgerSquare_im_eq_zero_iff_axes, TimeScale.neg_hilgerSquare_hilgerPureIm}
+\leanok
+The Hilger plane is an abelian group under circle addition. Every $z$ decomposes as
+$z=\Re_h(z)\oplus_h\mathring\iota_h(\Im_h(z))$. The generalized square is invariant
+under circle negation and satisfies the identities (2.7)--(2.11); it is real exactly
+on the Hilger real axis, alternating axis, or imaginary circle.
+\end{theorem}
+
+\begin{theorem}[Arc--chord formula and cylinder coordinates (Theorems~2.6, 2.24)]
+\label{thm:hilger_cylinder}
+\lean{TimeScale.norm_hilgerPureIm_sq, TimeScale.hilgerCylinderEquiv, TimeScale.cylinder_hilgerAdd_mod, TimeScale.tendsto_hilgerRe_zero, TimeScale.tendsto_hilgerIm_zero, TimeScale.tendsto_hilgerPureIm_zero}
+\leanok
+For $h>0$, $|\mathring\iota_h\omega|^2=(4/h^2)\sin^2(\omega h/2)$. The cylinder
+transformation identifies the Hilger plane with its fundamental strip and carries
+circle addition to addition modulo $2\pi i/h$. The Hilger parts and purely imaginary
+coordinate have their continuous-time limits as $h\to0^+$.
+\end{theorem}
+
 \section{The Regressive Group (\S 2.1--2.2)}
 
-\begin{definition}[Regressivity and circle operations (Definitions~2.25, 2.34)]
+\begin{definition}[Regressivity and circle operations (Definitions~2.25, 2.45)]
 \label{def:regressive}
 \uses{def:rd_cont}
 \lean{TimeScale.IsRegressive, TimeScale.circlePlus, TimeScale.circleMinus, TimeScale.circleSub, TimeScale.IsPosRegressive}
