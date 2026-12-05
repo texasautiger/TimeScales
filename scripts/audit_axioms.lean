@@ -138,11 +138,19 @@ import TimeScales
 #print axioms TimeScale.intermediateValue
 #print axioms TimeScale.lhopital_zero_zero_sandwich
 #print axioms TimeScale.lhopital_zero_zero
+#print axioms TimeScale.lhopital_zero_zero_leftLimit
+#print axioms TimeScale.lhopital_zero_zero_atTop
 #print axioms TimeScale.lhopital_infty_sandwich
 #print axioms TimeScale.lhopital_infty
 #print axioms TimeScale.lhopital_infty_lower
 #print axioms TimeScale.lhopital_infty_atTop
 #print axioms TimeScale.lhopital_infty_atBot
+#print axioms TimeScale.lhopital_infty_leftLimit
+#print axioms TimeScale.lhopital_infty_atTopFilter
+#print axioms TimeScale.lhopital_infty_leftLimit_atTop
+#print axioms TimeScale.lhopital_infty_atTopFilter_atTop
+#print axioms TimeScale.lhopital_infty_leftLimit_atBot
+#print axioms TimeScale.lhopital_infty_atTopFilter_atBot
 
 -- Chapter 1.6: Higher derivatives and generalized Taylor polynomials
 #print axioms TimeScale.kappaN

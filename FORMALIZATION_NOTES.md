@@ -107,6 +107,14 @@ Each entry names the Lean declaration that carries the decision.
    (`|h_k(t, s)| ≤ |t - s|^k` and local Lipschitz bounds in each variable, hence continuity
    of `h_k(t, ·)`) are in `TimeScales/TaylorMonomials.lean`.
 
+12. **Theorems 1.119–1.120, endpoint ratio bounds.** The interval estimates in
+    `TimeScales/Limits.lean` quantify the derivative-ratio bounds only over
+    `T ∩ [s, t)` for points `s < t` approaching the endpoint. The direct finite-left and
+    `atTop` corollaries derive these bounds from ordinary filter convergence, avoiding a
+    condition on points beyond a finite endpoint. The current Lean statements still assume
+    rd-continuity, delta differentiability, and the sign of `g'` globally on `T^κ`; the
+    book's neighborhood-local hypotheses are therefore not fully reflected.
+
 ## Other formalization choices
 
 - **Theorem 3.45** is stated in `TimeScales/SecondOrder/NonconstantCoeff.lean` (not with §3.4) because it is

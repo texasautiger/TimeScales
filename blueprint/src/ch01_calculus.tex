@@ -328,22 +328,25 @@ $x(c)x(\sigma(c))<0$.
 \begin{theorem}[L'Hôpital's Rule, zero-over-zero form (Theorem~1.119)]
 \label{thm:lhopital_zero_zero}
 \uses{thm:ftc}
-\lean{TimeScale.leftLimitFilter, TimeScale.atTopFilter, TimeScale.lhopital_zero_zero_sandwich, TimeScale.lhopital_zero_zero}
+\lean{TimeScale.leftLimitFilter, TimeScale.atTopFilter, TimeScale.lhopital_zero_zero_sandwich, TimeScale.lhopital_zero_zero, TimeScale.lhopital_zero_zero_leftLimit, TimeScale.lhopital_zero_zero_atTop}
 \leanok
 At a finite left-dense point the limit filter is
 $\mathcal{N}_{(\T\cap(-\infty,t_0))}(t_0)$; at $+\infty$ it is
 $\mathrm{atTop}\wedge\mathcal{P}(\T)$. If $f,g\to0$, $g>0$, $g^\Delta<0$, and the quotient
-$f^\Delta/g^\Delta$ is eventually bounded between $\alpha$ and $\beta$ on final
-segments, then $f/g$ is eventually bounded between the same constants. In particular,
-if $f^\Delta/g^\Delta\to r$ in this final-segment sense, then $f/g\to r$.
+$f^\Delta/g^\Delta$ is bounded between $\alpha$ and $\beta$ on the integration intervals
+between points approaching the endpoint, then $f/g$ is eventually bounded between the same
+constants. The direct corollaries derive these interval bounds from ordinary convergence of
+$f^\Delta/g^\Delta$ on either endpoint filter.
 \end{theorem}
 
 \begin{theorem}[L'Hôpital's Rule, infinity form (Theorem~1.120)]
 \label{thm:lhopital_infty}
 \uses{thm:ftc}
-\lean{TimeScale.lhopital_infty, TimeScale.lhopital_infty_atTop, TimeScale.lhopital_infty_atBot}
+\lean{TimeScale.lhopital_infty, TimeScale.lhopital_infty_atTop, TimeScale.lhopital_infty_atBot, TimeScale.lhopital_infty_leftLimit, TimeScale.lhopital_infty_atTopFilter, TimeScale.lhopital_infty_leftLimit_atTop, TimeScale.lhopital_infty_atTopFilter_atTop, TimeScale.lhopital_infty_leftLimit_atBot, TimeScale.lhopital_infty_atTopFilter_atBot}
 \leanok
 At a finite left-dense point or at $+\infty$, if $g\to+\infty$, $g>0$, and
 $g^\Delta>0$, then convergence of $f^\Delta/g^\Delta$ to a finite real $r$, $+\infty$,
-or $-\infty$ implies the corresponding convergence of $f/g$.
+or $-\infty$ on the endpoint filter implies the corresponding convergence of $f/g$.
+The integral estimates use derivative-ratio bounds only on the interval between the chosen
+starting point and the variable endpoint.
 \end{theorem}
