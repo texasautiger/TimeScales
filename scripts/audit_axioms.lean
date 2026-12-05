@@ -64,6 +64,22 @@ import TimeScales
 #print axioms TimeScale.Regressive.instAddCommGroup
 #print axioms TimeScale.Regressive.posSubgroup
 
+-- Chapter 2.1: Hilger's complex plane
+#print axioms TimeScale.hilgerPlaneAddCommGroup
+#print axioms TimeScale.hilgerCylinderEquiv
+#print axioms TimeScale.norm_hilgerPureIm_sq
+#print axioms TimeScale.neg_hilgerSquare_hilgerPureIm
+#print axioms TimeScale.hilgerSquare_neg
+#print axioms TimeScale.one_add_mul_eq_div_hilgerSquare
+#print axioms TimeScale.hilgerAdd_neg_eq_square_mul
+#print axioms TimeScale.hilgerAdd_square_eq
+#print axioms TimeScale.hilgerSquare_im_eq_zero_iff_axes
+#print axioms TimeScale.hilger_decomp
+#print axioms TimeScale.cylinder_hilgerAdd_mod
+#print axioms TimeScale.tendsto_hilgerRe_zero
+#print axioms TimeScale.tendsto_hilgerIm_zero
+#print axioms TimeScale.tendsto_hilgerPureIm_zero
+
 -- Chapter 2.2: Cylinder Transformation & Generalized Exponential e_p(t, t₀)
 #print axioms TimeScale.tendsto_cylinder
 #print axioms TimeScale.isRdContinuous_cylinder
