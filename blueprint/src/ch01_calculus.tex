@@ -105,6 +105,18 @@ and the quotient rule $(f/g)^\ddelta = (f^\ddelta g - f g^\ddelta)/(g g^\sigma)$
 whenever $g(t) g(\sigma(t)) \ne 0$.
 \end{theorem}
 
+\begin{theorem}[Delta derivative of shifted powers (Theorem~1.24(i))]
+\label{thm:shifted_power_delta}
+\uses{thm:delta_deriv_rules}
+\lean{TimeScale.hasDeltaDerivAt_sub_const_pow}
+\leanok
+For $\alpha \in \mathbb{K}$ and $m \in \N$, the delta derivative of $(t-\alpha)^m$ is
+\[
+  \bigl((t-\alpha)^m\bigr)^\ddelta
+  = \sum_{\nu=0}^{m-1}(\sigma(t)-\alpha)^\nu(t-\alpha)^{m-1-\nu}.
+\]
+\end{theorem}
+
 \begin{theorem}[Mean Value Inequality and Constant Function Theorem (Corollary~1.68)]
 \label{thm:mvi}
 \uses{thm:induction, thm:delta_deriv_char}
@@ -164,10 +176,12 @@ defining the signed $\ddelta$-integral $\int_a^b f(t)\,\ddelta t$.
 \begin{theorem}[Fundamental Theorem of Calculus and Integration by Parts (Theorems~1.74--1.77)]
 \label{thm:ftc}
 \uses{def:delta_integral, thm:rd_bounded, thm:mvi, thm:delta_deriv_rules}
-\lean{TimeScale.hasDeltaDerivAt_deltaIntegral, TimeScale.deltaIntegral_eq_sub_of_hasDeltaDerivAt, TimeScale.deltaIntegral_mul_deriv_sigma, TimeScale.deltaIntegral_mul_deriv, TimeScale.reals_deltaIntegral_eq_intervalIntegral, TimeScale.integers_deltaIntegral_eq_sum}
+\lean{TimeScale.hasDeltaDerivAt_deltaIntegral, TimeScale.deltaIntegral_eq_sub_of_hasDeltaDerivAt, TimeScale.deltaIntegral_mul_deriv_sigma, TimeScale.deltaIntegral_mul_deriv, TimeScale.reals_deltaIntegral_eq_intervalIntegral, TimeScale.integers_deltaIntegral_eq_sum, TimeScale.hIntegers_deltaIntegral_eq_sum, TimeScale.monotoneOn_of_deltaDeriv_nonneg}
 \leanok
 For $f \in \Crd(\T, E)$, $F(t) = \int_{t_0}^t f(\tau)\,\ddelta\tau$ satisfies $F^\ddelta = f$ on $\Tk$;
 conversely $\int_a^b F^\ddelta(t)\,\ddelta t = F(b) - F(a)$ whenever $F^\ddelta \in \Crd$.
 Integration by parts holds, and $\int_a^b f\,\ddelta t$ recovers Mathlib's
-\texttt{intervalIntegral} on $\R$ and finite sums on $\Z$.
+\texttt{intervalIntegral} on $\R$ and finite sums on $\Z$. Moreover, if $f^\ddelta$ is
+rd-continuous and nonnegative on $\Tk$, then $f$ is nondecreasing on $\T$. On $h\Z$, the
+delta integral is $h$ times the corresponding finite sum.
 \end{theorem}

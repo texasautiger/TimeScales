@@ -591,6 +591,77 @@ theorem HasDeltaDerivAt.div (hf : T.HasDeltaDerivAt f f' t) (hg : T.HasDeltaDeri
   field_simp [hgt, hgσ]
   ring
 
+/-- **Theorem 1.24(i)**: the delta derivative of a shifted natural power is the
+finite geometric sum with the current and forward-shifted arguments. -/
+theorem hasDeltaDerivAt_sub_const_pow (T : TimeScale) (α : 𝕂) (m : ℕ) {t : ℝ}
+    (ht : t ∈ T) :
+    T.HasDeltaDerivAt (fun s ↦ (algebraMap ℝ 𝕂 s - α) ^ m)
+      (∑ ν ∈ Finset.range m,
+        ((algebraMap ℝ 𝕂 (T.σ t) - α) ^ ν *
+          (algebraMap ℝ 𝕂 t - α) ^ (m - 1 - ν))) t := by
+  induction m with
+  | zero =>
+      simp [T.hasDeltaDerivAt_const]
+  | succ n ih =>
+    let x : ℝ → 𝕂 := fun s ↦ algebraMap ℝ 𝕂 s - α
+    have hx : T.HasDeltaDerivAt x 1 t := by
+      intro ε hε
+      filter_upwards [self_mem_nhdsWithin] with s hs
+      have heq : x (T.σ t) - x s - (T.σ t - s) • (1 : 𝕂) = 0 := by
+        simp only [x, Algebra.smul_def, mul_one, map_sub]
+        ring
+      rw [heq]
+      simpa using mul_nonneg hε.le (abs_nonneg (T.σ t - s))
+    have hmul := hx.mul ih ht
+    have hfunc : (fun s : ℝ ↦ (algebraMap ℝ 𝕂 s - α) ^ (n + 1)) =
+        fun s ↦ x s * x s ^ n := by
+      funext s
+      simp only [x]
+      rw [pow_succ']
+    have hmul' : T.HasDeltaDerivAt (fun s : ℝ ↦ (algebraMap ℝ 𝕂 s - α) ^ (n + 1))
+        (1 * (algebraMap ℝ 𝕂 t - α) ^ n +
+          x (T.σ t) * ∑ ν ∈ Finset.range n,
+            (algebraMap ℝ 𝕂 (T.σ t) - α) ^ ν *
+              (algebraMap ℝ 𝕂 t - α) ^ (n - 1 - ν)) t := by
+      apply hmul.congr ht
+      intro s hs
+      change x s * x s ^ n = x s ^ (n + 1)
+      rw [pow_succ']
+    have hshift : x (T.σ t) * (∑ ν ∈ Finset.range n,
+        x (T.σ t) ^ ν * x t ^ (n - 1 - ν)) =
+        ∑ ν ∈ Finset.range n,
+          x (T.σ t) ^ (ν + 1) * x t ^ (n + 1 - 1 - (ν + 1)) := by
+      rw [Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro ν hν
+      have hsub : n + 1 - 1 - (ν + 1) = n - 1 - ν := by omega
+      rw [pow_succ', hsub]
+      ring
+    have hsum : x t ^ n + x (T.σ t) * (∑ ν ∈ Finset.range n,
+        x (T.σ t) ^ ν * x t ^ (n - 1 - ν)) =
+        ∑ ν ∈ Finset.range (n + 1),
+          x (T.σ t) ^ ν * x t ^ (n + 1 - 1 - ν) := by
+      rw [hshift, Finset.sum_range_succ']
+      simp only [pow_zero, Nat.add_sub_cancel]
+      have heq : (∑ ν ∈ Finset.range n,
+          x (T.σ t) ^ (ν + 1) * x t ^ (n - (ν + 1))) =
+          ∑ ν ∈ Finset.range n,
+            x (T.σ t) ^ (1 + ν) * x t ^ (n - (1 + ν)) := by
+        apply Finset.sum_congr rfl
+        intro ν hν
+        have hi : ν + 1 = 1 + ν := by omega
+        rw [hi]
+      rw [heq]
+      simp only [one_mul, Nat.sub_zero]
+      abel
+    have hval : 1 * x t ^ n + x (T.σ t) * (∑ ν ∈ Finset.range n,
+        x (T.σ t) ^ ν * x t ^ (n - 1 - ν)) =
+        ∑ ν ∈ Finset.range (n + 1),
+          x (T.σ t) ^ ν * x t ^ (n + 1 - 1 - ν) := by
+      simpa only [one_mul] using hsum
+    rw [hval] at hmul'
+    exact hmul'
+
 end NormedField
 
 end TimeScale

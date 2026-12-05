@@ -684,6 +684,66 @@ theorem integers_deltaIntegral_eq_sum {E : Type*} [NormedAddCommGroup E] [Normed
       omega
     rw [hfin, Finset.sum_insert (by simp), add_comm]
 
+/-- On the uniform lattice `hℤ`, the delta integral is the step size times the
+corresponding finite sum. -/
+theorem hIntegers_deltaIntegral_eq_sum {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [CompleteSpace E] [SecondCountableTopology E] [MeasurableSpace E] [BorelSpace E]
+    {h : ℝ} (hh : 0 < h) (f : ℝ → E) {m n : ℤ} (hmn : m ≤ n) :
+    (hIntegers h hh).deltaIntegral f (h * (m : ℝ)) (h * (n : ℝ)) =
+      h • ∑ k ∈ Finset.Ico m n, f (h * (k : ℝ)) := by
+  let T := hIntegers h hh
+  have hfrd : T.IsRdContinuous f := by
+    refine ⟨?_, ?_⟩
+    · intro t ht hσ
+      obtain ⟨k, rfl⟩ := ht
+      have hrs : T.IsRightScattered (h * (k : ℝ)) :=
+        ⟨mul_intCast_mem_hIntegers hh k, by rw [sigma_hIntegers hh k]; linarith⟩
+      exact False.elim ((ne_of_lt hrs.lt_sigma) hσ.symm)
+    · intro t hld
+      obtain ⟨k, rfl⟩ := hld.mem
+      have hls : T.IsLeftScattered (h * (k : ℝ)) :=
+        ⟨mul_intCast_mem_hIntegers hh k, by rw [rho_hIntegers hh k]; linarith⟩
+      exact absurd hld.rho_eq (ne_of_lt hls.rho_lt)
+  obtain ⟨d, hd⟩ : ∃ d : ℕ, n = m + d := ⟨(n - m).toNat, by omega⟩
+  subst hd
+  induction d with
+  | zero =>
+      simp
+  | succ k ih =>
+      have hstep : T.deltaIntegral f (h * (m : ℝ))
+          (h * (m + (k + 1 : ℕ) : ℤ)) =
+          T.deltaIntegral f (h * (m : ℝ)) (h * (m + (k : ℕ) : ℤ)) +
+          T.deltaIntegral f (h * (m + (k : ℕ) : ℤ))
+            (h * (m + (k + 1 : ℕ) : ℤ)) := by
+        exact (T.deltaIntegral_add_adjacent hfrd (mul_intCast_mem_hIntegers hh m)
+          (mul_intCast_mem_hIntegers hh (m + k))
+          (mul_intCast_mem_hIntegers hh (m + (k + 1 : ℕ)))).symm
+      rw [hstep, ih (by omega)]
+      have hσ : h * (m + (k + 1 : ℕ) : ℤ) =
+          T.σ (h * (m + (k : ℕ) : ℤ)) := by
+        rw [sigma_hIntegers hh]
+        push_cast
+        ring
+      rw [hσ, T.deltaIntegral_sigma f (mul_intCast_mem_hIntegers hh (m + k)),
+        mu_hIntegers hh (m + k)]
+      calc
+        h • ∑ j ∈ Finset.Ico m (m + ↑k), f (h * (j : ℝ)) +
+            h • f (h * ((m + (k : ℕ) : ℤ) : ℝ)) =
+            h • (∑ j ∈ Finset.Ico m (m + ↑k), f (h * (j : ℝ)) +
+              f (h * ((m + (k : ℕ) : ℤ) : ℝ))) := by rw [smul_add]
+        _ = h • ∑ j ∈ Finset.Ico m (m + (↑k + 1)), f (h * (j : ℝ)) := by
+          congr 1
+          have hfin : Finset.Ico m (m + (↑k + 1)) =
+              insert (m + ↑k) (Finset.Ico m (m + ↑k)) := by
+            ext x
+            simp only [Finset.mem_Ico, Finset.mem_insert]
+            omega
+          rw [hfin, Finset.sum_insert (by simp)]
+          have harg : h * ((m + (k : ℕ) : ℤ) : ℝ) =
+              h * ((m : ℝ) + (k : ℝ)) := by push_cast; ring
+          rw [harg]
+          abel
+
 end Specializations
 
 end TimeScale

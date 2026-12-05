@@ -61,14 +61,34 @@ $e_p(t, s) e_p(s, r) = e_p(t, r)$, product law $e_p e_q = e_{p \cplus q}$, and r
 $1 / e_p(t, t_0) = e_{\cminus p}(t, t_0) = e_p(t_0, t)$.
 \end{theorem}
 
+\begin{theorem}[Circle-difference exponential identities (Theorems~2.38--2.39)]
+\label{thm:circle_sub_exponential}
+\uses{thm:delta_exp_props}
+\lean{TimeScale.hasDeltaDerivAt_deltaExp_circleSub, TimeScale.deltaIntegral_mul_deltaExp_second}
+\leanok
+For $p,q\in\Reg$, the function $t\mapsto e_{p\ominus q}(t,t_0)$ has delta derivative
+$\frac{(p(t)-q(t))e_p(t,t_0)}{e_q(\sigma(t),t_0)}$. Also,
+$\int_a^b p(t)e_p(c,\sigma(t))\,\ddelta t=e_p(c,a)-e_p(c,b)$.
+\end{theorem}
+
 \begin{theorem}[Positivity and concrete evaluations (Theorem~2.48)]
 \label{thm:delta_exp_pos}
 \uses{thm:delta_exp_props}
-\lean{TimeScale.deltaExp_ofReal_im_eq_zero, TimeScale.deltaExpReal_pos, TimeScale.reals_deltaExp_const, TimeScale.integers_deltaExp_const, TimeScale.integers_deltaExp_const_zpow}
+\lean{TimeScale.deltaExp_ofReal_im_eq_zero, TimeScale.deltaExpReal_pos, TimeScale.deltaExpReal_sigma, TimeScale.deltaExpReal_mul_sigma_neg, TimeScale.deltaExpReal_changes_sign, TimeScale.reals_deltaExp_const, TimeScale.integers_deltaExp_const, TimeScale.integers_deltaExp_const_zpow}
 \leanok
 If $p \in \RegPos(\T)$, then $e_p(t, t_0) > 0$ for all $t, t_0 \in \T$.
 For constant $c$, $e_c(t, t_0) = e^{c(t - t_0)}$ on $\T = \R$ and
-$e_c(n, m) = (1 + c)^{n - m}$ on $\T = \Z$.
+$e_c(n, m) = (1 + c)^{n - m}$ on $\T = \Z$. If $1+\mu(t)p(t)<0$, then the
+real-valued exponential has opposite signs at $t$ and $\sigma(t)$.
+\end{theorem}
+
+\begin{theorem}[First-order Lagrange identity (Theorems~2.64--2.69)]
+\label{thm:first_order_lagrange}
+\lean{TimeScale.L₁, TimeScale.L₁Adjoint, TimeScale.firstOrder_lagrange_identity, TimeScale.firstOrder_lagrange_constant}
+\leanok
+For $L_1 y = y^\ddelta - p y$ and $L_1^*x = x^\ddelta + p x^\sigma$, the identity
+$x^\sigma L_1 y + y L_1^*x = (xy)^\ddelta$ holds wherever $x$ and $y$ are
+$\ddelta$-differentiable. If both equations are homogeneous, then $xy$ is constant on $\T$.
 \end{theorem}
 
 \section{Variation of Constants and Gronwall's Inequality (\S 2.3--2.4, \S 6.1)}
