@@ -6,6 +6,8 @@ Authors: TimeScales Contributors
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+public import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import TimeScales.Exponential
 
 /-!
@@ -241,6 +243,80 @@ theorem norm_hilgerPureIm_sq (h ω : ℝ) (hh : 0 < h) :
   rw [div_pow, hnorm]
   field_simp [ne_of_gt hh]
 
+/-- The Hilger circle inverse is complex conjugation on the imaginary circle. -/
+theorem hilgerNeg_eq_conj_of_mem_hilgerImaginaryCircle {h : ℝ} (hh : 0 < h)
+    {z : ℂ} (hz : z ∈ hilgerImaginaryCircle h) :
+    hilgerNeg h z = starRingEnd ℂ z := by
+  have hhC : (h : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hh.ne'
+  have hcircle : ‖z + 1 / (h : ℂ)‖ = 1 / h := by
+    simpa [hilgerImaginaryCircle, hh.ne'] using hz.2
+  have hfactor : 1 + z * h = (h : ℂ) * (z + 1 / (h : ℂ)) := by
+    field_simp [hhC]
+    ring
+  have hnorm : ‖1 + z * h‖ = 1 := by
+    rw [hfactor, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hh,
+      hcircle]
+    field_simp
+  have hnormSq : Complex.normSq (1 + z * h) = 1 := by
+    rw [Complex.normSq_eq_norm_sq, hnorm]
+    norm_num
+  have hprod : (1 + z * h) * (1 + starRingEnd ℂ z * h) = 1 := by
+    have h := Complex.mul_conj (1 + z * h)
+    rw [hnormSq] at h
+    simpa [star_add, star_mul, mul_comm, mul_left_comm, mul_assoc]
+      using h
+  have hlinear : z + starRingEnd ℂ z + z * starRingEnd ℂ z * h = 0 := by
+    have hprod' : (h : ℂ) *
+        (z + starRingEnd ℂ z + z * starRingEnd ℂ z * h) = 0 := by
+      calc
+        _ = (1 + z * h) * (1 + starRingEnd ℂ z * h) - 1 := by ring
+        _ = 0 := by rw [hprod]; ring
+    exact (mul_eq_zero.mp hprod').resolve_left hhC
+  have hden : 1 + z * h ≠ 0 := by
+    have hzPlane := hz.1
+    change 1 + (h : ℂ) * z ≠ 0 at hzPlane
+    simpa [mul_comm] using hzPlane
+  unfold hilgerNeg
+  rw [div_eq_iff hden]
+  calc
+    -z = starRingEnd ℂ z + z * starRingEnd ℂ z * h := by
+      linear_combination -hlinear
+    _ = starRingEnd ℂ z * (1 + z * h) := by ring
+
+/-- Every Hilger purely imaginary number with positive step lies on the imaginary circle. -/
+theorem hilgerPureIm_mem_hilgerImaginaryCircle (h ω : ℝ) (hh : 0 < h) :
+    hilgerPureIm h ω ∈ hilgerImaginaryCircle h := by
+  have hhC : (h : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hh.ne'
+  have hz : hilgerPureIm h ω ∈ hilgerPlane h := hilgerPureIm_mem_hilgerPlane h ω
+  refine ⟨hz, ?_⟩
+  simp only [hilgerPureIm, if_neg hh.ne']
+  have hcenter :
+      (Complex.exp (Complex.I * (ω : ℂ) * h) - 1) / (h : ℂ) +
+        1 / (h : ℂ) = Complex.exp (Complex.I * (ω : ℂ) * h) / (h : ℂ) := by
+    field_simp [hhC]
+    ring
+  rw [hcenter, norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hh]
+  rw [Complex.norm_exp]
+  simp [Complex.I_re, Complex.mul_re]
+
+/-- The generalized square of a Hilger purely imaginary number. -/
+theorem neg_hilgerSquare_hilgerPureIm (h ω : ℝ) (hh : 0 < h) :
+    -hilgerSquare h (hilgerPureIm h ω) =
+      (((4 / h ^ 2) * Real.sin (ω * h / 2) ^ 2 : ℝ) : ℂ) := by
+  let z := hilgerPureIm h ω
+  have hzCircle : z ∈ hilgerImaginaryCircle h := by
+    simpa [z] using hilgerPureIm_mem_hilgerImaginaryCircle h ω hh
+  have hzNeg : hilgerNeg h z = starRingEnd ℂ z :=
+    hilgerNeg_eq_conj_of_mem_hilgerImaginaryCircle hh hzCircle
+  have hsq : hilgerSquare h z = (-z) * hilgerNeg h z := by
+    rw [hilgerSquare, hilgerNeg]
+    field_simp [Complex.ofReal_ne_zero.mpr hh.ne']
+  rw [show hilgerPureIm h ω = z by rfl, hsq, hzNeg]
+  rw [show (-z) * starRingEnd ℂ z = -(z * starRingEnd ℂ z) by simp,
+    Complex.mul_conj]
+  rw [Complex.normSq_eq_norm_sq, norm_hilgerPureIm_sq h ω hh]
+  simp
+
 theorem one_add_mul_hilgerAdd (h : ℝ) (z w : ℂ) :
     1 + (h : ℂ) * hilgerAdd h z w =
       (1 + (h : ℂ) * z) * (1 + (h : ℂ) * w) := by
@@ -344,6 +420,131 @@ theorem hilgerAdd_neg_eq_square_mul {h : ℝ} {z : ℂ}
     simpa [mul_comm] using hz
   field_simp [hden]
   ring
+
+theorem hilgerSquare_im_zero_iff {h : ℝ} (hh : 0 < h) {z : ℂ}
+    (hz : z ∈ hilgerPlane h) :
+    (hilgerSquare h z).im = 0 ↔
+      z.im = 0 ∨ 2 * z.re + h * ‖z‖ ^ 2 = 0 := by
+  have hden : 1 + z * (h : ℂ) ≠ 0 := by
+    change 1 + (h : ℂ) * z ≠ 0 at hz
+    simpa [mul_comm] using hz
+  have hdenNorm : Complex.normSq (1 + z * (h : ℂ)) ≠ 0 :=
+    (Complex.normSq_pos.mpr hden).ne'
+  have hfactor :
+      (z ^ 2).im * (1 + z * (h : ℂ)).re -
+        (z ^ 2).re * (1 + z * (h : ℂ)).im =
+          z.im * (2 * z.re + h * ‖z‖ ^ 2) := by
+    have hnorm : ‖z‖ ^ 2 = z.re ^ 2 + z.im ^ 2 := by
+      rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply]
+      ring
+    simp only [pow_two, Complex.mul_im, Complex.mul_re, Complex.add_re,
+      Complex.add_im, Complex.one_re, Complex.one_im, Complex.ofReal_re,
+      Complex.ofReal_im, zero_mul, mul_zero, sub_zero, add_zero, zero_add]
+    simp only [pow_two] at hnorm ⊢
+    rw [hnorm]
+    ring
+  rw [hilgerSquare, Complex.div_im]
+  rw [← sub_div]
+  constructor
+  · intro hzero
+    have hnum := (div_eq_zero_iff).mp hzero
+    rcases hnum with hnum | hbad
+    · rw [hfactor] at hnum
+      rcases mul_eq_zero.mp hnum with him | hsq
+      · exact Or.inl him
+      · exact Or.inr hsq
+    · exact False.elim (hdenNorm hbad)
+  · rintro (hzIm | hzSq)
+    · apply (div_eq_zero_iff).2
+      exact Or.inl (by rw [hfactor]; simp [hzIm])
+    · apply (div_eq_zero_iff).2
+      exact Or.inl (by rw [hfactor]; simp [hzSq])
+
+/-- The imaginary-circle condition is equivalent to the quadratic equation for its circle. -/
+theorem mem_hilgerImaginaryCircle_iff {h : ℝ} (hh : 0 < h) {z : ℂ}
+    (hz : z ∈ hilgerPlane h) :
+    z ∈ hilgerImaginaryCircle h ↔ 2 * z.re + h * ‖z‖ ^ 2 = 0 := by
+  have hcenter : (1 / (h : ℂ)) = ((1 / h : ℝ) : ℂ) := by
+    rw [one_div, ← Complex.ofReal_inv, one_div]
+  have hnorm :
+      ‖z + (1 / (h : ℂ))‖ ^ 2 =
+        ‖z‖ ^ 2 + 2 * z.re / h + (1 / h) ^ 2 := by
+    rw [hcenter, Complex.sq_norm, Complex.normSq_add, Complex.sq_norm,
+      Complex.normSq_ofReal, Complex.conj_ofReal]
+    simp only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul,
+      mul_zero, sub_zero, add_zero, zero_add]
+    ring
+  have hrad : 0 < 1 / h := one_div_pos.mpr hh
+  have hsquare :
+      ‖z + (1 / (h : ℂ))‖ = 1 / h ↔
+        ‖z + (1 / (h : ℂ))‖ ^ 2 = (1 / h) ^ 2 := by
+    constructor
+    · intro heq
+      rw [heq]
+    · intro heq
+      have hnonneg : 0 ≤ ‖z + (1 / (h : ℂ))‖ := norm_nonneg _
+      nlinarith
+  have hcalc :
+      ‖z + (1 / (h : ℂ))‖ ^ 2 = (1 / h) ^ 2 ↔
+        2 * z.re + h * ‖z‖ ^ 2 = 0 := by
+    rw [hnorm]
+    constructor <;> intro heq
+    · have hmul := congrArg (fun x : ℝ => x * h) heq
+      field_simp [hh.ne'] at hmul
+      nlinarith
+    · have hmul := congrArg (fun x : ℝ => x * h) heq
+      field_simp [hh.ne'] at hmul
+      field_simp [hh.ne'] at heq ⊢
+      nlinarith
+  change z ∈ hilgerPlane h ∧
+      (if h = 0 then z.re = 0 else ‖z + (1 / (h : ℂ))‖ = 1 / h) ↔ _
+  simp only [hz, true_and, if_neg hh.ne']
+  exact hsquare.trans hcalc
+
+/-- The generalized square is real exactly on the three classical Hilger axes/circle. -/
+theorem hilgerSquare_im_eq_zero_iff_axes {h : ℝ} (hh : 0 < h) {z : ℂ}
+    (hz : z ∈ hilgerPlane h) :
+    (hilgerSquare h z).im = 0 ↔
+      z ∈ hilgerRealAxis h ∪ hilgerAlternatingAxis h ∪ hilgerImaginaryCircle h := by
+  rw [hilgerSquare_im_zero_iff hh hz]
+  have hnot (hreal : z.im = 0) : z.re ≠ -1 / h := by
+    intro heq
+    change 1 + (h : ℂ) * z ≠ 0 at hz
+    have hzeq : z = ((-1 / h : ℝ) : ℂ) := by
+      apply Complex.ext
+      · simp [heq]
+      · simpa [hreal]
+    have hzero : 1 + (h : ℂ) * z = 0 := by
+      rw [hzeq]
+      push_cast
+      field_simp [hh.ne']
+      norm_num
+    exact hz hzero
+  constructor
+  · rintro (hreal | hcircle)
+    · rcases lt_or_gt_of_ne (hnot hreal) with hlt | hgt
+      · left
+        right
+        simp [hilgerAlternatingAxis, hz, hh.ne', hreal, hlt]
+      · left
+        left
+        simp [hilgerRealAxis, hz, hh.ne', hreal, hgt]
+    · right
+      exact (mem_hilgerImaginaryCircle_iff hh hz).mpr hcircle
+  · intro hm
+    rcases hm with (hm | hm) | hm
+    · left
+      have hreal : z.im = 0 := by
+        dsimp [hilgerRealAxis] at hm
+        exact hm.2.1
+      exact hreal
+    · left
+      have hreal : z.im = 0 := by
+        dsimp [hilgerAlternatingAxis] at hm
+        exact hm.2.2.1
+      exact hreal
+    · right
+      exact (mem_hilgerImaginaryCircle_iff hh hz).mp hm
 
 /-- Zero in the Hilger plane. -/
 noncomputable instance hilgerPlaneZero (h : ℝ) : Zero (↥(hilgerPlane h)) where
@@ -477,6 +678,75 @@ theorem hilger_decomp {h : ℝ} (hh : 0 ≤ h) {z : ℂ}
     rw [hilgerIm_eq_hilgerFrequency]
     apply Complex.ext <;> simp [hilgerGrowthRate, hilgerFrequency]
   rw [hsum, hilgerCylinderInv_cylinder hz]
+
+/-- The Hilger real part converges to the ordinary real part as `h → 0+`. -/
+theorem tendsto_hilgerRe_zero (z : ℂ) :
+    Tendsto (fun h : ℝ => hilgerRe h z) (𝓝[>] 0) (𝓝 z.re) := by
+  have hsq : ∀ h : ℝ, ‖1 + (h : ℂ) * z‖ ^ 2 - 1 =
+      h * (2 * z.re + ‖z‖ ^ 2 * h) := by
+    intro h
+    rw [Complex.sq_norm, Complex.sq_norm, Complex.normSq_apply, Complex.normSq_apply]
+    simp only [Complex.add_re, Complex.one_re, Complex.mul_re, Complex.ofReal_re,
+      Complex.ofReal_im, zero_mul, sub_zero, Complex.add_im, Complex.one_im,
+      Complex.mul_im, zero_add]
+    ring
+  have hlim :
+      Tendsto (fun h : ℝ => (2 * z.re + ‖z‖ ^ 2 * h) / (‖1 + (h : ℂ) * z‖ + 1))
+        (𝓝[>] 0) (𝓝 z.re) := by
+    have hcontNum : ContinuousAt (fun h : ℝ => 2 * z.re + ‖z‖ ^ 2 * h) 0 := by fun_prop
+    have hcontDen : ContinuousAt (fun h : ℝ => ‖1 + (h : ℂ) * z‖ + 1) 0 := by fun_prop
+    have hdiv := hcontNum.div hcontDen (by norm_num)
+    convert hdiv.tendsto.mono_left nhdsWithin_le_nhds using 1 <;> norm_num
+  refine hlim.congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with h hh
+  have hden : ‖1 + (h : ℂ) * z‖ + 1 ≠ 0 := by positivity
+  rw [hilgerRe_of_ne_zero hh.ne' z]
+  have hnorm : ‖z * (h : ℂ) + 1‖ = ‖1 + (h : ℂ) * z‖ := by
+    congr 1
+    ring
+  rw [hnorm]
+  apply (div_eq_div_iff hden hh.ne').2
+  have hdiff : (‖1 + (h : ℂ) * z‖ - 1) * (‖1 + (h : ℂ) * z‖ + 1) =
+      ‖1 + (h : ℂ) * z‖ ^ 2 - 1 := by ring
+  calc
+    (2 * z.re + ‖z‖ ^ 2 * h) * h =
+        h * (2 * z.re + ‖z‖ ^ 2 * h) := by ring
+    _ = ‖1 + (h : ℂ) * z‖ ^ 2 - 1 := hsq h |>.symm
+    _ = (‖1 + (h : ℂ) * z‖ - 1) * (‖1 + (h : ℂ) * z‖ + 1) :=
+      hdiff.symm
+
+/-- The Hilger imaginary part converges to the ordinary imaginary part as `h → 0+`. -/
+theorem tendsto_hilgerIm_zero (z : ℂ) :
+    Tendsto (fun h : ℝ => hilgerIm h z) (𝓝[>] 0) (𝓝 z.im) := by
+  have hcyl : Tendsto (fun h : ℝ => cylinder h z) (𝓝[>] (0 : ℝ)) (𝓝 z) :=
+    tendsto_cylinder (tendsto_id.mono_left nhdsWithin_le_nhds) tendsto_const_nhds
+  have him := (Complex.continuous_im.tendsto z).comp hcyl
+  refine him.congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with h hh
+  change (cylinder h z).im = hilgerIm h z
+  rw [hilgerIm_of_ne_zero hh.ne', cylinder_of_ne_zero hh.ne',
+    Complex.div_ofReal_im, Complex.log_im]
+  rw [show z * (h : ℂ) + 1 = 1 + (h : ℂ) * z by ring]
+
+/-- The Hilger purely imaginary number converges to `iω` as `h → 0+`. -/
+theorem tendsto_hilgerPureIm_zero (ω : ℝ) :
+    Tendsto (fun h : ℝ => hilgerPureIm h ω) (𝓝[>] 0) (𝓝 (Complex.I * ω)) := by
+  have hderiv : HasDerivAt
+      (fun h : ℝ => Complex.exp (Complex.I * (ω : ℂ) * (h : ℂ)))
+      (Complex.I * (ω : ℂ)) 0 := by
+    have hlinear : HasDerivAt
+        (fun h : ℝ => Complex.I * (ω : ℂ) * (h : ℂ))
+        (Complex.I * (ω : ℂ)) 0 := by
+      simpa using (Complex.ofRealCLM.hasDerivAt (x := (0 : ℝ))).const_mul
+        (Complex.I * (ω : ℂ))
+    simpa using hlinear.cexp
+  have hsl := hderiv.tendsto_slope_zero_right
+  refine hsl.congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with h hh
+  rw [hilgerPureIm, if_neg hh.ne']
+  simp only [zero_add, Complex.ofReal_zero, mul_zero, Complex.exp_zero,
+    Complex.real_smul, Complex.ofReal_inv, div_eq_mul_inv]
+  ring
 
 /-- The cylinder transformation is a homomorphism modulo its imaginary period. -/
 theorem cylinder_hilgerAdd_mod {h : ℝ} (hh : 0 < h) {z w : ℂ}
