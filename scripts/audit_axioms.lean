@@ -29,6 +29,7 @@ import TimeScales
 #print axioms TimeScale.HasDeltaDerivAt.inv
 #print axioms TimeScale.HasDeltaDerivAt.div
 #print axioms TimeScale.hasDeltaDerivAt_sub_const_pow
+#print axioms TimeScale.hasDeltaDerivAt_sub_const_zpow_neg
 #print axioms TimeScale.continuousOn_of_hasDeltaDerivAt
 #print axioms TimeScale.norm_sub_le_of_hasDeltaDerivAt
 #print axioms TimeScale.eq_of_hasDeltaDerivAt_zero

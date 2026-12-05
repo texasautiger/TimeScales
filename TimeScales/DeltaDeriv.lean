@@ -662,6 +662,52 @@ theorem hasDeltaDerivAt_sub_const_pow (T : TimeScale) (α : 𝕂) (m : ℕ) {t :
     rw [hval] at hmul'
     exact hmul'
 
+/-- **Theorem 1.24(ii)**: the delta derivative of a negative shifted power is the
+negative sum of the reciprocal mixed powers. -/
+theorem hasDeltaDerivAt_sub_const_zpow_neg (T : TimeScale) (α : 𝕂) (m : ℕ) {t : ℝ}
+    (ht : t ∈ T)
+    (hne : (algebraMap ℝ 𝕂 (T.σ t) - α) * (algebraMap ℝ 𝕂 t - α) ≠ 0) :
+    T.HasDeltaDerivAt
+      (fun s ↦ (algebraMap ℝ 𝕂 s - α) ^ (-(m : ℤ)))
+      (-∑ ν ∈ Finset.range m,
+        (((algebraMap ℝ 𝕂 (T.σ t) - α) ^ (m - ν) *
+          (algebraMap ℝ 𝕂 t - α) ^ (ν + 1))⁻¹)) t := by
+  let x : ℝ → 𝕂 := fun s ↦ algebraMap ℝ 𝕂 s - α
+  have hxtσ : x (T.σ t) ≠ 0 := (mul_ne_zero_iff.mp hne).1
+  have hxt : x t ≠ 0 := (mul_ne_zero_iff.mp hne).2
+  have hp := T.hasDeltaDerivAt_sub_const_pow α m ht
+  have hinv := hp.inv ht (pow_ne_zero m hxt) (pow_ne_zero m hxtσ)
+  have hsumCore : (∑ ν ∈ Finset.range m,
+      x (T.σ t) ^ ν * x t ^ (m - 1 - ν)) /
+      (x t ^ m * x (T.σ t) ^ m) =
+      ∑ ν ∈ Finset.range m,
+        ((x (T.σ t) ^ (m - ν) * x t ^ (ν + 1))⁻¹) := by
+    rw [div_eq_mul_inv, Finset.sum_mul]
+    apply Finset.sum_congr rfl
+    intro ν hν
+    have hνm : ν < m := Finset.mem_range.mp hν
+    have hsm : ν + (m - ν) = m := by omega
+    have htm : (m - 1 - ν) + (ν + 1) = m := by omega
+    field_simp [pow_ne_zero _ hxt, pow_ne_zero _ hxtσ]
+    calc
+      x (T.σ t) ^ ν * x t ^ (m - 1 - ν) *
+          x (T.σ t) ^ (m - ν) * x t ^ (ν + 1) =
+          (x (T.σ t) ^ ν * x (T.σ t) ^ (m - ν)) *
+            (x t ^ (m - 1 - ν) * x t ^ (ν + 1)) := by ring
+      _ = x t ^ m * x (T.σ t) ^ m := by
+        rw [← pow_add, ← pow_add, hsm, htm]
+        ring
+  have hsum := congrArg Neg.neg hsumCore
+  have hcongr : T.HasDeltaDerivAt
+      (fun s : ℝ ↦ (algebraMap ℝ 𝕂 s - α) ^ (-(m : ℤ)))
+        (-((∑ ν ∈ Finset.range m,
+          x (T.σ t) ^ ν * x t ^ (m - 1 - ν)) / (x t ^ m * x (T.σ t) ^ m))) t := by
+    apply hinv.congr ht
+    intro s hs
+    rw [zpow_neg, zpow_natCast]
+  rw [hsum] at hcongr
+  exact hcongr
+
 end NormedField
 
 end TimeScale

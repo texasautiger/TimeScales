@@ -105,15 +105,21 @@ and the quotient rule $(f/g)^\ddelta = (f^\ddelta g - f g^\ddelta)/(g g^\sigma)$
 whenever $g(t) g(\sigma(t)) \ne 0$.
 \end{theorem}
 
-\begin{theorem}[Delta derivative of shifted powers (Theorem~1.24(i))]
+\begin{theorem}[Delta derivatives of shifted powers (Theorem~1.24)]
 \label{thm:shifted_power_delta}
 \uses{thm:delta_deriv_rules}
-\lean{TimeScale.hasDeltaDerivAt_sub_const_pow}
+\lean{TimeScale.hasDeltaDerivAt_sub_const_pow, TimeScale.hasDeltaDerivAt_sub_const_zpow_neg}
 \leanok
 For $\alpha \in \mathbb{K}$ and $m \in \N$, the delta derivative of $(t-\alpha)^m$ is
 \[
   \bigl((t-\alpha)^m\bigr)^\ddelta
   = \sum_{\nu=0}^{m-1}(\sigma(t)-\alpha)^\nu(t-\alpha)^{m-1-\nu}.
+\]
+If $(t-\alpha)(\sigma(t)-\alpha)\ne0$, then
+\[
+  \bigl((t-\alpha)^{-m}\bigr)^\ddelta
+  =-\sum_{\nu=0}^{m-1}
+    \bigl((\sigma(t)-\alpha)^{m-\nu}(t-\alpha)^{\nu+1}\bigr)^{-1}.
 \]
 \end{theorem}
 

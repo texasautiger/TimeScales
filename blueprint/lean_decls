@@ -39,6 +39,7 @@ TimeScale.HasDeltaDerivAt.mul'
 TimeScale.HasDeltaDerivAt.inv
 TimeScale.HasDeltaDerivAt.div
 TimeScale.hasDeltaDerivAt_sub_const_pow
+TimeScale.hasDeltaDerivAt_sub_const_zpow_neg
 TimeScale.continuousOn_of_hasDeltaDerivAt
 TimeScale.norm_sub_le_of_hasDeltaDerivAt
 TimeScale.eq_of_hasDeltaDerivAt_zero
