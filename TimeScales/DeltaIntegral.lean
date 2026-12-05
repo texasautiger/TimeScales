@@ -546,6 +546,22 @@ theorem deltaIntegral_eq_sub_of_hasDeltaDerivAt [CompleteSpace E] {F : ℝ → E
   rw [T.deltaIntegral_self, sub_zero] at heq
   exact eq_sub_of_add_eq' (by rw [heq]; abel)
 
+/-- **Theorem 1.76**: an rd-continuous, nonnegative delta derivative makes its
+antiderivative nondecreasing on the time scale. -/
+theorem monotoneOn_of_deltaDeriv_nonneg {f f' : ℝ → ℝ} (hf' : T.IsRdContinuous f')
+    (hderiv : ∀ t ∈ T.kappa, T.HasDeltaDerivAt f (f' t) t)
+    (hnonneg : ∀ t ∈ T.kappa, 0 ≤ f' t) :
+    MonotoneOn f (T : Set ℝ) := by
+  intro a ha b hb hab
+  have hnonnegIntegral : 0 ≤ T.deltaIntegral f' a b := by
+    have hmono := T.deltaIntegral_mono
+      (isRdContinuous_const T (0 : ℝ)) hf' ha hb hab
+      (fun t ht ↦ hnonneg t (T.mem_kappa_of_lt ht.1 hb ht.2.2))
+    simpa only [T.deltaIntegral_const ha hb (0 : ℝ), smul_zero] using hmono
+  have hftc := T.deltaIntegral_eq_sub_of_hasDeltaDerivAt hf' hderiv ha hb
+  rw [hftc] at hnonnegIntegral
+  linarith
+
 /-- **Integration by Parts (Form I, Theorem 1.77(v))**:
 `∫_a^b f(σ(t)) g^Δ(t) Δt = (f(b) g(b) - f(a) g(a)) - ∫_a^b f^Δ(t) g(t) Δt`. -/
 theorem deltaIntegral_mul_deriv_sigma {𝕂 : Type*} [NontriviallyNormedField 𝕂]

@@ -312,6 +312,22 @@ theorem deltaExp_circleSub (hp : T.IsRegressive p) (hq : T.IsRegressive q)
   rw [T.deltaExp_circlePlus hp hq.circleMinus ht ht₀,
     T.deltaExp_circleMinus hq ht ht₀, div_eq_mul_inv]
 
+/-- **Theorem 2.38**: the generalized exponential of the circle difference
+`p ⊖ q` satisfies its defining dynamic equation. -/
+theorem hasDeltaDerivAt_deltaExp_circleSub (hp : T.IsRegressive p) (hq : T.IsRegressive q)
+    {t t₀ : ℝ} (ht₀ : t₀ ∈ T) (ht : t ∈ T) :
+    T.HasDeltaDerivAt (fun s ↦ T.deltaExp (T.circleSub p q) s t₀)
+      ((p t - q t) * T.deltaExp p t t₀ / T.deltaExp q (T.σ t) t₀) t := by
+  have hd := T.hasDeltaDerivAt_deltaExp (hp.circleSub hq) ht₀ ht
+  have hval :
+      T.circleSub p q t * T.deltaExp (T.circleSub p q) t t₀ =
+        (p t - q t) * T.deltaExp p t t₀ / T.deltaExp q (T.σ t) t₀ := by
+    rw [T.deltaExp_circleSub hp hq ht ht₀, T.circleSub_apply
+      (hne := hq.one_add_mu_smul_ne_zero ht), T.deltaExp_sigma hq ht ht₀]
+    simp only [Complex.real_smul]
+    field_simp [hq.one_add_mu_smul_ne_zero ht, T.deltaExp_ne_zero q t t₀]
+  simpa only [hval] using hd
+
 /-- **Theorem 2.36(ix)**: Differentiation with respect to the second argument:
 `(t ↦ e_p(s, t))^Δ(t) = -p(t) * e_p(s, σ(t))`. -/
 theorem hasDeltaDerivAt_deltaExp_second (hp : T.IsRegressive p) {s t : ℝ}
@@ -336,6 +352,27 @@ theorem hasDeltaDerivAt_deltaExp_second (hp : T.IsRegressive p) {s t : ℝ}
 theorem continuousOn_deltaExp_second (hp : T.IsRegressive p) {s : ℝ} (hs : s ∈ T) :
     ContinuousOn (fun u ↦ T.deltaExp p s u) (T : Set ℝ) :=
   fun _ ht ↦ (T.hasDeltaDerivAt_deltaExp_second hp hs ht).continuousWithinAt ht
+
+/-- **Theorem 2.39**: integrating `p(t) e_p(c, σ(t))` gives the difference
+`e_p(c, a) - e_p(c, b)`. -/
+theorem deltaIntegral_mul_deltaExp_second (hp : T.IsRegressive p) {a b c : ℝ}
+    (ha : a ∈ T) (hb : b ∈ T) (hc : c ∈ T) :
+    T.deltaIntegral (fun t ↦ p t * T.deltaExp p c (T.σ t)) a b =
+      T.deltaExp p c a - T.deltaExp p c b := by
+  let g : ℝ → ℂ := fun t ↦ p t * T.deltaExp p c (T.σ t)
+  have hg : T.IsRdContinuous g :=
+    hp.rdContinuous.mul
+      ((IsRdContinuous.of_continuousOn (T.continuousOn_deltaExp_second hp hc)).sigmaComp)
+  have hderiv : ∀ t ∈ T.kappa, T.HasDeltaDerivAt
+      (fun s ↦ T.deltaExp p c s) (-g t) t := by
+    intro t ht
+    simpa only [g, neg_mul] using T.hasDeltaDerivAt_deltaExp_second hp hc ht.1
+  have hftc := T.deltaIntegral_eq_sub_of_hasDeltaDerivAt hg.neg hderiv ha hb
+  calc
+    T.deltaIntegral g a b = -T.deltaIntegral (fun t ↦ -g t) a b := by
+      rw [T.deltaIntegral_neg, neg_neg]
+    _ = -(T.deltaExp p c b - T.deltaExp p c a) := by rw [hftc]
+    _ = T.deltaExp p c a - T.deltaExp p c b := by abel
 
 /-- Complex conjugation commutes with `HasDeltaDerivAt`. -/
 theorem HasDeltaDerivAt.conj {f : ℝ → ℂ} {f' : ℂ} {t : ℝ}
@@ -406,6 +443,17 @@ theorem deltaExpReal_ne_zero {p : ℝ → ℝ} (hp : T.IsRegressive p)
 theorem deltaExpReal_self (p : ℝ → ℝ) (t : ℝ) : T.deltaExpReal p t t = 1 := by
   simp [deltaExpReal]
 
+/-- The real-valued generalized exponential obeys the forward-jump recurrence. -/
+theorem deltaExpReal_sigma {p : ℝ → ℝ} (hp : T.IsRegressive p) {t t₀ : ℝ}
+    (ht : t ∈ T) (ht₀ : t₀ ∈ T) :
+    T.deltaExpReal p (T.σ t) t₀ = (1 + T.μ t * p t) * T.deltaExpReal p t t₀ := by
+  apply Complex.ofReal_injective
+  rw [T.ofReal_deltaExpReal hp (T.sigma_mem ht) ht₀,
+    T.deltaExp_sigma (T.isRegressive_ofReal hp) ht ht₀,
+    ← T.ofReal_deltaExpReal hp ht ht₀]
+  simp only [Complex.real_smul, Complex.ofReal_mul, Complex.ofReal_add,
+    Complex.ofReal_one]
+
 /-- **Theorem 2.33 (Real version)**: `t ↦ e_p(t, t₀)` solves `y^Δ(t) = p(t) * y(t)`, `y(t₀) = 1`
 in `ℝ`. -/
 theorem hasDeltaDerivAt_deltaExpReal {p : ℝ → ℝ} (hp : T.IsRegressive p)
@@ -460,6 +508,26 @@ theorem deltaExpReal_pos {p : ℝ → ℝ} (hp : T.IsPosRegressive p)
   unfold deltaExpReal deltaExp
   rw [hint_eq, ← Complex.ofReal_exp, Complex.ofReal_re]
   exact Real.exp_pos _
+
+/-- **Theorem 2.48(ii)**: a negative regressive factor reverses the sign of the
+real generalized exponential across the jump at `t`. -/
+theorem deltaExpReal_mul_sigma_neg {p : ℝ → ℝ} (hp : T.IsRegressive p) {t t₀ : ℝ}
+    (ht : t ∈ T.kappa) (ht₀ : t₀ ∈ T)
+    (hneg : 1 + T.μ t * p t < 0) :
+    T.deltaExpReal p t t₀ * T.deltaExpReal p (T.σ t) t₀ < 0 := by
+  rw [T.deltaExpReal_sigma hp ht.1 ht₀]
+  have hsq : 0 < (T.deltaExpReal p t t₀) ^ 2 :=
+    sq_pos_of_ne_zero (T.deltaExpReal_ne_zero hp ht.1 ht₀)
+  nlinarith
+
+/-- **Theorem 2.48(iii)**: if every regressive factor is negative, the real
+generalized exponential changes sign at every point of `T^κ`. -/
+theorem deltaExpReal_changes_sign {p : ℝ → ℝ} (hp : T.IsRegressive p)
+    {t₀ : ℝ} (ht₀ : t₀ ∈ T)
+    (hneg : ∀ t ∈ T.kappa, 1 + T.μ t * p t < 0) :
+    ∀ t ∈ T.kappa,
+      T.deltaExpReal p t t₀ * T.deltaExpReal p (T.σ t) t₀ < 0 :=
+  fun t ht ↦ T.deltaExpReal_mul_sigma_neg hp ht ht₀ (hneg t ht)
 
 end RealExponential
 
