@@ -35,8 +35,8 @@ open TimeScale
 variable (T : TimeScale)
 
 /-- `Dⁿ f = f^{Δⁿ}`, the `n`-th iterated delta derivative. -/
-noncomputable def iterDeltaDeriv (n : ℕ) (f : ℝ → ℂ) : ℝ → ℂ :=
-  (T.deltaDeriv)^[n] f
+noncomputable abbrev iterDeltaDeriv (n : ℕ) (f : ℝ → ℂ) : ℝ → ℂ :=
+  TimeScale.iterDeltaDeriv T n f
 
 /-- **Definition 3.77.** `f` *can be annihilated* if some operator
 `aₙ Dⁿ + ⋯ + a₀ I`, with constants not all zero, sends `f` to `0` on `T^{κⁿ}`. Here
