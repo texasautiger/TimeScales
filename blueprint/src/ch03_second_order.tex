@@ -452,14 +452,14 @@ Linearity of $D$; Lemma 3.26.
 
 \begin{definition}[Taylor monomials, \S 1.6]
 \label{def:taylor}
-\lean{BPCh3.taylorMono}
+\lean{TimeScale.taylorMono}
 \leanok
 $h_0 = 1$, $h_{k+1}(t, s) = \int_s^t h_k(\tau, s)\ddelta\tau$.
 \end{definition}
 
 \begin{lemma}
 \label{lem:taylor_deriv}
-\lean{BPCh3.hasDeltaDerivAt_taylorMono}
+\lean{TimeScale.hasDeltaDerivAt_taylorMono}
 \uses{def:taylor}
 \leanok
 $h_{k+1}^\ddelta(t, s) = h_k(t, s)$.
@@ -471,9 +471,9 @@ Theorem 1.74, since each $h_k(\cdot, s)$ is continuous on $\T$.
 
 \begin{lemma}[Bounds for $h_k$]
 \label{lem:taylor_bounds}
-\lean{BPCh3.norm_taylorMono_le, BPCh3.norm_taylorMono_sub_le,
-  BPCh3.exists_lipschitz_taylorMono_right, BPCh3.continuousOn_taylorMono_right,
-  BPCh3.isRdContinuous_taylorMono_sigma}
+\lean{TimeScale.norm_taylorMono_le, TimeScale.norm_taylorMono_sub_le,
+  TimeScale.exists_lipschitz_taylorMono_right, TimeScale.continuousOn_taylorMono_right,
+  TimeScale.isRdContinuous_taylorMono_sigma}
 \uses{def:taylor}
 \leanok
 $|h_k(t, s)| \le |t - s|^k$; $h_k$ is locally Lipschitz in each variable on $\T$; hence

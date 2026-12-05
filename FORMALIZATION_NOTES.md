@@ -134,8 +134,8 @@ Each entry names the Lean declaration that carries the decision.
   equation that `e_α sin_r` etc. satisfy.
 - **Definition 3.77** evaluates `Dⁿ f` at `t` with `σ^[k] t ∈ T^κ` for `k < n`, in place of
   `T^{κⁿ}`.
-- **Taylor monomials** `h_k` (§1.6) are defined here (`BPCh3.taylorMono`) since TimeScales
-  stops at §1.4.
+- **Taylor monomials** `h_k` (§1.6) are defined for complex-valued functions in
+  `TimeScale.taylorMono`; `TimeScale.hPoly` gives the real-valued version.
 
 ---
 

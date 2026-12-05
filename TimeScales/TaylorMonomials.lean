@@ -5,22 +5,21 @@ Authors: John M. Davis
 -/
 module
 
-public import TimeScales.SecondOrder.Annihilator
 public import TimeScales.Leibniz
 
 /-!
 # Taylor monomials `h_k(t, s)` (Bohner & Peterson, §1.6, used in §3.10)
 
-TimeScales covers Chapter 1 only through §1.4, so we define the monomials of §1.6 here:
+The complex-valued monomials of §1.6 are defined by
 `h₀(t, s) = 1` and `h_{k+1}(t, s) = ∫_s^t h_k(τ, s) Δτ` (equation (1.9)).
 
 ## Main statements
 
-* `BPCh3.hasDeltaDerivAt_taylorMono`: `h_{k+1}^Δ(t, s) = h_k(t, s)`.
-* `BPCh3.norm_taylorMono_le`: `|h_k(t, s)| ≤ |t - s|^k`.
-* `BPCh3.norm_taylorMono_sub_le`, `BPCh3.exists_lipschitz_taylorMono_right`: `h_k` is locally
-  Lipschitz in each variable.
-* `BPCh3.isRdContinuous_taylorMono_sigma`: `r ↦ h_k(t, σ(r))` is rd-continuous, which is what
+* `TimeScale.hasDeltaDerivAt_taylorMono`: `h_{k+1}^Δ(t, s) = h_k(t, s)`.
+* `TimeScale.norm_taylorMono_le`: `|h_k(t, s)| ≤ |t - s|^k`.
+* `TimeScale.norm_taylorMono_sub_le`, `TimeScale.exists_lipschitz_taylorMono_right`:
+  `h_k` is locally Lipschitz in each variable.
+* `TimeScale.isRdContinuous_taylorMono_sigma`: `r ↦ h_k(t, σ(r))` is rd-continuous, which is what
   the convolution `h_k * g` of Definition 3.104 needs.
 -/
 
@@ -28,9 +27,7 @@ TimeScales covers Chapter 1 only through §1.4, so we define the monomials of §
 
 open Set Filter Topology
 
-namespace BPCh3
-
-open TimeScale
+namespace TimeScale
 
 variable (T : TimeScale)
 
@@ -168,4 +165,4 @@ theorem isRdContinuous_taylorMono_sigma (k : ℕ) {ξ : ℝ} (hξ : ξ ∈ T) :
     T.IsRdContinuous (fun r ↦ taylorMono T k ξ (T.σ r)) :=
   (IsRdContinuous.of_continuousOn (continuousOn_taylorMono_right k hξ)).sigmaComp
 
-end BPCh3
+end TimeScale

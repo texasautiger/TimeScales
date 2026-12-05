@@ -197,7 +197,7 @@ import TimeScales
 #print axioms BPCh3.IsSolution.linear_comb
 #print axioms BPCh3.IsSolution.add_homogeneous
 #print axioms BPCh3.IsSolution.eq_of_initial
-#print axioms BPCh3.hasDeltaDerivAt_taylorMono
+#print axioms TimeScale.hasDeltaDerivAt_taylorMono
 #print axioms BPCh3.variationOfParameters
 #print axioms BPCh3.wronskian_eq_div_mu
 #print axioms BPCh3.IsFundamentalSystem.general_solution
@@ -218,11 +218,11 @@ import TimeScales
 #print axioms TimeScale.hasDeltaDerivAt_deltaIntegral_param_left
 #print axioms TimeScale.hasDeltaDerivAt_deltaIntegral_param_of_continuousWithinAt
 #print axioms TimeScale.hasDeltaDerivAt_deltaIntegral_param_left_of_continuousWithinAt
-#print axioms BPCh3.norm_taylorMono_le
-#print axioms BPCh3.norm_taylorMono_sub_le
-#print axioms BPCh3.exists_lipschitz_taylorMono_right
-#print axioms BPCh3.continuousOn_taylorMono_right
-#print axioms BPCh3.isRdContinuous_taylorMono_sigma
+#print axioms TimeScale.norm_taylorMono_le
+#print axioms TimeScale.norm_taylorMono_sub_le
+#print axioms TimeScale.exists_lipschitz_taylorMono_right
+#print axioms TimeScale.continuousOn_taylorMono_right
+#print axioms TimeScale.isRdContinuous_taylorMono_sigma
 #print axioms BPCh3.hasDeltaDerivAt_conv_taylorMono_succ
 #print axioms BPCh3.conv_taylorMono_succ_eq
 #print axioms BPCh3.hasLaplace_conv_taylorMono

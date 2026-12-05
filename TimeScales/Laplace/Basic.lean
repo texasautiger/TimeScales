@@ -6,6 +6,7 @@ Authors: John M. Davis
 module
 
 public import TimeScales.TaylorMonomials
+public import TimeScales.SecondOrder.Annihilator
 
 /-!
 # The Laplace transform (Bohner & Peterson, §3.10, first part)
