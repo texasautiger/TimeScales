@@ -41,6 +41,51 @@ open Set Filter Topology
 
 namespace TimeScale
 
+/-! ### First-order operators and Lagrange's identity -/
+
+/-- First-order linear dynamic operator (Definition 2.64). -/
+noncomputable def L₁ (T : TimeScale) (p y : ℝ → ℂ) (t : ℝ) : ℂ :=
+  T.deltaDeriv y t - p t * y t
+
+/-- Adjoint first-order linear dynamic operator (Definition 2.65). -/
+noncomputable def L₁Adjoint (T : TimeScale) (p x : ℝ → ℂ) (t : ℝ) : ℂ :=
+  T.deltaDeriv x t + p t * x (T.σ t)
+
+/-- **Theorem 2.68 (First-order Lagrange identity).** -/
+theorem firstOrder_lagrange_identity (T : TimeScale) {p x y : ℝ → ℂ} {t : ℝ}
+    (ht : t ∈ T.kappa)
+    (hx : T.DeltaDifferentiableAt x t) (hy : T.DeltaDifferentiableAt y t) :
+    x (T.σ t) * L₁ T p y t + y t * L₁Adjoint T p x t =
+      T.deltaDeriv (fun s ↦ x s * y s) t := by
+  have hprod := (hx.hasDeltaDerivAt).mul (hy.hasDeltaDerivAt) ht.1
+  calc
+    x (T.σ t) * L₁ T p y t + y t * L₁Adjoint T p x t =
+        T.deltaDeriv x t * y t + x (T.σ t) * T.deltaDeriv y t := by
+          dsimp [L₁, L₁Adjoint]
+          ring
+    _ = T.deltaDeriv (fun s ↦ x s * y s) t := (hprod.deltaDeriv_eq ht).symm
+
+/-- **Corollary 2.69**: solutions of the first-order equation and its adjoint
+have constant product on the time scale. -/
+theorem firstOrder_lagrange_constant (T : TimeScale) {p x y : ℝ → ℂ}
+    (hx : ∀ t ∈ T.kappa, T.DeltaDifferentiableAt x t)
+    (hy : ∀ t ∈ T.kappa, T.DeltaDifferentiableAt y t)
+    (hLx : ∀ t ∈ T.kappa, L₁Adjoint T p x t = 0)
+    (hLy : ∀ t ∈ T.kappa, L₁ T p y t = 0)
+    {a b : ℝ} (ha : a ∈ T) (hb : b ∈ T) :
+    x a * y a = x b * y b := by
+  apply T.eq_of_hasDeltaDerivAt_zero ha hb
+  intro t ht
+  have hlag := firstOrder_lagrange_identity T (p := p) ht (hx t ht) (hy t ht)
+  have hvalue : T.deltaDeriv (fun s ↦ x s * y s) t = 0 := by
+    rw [hLx t ht, hLy t ht] at hlag
+    simpa [L₁, L₁Adjoint] using hlag.symm
+  have hprod := ((hx t ht).hasDeltaDerivAt).mul ((hy t ht).hasDeltaDerivAt) ht.1
+  have hcoeff : T.deltaDeriv x t * y t + x (T.σ t) * T.deltaDeriv y t = 0 := by
+    rw [← hprod.deltaDeriv_eq ht, hvalue]
+  rw [hcoeff] at hprod
+  simpa using hprod
+
 /-! ### Variation of Constants for `y^Δ = p(t) y + f(t)` (Theorem 2.77) -/
 
 section ComplexLinear
