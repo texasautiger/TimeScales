@@ -103,7 +103,7 @@ theorem isSolutionSigma_deltaExp_of_riccati {p q z z' : ℝ → ℂ} (hz : T.IsR
     linear_combination hric t ht.1
   have h1 := one_add_mu_mul_ne_zero hz ht.1.1
   have h1' := one_add_mul_mu_ne_zero hz ht.1.1
-  rw [deltaExp_sigma' hz ht.1.1 ht₀, hq, hzσ, angleSq]
+  rw [deltaExp_sigma' hz ht.1.1 ht₀, hq, hzσ, angleSq, hilgerSquare]
   field_simp
   ring
 
@@ -174,7 +174,7 @@ theorem riccati_second {p q z z' : ℝ → ℂ} (hp : T.IsRegressive p) (hz : T.
   have h1' := one_add_mul_mu_ne_zero hz htT
   have h2 := one_add_mu_mul_ne_zero hp htT
   have h2' := one_add_mul_mu_ne_zero hp htT
-  rw [hq, hxσ, hEσ t htT, huσ t htT, hzσ, angleSq]
+  rw [hq, hxσ, hEσ t htT, huσ t htT, hzσ, angleSq, hilgerSquare]
   simp only [hwdef, circlePlus, Complex.real_smul]
   field_simp
   ring
@@ -245,8 +245,10 @@ theorem general_solution_angleSq {q : ℂ} (hq : T.IsRegressive (fun _ ↦ q)) {
   rw [hfun] at h₂ hd₂
   refine ⟨fun a b ↦ h₁.linear_comb h₂ a b, fun x hx ↦ ?_⟩
   have hreg : IsRegressiveSigmaEq T 0 (fun t ↦ -angleSq T (fun _ ↦ q) t) :=
-    ⟨isRegressive_zero T, (isRdContinuous_div_one_add_mu (isRdContinuous_const T (q ^ 2))
-      (isRdContinuous_const T q)).neg⟩
+    ⟨isRegressive_zero T, by
+      simpa only [angleSq, hilgerSquare, mul_comm q] using
+        (isRdContinuous_div_one_add_mu (isRdContinuous_const T (q ^ 2))
+          (isRdContinuous_const T q)).neg⟩
   obtain ⟨hreq, hiff⟩ := isSolutionSigma_iff (x := x) hreg
   obtain ⟨-, hiff₁⟩ := isSolutionSigma_iff (x := x₁) hreg
   obtain ⟨-, hiff₂⟩ := isSolutionSigma_iff (x := x₂) hreg

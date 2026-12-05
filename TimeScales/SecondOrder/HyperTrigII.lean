@@ -90,10 +90,10 @@ theorem pospisil_lemma {p q : ℝ → ℂ} (hc : Cond331 T p q) (hp : T.IsRdCont
     fun t ht ↦ ?_, fun t ht ↦ ?_⟩
   · simpa only [Pi.add_apply, Complex.real_smul] using hpl t ht.1
   · simpa only [Pi.sub_apply, Complex.real_smul] using hm t ht.1
-  · simp only [angleSq, Pi.sub_apply]
+  · simp only [angleSq, hilgerSquare, Pi.sub_apply, mul_comm (p t - q t)]
     rw [div_eq_iff (hm t ht)]
     linear_combination (p t - q t) * hc t ht
-  · simp only [angleSq, Pi.add_apply]
+  · simp only [angleSq, hilgerSquare, Pi.add_apply, mul_comm (p t + q t)]
     rw [div_eq_iff (hpl t ht)]
     linear_combination (p t + q t) * hc t ht
   · simp only [circlePlus, Pi.sub_apply, Pi.add_apply, Complex.real_smul]
@@ -241,7 +241,7 @@ theorem fundamental_deltaExp_circleMinus {a a' : ℝ → ℂ} (ha : T.IsRegressi
   have hang : ∀ t ∈ T, angleSq T (T.circleMinus a) t = angleSq T a t := fun t ht ↦ by
     have h1 := one_add_mu_mul_ne_zero ha ht
     have h1' := one_add_mul_mu_ne_zero ha ht
-    simp only [angleSq, circleMinus, Complex.real_smul]
+    simp only [angleSq, hilgerSquare, circleMinus, Complex.real_smul]
     field_simp
     ring
   have s₁ := isSolutionSigma_deltaExp_of_riccati (p := 0) (q := Q) ha ha'

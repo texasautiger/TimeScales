@@ -6,6 +6,7 @@ Authors: John M. Davis
 module
 
 public import TimeScales.SecondOrder.ReductionOfOrder
+public import TimeScales.HilgerPlane
 
 /-!
 # Method of factoring and the equation `x^ΔΔ - q^⟨2⟩ x^σ = 0` (Bohner & Peterson, §3.4–3.5)
@@ -32,8 +33,8 @@ open TimeScale
 variable (T : TimeScale)
 
 /-- `z^⟨2⟩(t) = z(t)² / (1 + μ(t) z(t))`, so that `z^⟨2⟩ = -z (⊖z)`. -/
-noncomputable def angleSq (z : ℝ → ℂ) (t : ℝ) : ℂ :=
-  z t ^ 2 / (1 + (T.μ t : ℂ) * z t)
+noncomputable abbrev angleSq (z : ℝ → ℂ) (t : ℝ) : ℂ :=
+  hilgerSquare (T.μ t) (z t)
 
 variable {T}
 
