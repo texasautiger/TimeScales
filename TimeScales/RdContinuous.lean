@@ -73,12 +73,55 @@ structure IsRdContinuous (T : TimeScale) (f : ℝ → α) : Prop where
   exists_left_limit : ∀ t, T.IsLeftDense t →
     ∃ l, Tendsto f (𝓝[(T : Set ℝ) ∩ Iio t] t) (𝓝 l)
 
+/-- A function `f : ℝ → α` is *rd-continuous at `t`* on `T` if it is continuous within `T` at `t`
+whenever `σ(t) = t` and has a finite left-sided limit at `t` whenever `t` is left-dense. -/
+structure IsRdContinuousAt (T : TimeScale) (f : ℝ → α) (t : ℝ) : Prop where
+  /-- Continuity within `T` at `t` when `σ(t) = t`. -/
+  continuousWithinAt_of_sigma_eq : T.σ t = t → ContinuousWithinAt f (T : Set ℝ) t
+  /-- Existence of a finite left-sided limit at `t` when `t` is left-dense. -/
+  exists_left_limit : T.IsLeftDense t →
+    ∃ l, Tendsto f (𝓝[(T : Set ℝ) ∩ Iio t] t) (𝓝 l)
+
 end Defs
 
 section BasicProperties
 
 variable {α β : Type*} [TopologicalSpace α] [TopologicalSpace β]
 variable {T : TimeScale} {f g : ℝ → α}
+
+theorem IsRdContinuous.isRdContinuousAt (hf : T.IsRdContinuous f) {t : ℝ} (ht : t ∈ T) :
+    T.IsRdContinuousAt f t where
+  continuousWithinAt_of_sigma_eq hσ := hf.continuousWithinAt_of_sigma_eq t ht hσ
+  exists_left_limit hld := hf.exists_left_limit t hld
+
+theorem isRdContinuous_iff_forall_isRdContinuousAt :
+    T.IsRdContinuous f ↔ ∀ t ∈ T, T.IsRdContinuousAt f t where
+  mp hf _ ht := hf.isRdContinuousAt ht
+  mpr h :=
+    { continuousWithinAt_of_sigma_eq := fun t ht hσ ↦ (h t ht).continuousWithinAt_of_sigma_eq hσ
+      exists_left_limit := fun t hld ↦ (h t hld.mem).exists_left_limit hld }
+
+theorem isRdContinuousAt_const (T : TimeScale) (c : α) (t : ℝ) :
+    T.IsRdContinuousAt (fun _ ↦ c) t where
+  continuousWithinAt_of_sigma_eq _ := continuousWithinAt_const
+  exists_left_limit _ := ⟨c, tendsto_const_nhds⟩
+
+theorem IsRdContinuousAt.neg {E : Type*} [AddGroup E] [TopologicalSpace E] [ContinuousNeg E]
+    {f : ℝ → E} {t : ℝ} (hf : T.IsRdContinuousAt f t) :
+    T.IsRdContinuousAt (fun s ↦ -f s) t where
+  continuousWithinAt_of_sigma_eq hσ := (hf.continuousWithinAt_of_sigma_eq hσ).neg
+  exists_left_limit hld := by
+    obtain ⟨l, hl⟩ := hf.exists_left_limit hld
+    exact ⟨-l, hl.neg⟩
+
+theorem IsRdContinuousAt.const_mul {R : Type*} [Mul R] [TopologicalSpace R] [ContinuousMul R]
+    (c : R) {f : ℝ → R} {t : ℝ} (hf : T.IsRdContinuousAt f t) :
+    T.IsRdContinuousAt (fun s ↦ c * f s) t where
+  continuousWithinAt_of_sigma_eq hσ :=
+    continuousWithinAt_const.mul (hf.continuousWithinAt_of_sigma_eq hσ)
+  exists_left_limit hld := by
+    obtain ⟨l, hl⟩ := hf.exists_left_limit hld
+    exact ⟨c * l, tendsto_const_nhds.mul hl⟩
 
 theorem IsRdContinuous.continuousWithinAt_of_isRightDense (hf : T.IsRdContinuous f)
     {t : ℝ} (hrd : T.IsRightDense t) : ContinuousWithinAt f (T : Set ℝ) t :=

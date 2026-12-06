@@ -39,12 +39,11 @@ noncomputable abbrev iterDeltaDeriv (n : ℕ) (f : ℝ → ℂ) : ℝ → ℂ :=
   TimeScale.iterDeltaDeriv T n f
 
 /-- **Definition 3.77.** `f` *can be annihilated* if some operator
-`aₙ Dⁿ + ⋯ + a₀ I`, with constants not all zero, sends `f` to `0` on `T^{κⁿ}`. The domain
-is expressed by requiring `σ^[k] t ∈ T^κ` for every `k < n`, as in `TimeScale.kappaN`. -/
+`aₙ Dⁿ + ⋯ + a₀ I`, with constants not all zero, sends `f` to `0` on `T^{κⁿ}`
+(`TimeScale.kappaN T n`). -/
 def CanBeAnnihilated (f : ℝ → ℂ) : Prop :=
   ∃ (n : ℕ) (a : Fin (n + 1) → ℂ), a ≠ 0 ∧
-    ∀ t ∈ T, (∀ k < n, (T.σ)^[k] t ∈ T.kappa) →
-      ∑ i, a i * iterDeltaDeriv T i f t = 0
+    ∀ t ∈ kappaN T n, ∑ i, a i * iterDeltaDeriv T i f t = 0
 
 variable {T}
 
@@ -85,12 +84,14 @@ theorem annihilate_sinΔ_cosΔ {a : ℝ} (ha : 0 < a) {t₀ : ℝ} (ht₀ : t₀
       exact_mod_cast h0.ne'⟩
   have d := fun u (hu : u ∈ T) ↦ hasDeltaDerivAt_cosΔ (isRdContinuous_const T (a : ℂ)) hp ht₀ hu
   have hs2 : iterDeltaDeriv T 2 (fun s ↦ sinΔ T (fun _ ↦ (a : ℂ)) s t₀) t =
-      (a : ℂ) * (-(a : ℂ) * sinΔ T (fun _ ↦ (a : ℂ)) t t₀) :=
-    (((d t ht.1.1).1.const_mul (a : ℂ)).congr_kappa ht
+      (a : ℂ) * (-(a : ℂ) * sinΔ T (fun _ ↦ (a : ℂ)) t t₀) := by
+    rw [SecondOrder.iterDeltaDeriv, iterDeltaDeriv_two_eq_of_mem_kappa2 T _ ht]
+    exact (((d t ht.1.1).1.const_mul (a : ℂ)).congr_kappa ht
       fun u hu ↦ ((d u hu.1).2.deltaDeriv_eq hu).symm).deltaDeriv_eq ht.1
   have hc2 : iterDeltaDeriv T 2 (fun s ↦ cosΔ T (fun _ ↦ (a : ℂ)) s t₀) t =
-      -(a : ℂ) * ((a : ℂ) * cosΔ T (fun _ ↦ (a : ℂ)) t t₀) :=
-    (((d t ht.1.1).2.const_mul (-(a : ℂ))).congr_kappa ht
+      -(a : ℂ) * ((a : ℂ) * cosΔ T (fun _ ↦ (a : ℂ)) t t₀) := by
+    rw [SecondOrder.iterDeltaDeriv, iterDeltaDeriv_two_eq_of_mem_kappa2 T _ ht]
+    exact (((d t ht.1.1).2.const_mul (-(a : ℂ))).congr_kappa ht
       fun u hu ↦ ((d u hu.1).1.deltaDeriv_eq hu).symm).deltaDeriv_eq ht.1
   rw [hs2, hc2]
   constructor <;> ring

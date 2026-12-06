@@ -149,11 +149,12 @@ $q$-derivative on $q^{\N_0}$ and $\overline{q^{\Z}} = q^{\Z} \cup \{0\}$ (where 
 \begin{definition}[Regulated and rd-continuous functions (Definitions~1.57--1.58)]
 \label{def:rd_cont}
 \uses{def:classification}
-\lean{TimeScale.IsRegulated, TimeScale.IsRdContinuous, TimeScale.isRdContinuous_mu, TimeScale.isRdContinuous_sigma, TimeScale.IsRdContinuous.sigmaComp}
+\lean{TimeScale.IsRegulated, TimeScale.IsRdContinuous, TimeScale.IsRdContinuousAt, TimeScale.isRdContinuous_mu, TimeScale.isRdContinuous_sigma, TimeScale.IsRdContinuous.sigmaComp}
 \leanok
 A function $f : \R \to E$ is \emph{regulated} if right limits exist at right-dense points and
 left limits exist at left-dense points, and \emph{rd-continuous} ($f \in \Crd(\T, E)$) if it is
-continuous at every right-dense point and has finite left limits at every left-dense point.
+continuous at every right-dense point and has finite left limits at every left-dense point
+(captured pointwise by \texttt{TimeScale.IsRdContinuousAt}).
 Both $\sigma$ and $\mu$ are rd-continuous, and $\Crd$ is closed under composition with $\sigma$
 and algebraic operations.
 \end{definition}
@@ -182,26 +183,55 @@ defining the signed $\ddelta$-integral $\int_a^b f(t)\,\ddelta t$.
 \begin{theorem}[Fundamental Theorem of Calculus and Integration by Parts (Theorems~1.74--1.77)]
 \label{thm:ftc}
 \uses{def:delta_integral, thm:rd_bounded, thm:mvi, thm:delta_deriv_rules}
-\lean{TimeScale.hasDeltaDerivAt_deltaIntegral, TimeScale.deltaIntegral_eq_sub_of_hasDeltaDerivAt, TimeScale.deltaIntegral_mul_deriv_sigma, TimeScale.deltaIntegral_mul_deriv, TimeScale.reals_deltaIntegral_eq_intervalIntegral, TimeScale.integers_deltaIntegral_eq_sum, TimeScale.hIntegers_deltaIntegral_eq_sum, TimeScale.monotoneOn_of_deltaDeriv_nonneg}
+\lean{TimeScale.hasDeltaDerivAt_deltaIntegral, TimeScale.deltaIntegral_eq_sub_of_hasDeltaDerivAt, TimeScale.deltaIntegral_mono_on, TimeScale.deltaIntegral_eq_sub_of_hasDeltaDerivAt_on, TimeScale.monotoneOn_Icc_of_deltaDeriv_nonneg, TimeScale.deltaIntegral_mul_deriv_sigma, TimeScale.deltaIntegral_mul_deriv, TimeScale.reals_deltaIntegral_eq_intervalIntegral, TimeScale.integers_deltaIntegral_eq_sum, TimeScale.hIntegers_deltaIntegral_eq_sum, TimeScale.monotoneOn_of_deltaDeriv_nonneg}
 \leanok
 For $f \in \Crd(\T, E)$, $F(t) = \int_{t_0}^t f(\tau)\,\ddelta\tau$ satisfies $F^\ddelta = f$ on $\Tk$;
-conversely $\int_a^b F^\ddelta(t)\,\ddelta t = F(b) - F(a)$ whenever $F^\ddelta \in \Crd$.
+conversely $\int_a^b F^\ddelta(t)\,\ddelta t = F(b) - F(a)$ whenever $F^\ddelta \in \Crd$, as well
+as interval-locally on $[a,b]_{\T}$ when $F^\ddelta$ is pointwise rd-continuous on $[a,b]_{\T}$
+and $F$ is left-continuous at a left-dense right endpoint $b$.
 Integration by parts holds, and $\int_a^b f\,\ddelta t$ recovers Mathlib's
 \texttt{intervalIntegral} on $\R$ and finite sums on $\Z$. Moreover, if $f^\ddelta$ is
-rd-continuous and nonnegative on $\Tk$, then $f$ is nondecreasing on $\T$. On $h\Z$, the
-delta integral is $h$ times the corresponding finite sum.
+rd-continuous and nonnegative on $\Tk$ (or locally on $[a,b)_{\T}$), then $f$ is nondecreasing
+on $\T$ (resp.\ $[a,b]_{\T}$). On $h\Z$, the delta integral is $h$ times the corresponding
+finite sum.
 \end{theorem}
 
-\section{Higher Derivatives and Taylor Polynomials (\S 1.6)}
+\section{Higher Derivatives, Leibniz Formula, and Taylor's Formula (\S 1.6)}
 
-\begin{definition}[Higher delta derivatives and truncated time scales]
+\begin{definition}[Higher delta derivatives and truncated time scales (Definition~1.27)]
 \label{def:higher_delta_deriv}
-\lean{TimeScale.kappaN, TimeScale.iterDeltaDeriv}
+\uses{def:classification, def:delta_deriv}
+\lean{TimeScale.truncate, TimeScale.kappaN, TimeScale.kappaScale, TimeScale.deltaDerivOn, TimeScale.sigmaCompOn, TimeScale.iterDeltaDeriv, TimeScale.IsDeltaDiffN}
 \leanok
-We define $\T^{\kappa^0}=\T$ and characterize $\T^{\kappa^n}$ for $n>0$ by requiring that
-the first $n$ forward shifts belong to $\T^\kappa$. The $n$-th delta derivative is the
-$n$-fold iterate of the delta-derivative operator.
+We define the set-level truncation operator $S^\kappa$ removing a non-left-dense maximum of $S$,
+and define $\T^{\kappa^n}$ inductively by $\T^{\kappa^0}=\T$ and
+$\T^{\kappa^{n+1}}=(\T^{\kappa^n})^\kappa$. Each nonempty $\T^{\kappa^n}$ is a closed time
+scale, and the $(n+1)$-st delta derivative $f^{\ddelta^{n+1}}$ is the $\ddelta$-derivative of
+$f^{\ddelta^n}$ taken with respect to $\T^{\kappa^n}$.
 \end{definition}
+
+\begin{theorem}[$n$-th Order Leibniz Formula (Theorem~1.32)]
+\label{thm:leibniz_formula}
+\uses{def:higher_delta_deriv, thm:delta_deriv_rules}
+\lean{TimeScale.Op, TimeScale.applyOp, TimeScale.leibnizWords, TimeScale.mem_leibnizWords, TimeScale.card_leibnizWords, TimeScale.iterDeltaDeriv_mul}
+\leanok
+Let $S_k^{(n)}$ be the set of all length-$n$ words over $\{\sigma,\ddelta\}$ containing $k$
+copies of $\sigma$ and $n-k$ copies of $\ddelta$ (of cardinality $\binom{n}{k}$). Whenever
+$g$ is $n$ times $\ddelta$-differentiable and every intermediate word $f^\Lambda$ of length
+$m < n$ is $\ddelta$-differentiable on $\T^{\kappa^m}$ at every point of $\T^{\kappa^{m+1}}$,
+for every $t \in \T^{\kappa^n}$,
+\[
+  (fg)^{\ddelta^n}(t)
+  = \sum_{k=0}^{n} \left(\sum_{\Lambda \in S_k^{(n)}} f^\Lambda(t)\right) g^{\ddelta^k}(t).
+\]
+\end{theorem}
+\begin{proof}
+\leanok
+By induction on $n$, differentiating the inductive identity on $\T^{\kappa^n}$ via the
+$\ddelta$-product rule and compatibility of $g^{\ddelta^k}$ across truncated scales
+(\texttt{hasDeltaDerivAt\_kappaScale\_iterDeltaDeriv}), and splitting $S_k^{(n+1)}$ into words
+prefixed by $\ddelta$ and words prefixed by $\sigma$.
+\end{proof}
 
 \begin{definition}[Generalized Taylor polynomials]
 \label{def:generalized_taylor_polynomials}
@@ -236,6 +266,57 @@ rd-continuous and $f$ has delta derivative $f^\ddelta$ on $\Tk$, then
 \]
 which is the $n=1$ case of both Taylor formulas.
 \end{theorem}
+
+\begin{lemma}[Taylor preliminaries (Lemmas~1.108--1.110)]
+\label{lem:taylor_prelims}
+\uses{def:higher_delta_deriv, thm:taylor_polynomial_derivatives}
+\lean{TimeScale.hasDeltaDerivAt_taylor_sum, TimeScale.gPoly_rho_iter_eq_zero, TimeScale.taylor_sum_rho_iter_eq_of_along, TimeScale.taylor_sum_rho_iter_eq}
+\leanok
+For $n \ge 1$:
+(1.108) if $f$ is $n$ times $\ddelta$-differentiable and $p_{k+1}^\ddelta(t) = p_k(\sigma(t))$
+on $\T^{\kappa^{n-1}}$, then
+$\bigl(\sum_{k=0}^{n-1} (-1)^k f^{\ddelta^k} p_k\bigr)^\ddelta(t)
+= (-1)^{n-1} f^{\ddelta^n}(t) p_{n-1}(\sigma(t)) + f(t) p_0^\ddelta(t)$;
+(1.109) for all $t \in \T$ and $k < n$, $g_n(\rho^k(t), t) = 0$;
+(1.110) for all $t \in \T$ and $f$ $(n-1)$ times $\ddelta$-differentiable along $\rho^j(t)$,
+$\sum_{k=0}^{n-1} (-1)^k f^{\ddelta^k}(\rho^{n-1}(t)) g_k(\rho^{n-1}(t), t) = f(t)$.
+\end{lemma}
+\begin{proof}
+\leanok
+Lemma~1.108 telescopes by induction on $n$ via the product rule. Lemma~1.109 follows by
+induction on $k$ splitting off the step $[\rho(u), u)$ with $\sigma(\rho(u)) = u$ at
+left-scattered points. Lemma~1.110 proceeds by induction on $n$: if $\rho(u) = u$, the top term
+vanishes by Lemma~1.109; if $\rho(u) < u$, the $\sigma$-shift formula for $f^{\ddelta^k}$ and
+$g_{k+1}$ produces a telescoping sum whose top term matches via Lemma~1.109.
+\end{proof}
+
+\begin{theorem}[Taylor's Formulas and Duality (Theorems~1.111--1.113)]
+\label{thm:taylor_formula}
+\uses{lem:taylor_prelims, thm:ftc}
+\lean{TimeScale.taylor_via_gPoly, TimeScale.hPoly_eq_neg_one_pow_mul_gPoly, TimeScale.taylor_via_hPoly}
+\leanok
+For $n \ge 1$, $f$ $n$ times $\ddelta$-differentiable with $f^{\ddelta^n} \in \Crd$,
+$\alpha \in \T^{\kappa^{n-1}}$, and $t \in \T$:
+\[
+  f(t) = \sum_{k=0}^{n-1} (-1)^k g_k(\alpha, t) f^{\ddelta^k}(\alpha)
+       + \int_{\alpha}^{\rho^{n-1}(t)} (-1)^{n-1} g_{n-1}(\sigma(\tau), t)
+         f^{\ddelta^n}(\tau)\,\ddelta\tau.
+\]
+Moreover, $h_n(t, s) = (-1)^n g_n(s, t)$ for all $t \in \T$ and $s \in \T^{\kappa^n}$, yielding
+\[
+  f(t) = \sum_{k=0}^{n-1} h_k(t, \alpha) f^{\ddelta^k}(\alpha)
+       + \int_{\alpha}^{\rho^{n-1}(t)} h_{n-1}(t, \sigma(\tau))
+         f^{\ddelta^n}(\tau)\,\ddelta\tau.
+\]
+\end{theorem}
+\begin{proof}
+\leanok
+Theorem~1.111 applies the interval-local Fundamental Theorem of Calculus to
+$F(\tau) = \sum_{k=0}^{n-1} (-1)^k f^{\ddelta^k}(\tau) g_k(\tau, t)$ between $\alpha$ and
+$\rho^{n-1}(t)$ using Lemma~1.108 and evaluates $F(\rho^{n-1}(t)) = f(t)$ via Lemma~1.110.
+Theorem~1.112 applies Theorem~1.111 of order $n+1$ to $h_n(\cdot, s)$ at $\alpha = s$, and
+Theorem~1.113 substitutes Theorem~1.112 into the sum and integrand of Theorem~1.111.
+\end{proof}
 
 \section{Chain Rules and Substitution (\S 1.5)}
 
@@ -328,25 +409,39 @@ $x(c)x(\sigma(c))<0$.
 \begin{theorem}[L'Hôpital's Rule, zero-over-zero form (Theorem~1.119)]
 \label{thm:lhopital_zero_zero}
 \uses{thm:ftc}
-\lean{TimeScale.leftLimitFilter, TimeScale.atTopFilter, TimeScale.lhopital_zero_zero_sandwich, TimeScale.lhopital_zero_zero, TimeScale.lhopital_zero_zero_leftLimit, TimeScale.lhopital_zero_zero_atTop}
+\lean{TimeScale.leftLimitFilter, TimeScale.atTopFilter, TimeScale.lhopital_zero_zero_lower, TimeScale.lhopital_zero_zero_upper, TimeScale.lhopital_zero_zero_sandwich, TimeScale.lhopital_zero_zero, TimeScale.lhopital_zero_zero_liminf_limsup_leftLimit, TimeScale.lhopital_zero_zero_liminf_limsup_atTop, TimeScale.lhopital_zero_zero_leftLimit, TimeScale.lhopital_zero_zero_atTop}
 \leanok
-At a finite left-dense point the limit filter is
+At a finite left-dense point $t_0$ the limit filter is
 $\mathcal{N}_{(\T\cap(-\infty,t_0))}(t_0)$; at $+\infty$ it is
-$\mathrm{atTop}\wedge\mathcal{P}(\T)$. If $f,g\to0$, $g>0$, $g^\Delta<0$, and the quotient
-$f^\Delta/g^\Delta$ is bounded between $\alpha$ and $\beta$ on the integration intervals
-between points approaching the endpoint, then $f/g$ is eventually bounded between the same
-constants. The direct corollaries derive these interval bounds from ordinary convergence of
-$f^\Delta/g^\Delta$ on either endpoint filter.
+$\mathrm{atTop}\wedge\mathcal{P}(\T)$. If $f,g\to0$ and, eventually along the endpoint filter,
+$f,g$ are $\ddelta$-differentiable with pointwise rd-continuous derivatives $f', g'$ and
+$g'<0$ (or $g'>0$), then in the extended reals,
+\[
+  \liminf \frac{f'}{g'} \le \liminf \frac{f}{g} \le \limsup \frac{f}{g} \le \limsup \frac{f'}{g'},
+\]
+and in particular convergence of $f'/g'$ to $r\in\R$ implies convergence of $f/g$ to $r$.
 \end{theorem}
+\begin{proof}
+\leanok
+Strict monotonicity on $[s, t]_{\T}$ together with $g\to0$ forces $g>0$ eventually (for $g'<0$;
+the $g'>0$ case follows by negating $f$ and $g$). Interval-local monotonicity and FTC on
+$[s, t]_{\T}$ transfer one-sided bounds on $f'/g'$ to $f/g$ as $t$ approaches the endpoint,
+giving both the \texttt{EReal} $\liminf$/$\limsup$ sandwich and limit convergence.
+\end{proof}
 
 \begin{theorem}[L'Hôpital's Rule, infinity form (Theorem~1.120)]
 \label{thm:lhopital_infty}
 \uses{thm:ftc}
-\lean{TimeScale.lhopital_infty, TimeScale.lhopital_infty_atTop, TimeScale.lhopital_infty_atBot, TimeScale.lhopital_infty_leftLimit, TimeScale.lhopital_infty_atTopFilter, TimeScale.lhopital_infty_leftLimit_atTop, TimeScale.lhopital_infty_atTopFilter_atTop, TimeScale.lhopital_infty_leftLimit_atBot, TimeScale.lhopital_infty_atTopFilter_atBot}
+\lean{TimeScale.lhopital_infty_lower, TimeScale.lhopital_infty_upper, TimeScale.lhopital_infty_sandwich, TimeScale.lhopital_infty, TimeScale.lhopital_infty_atTop, TimeScale.lhopital_infty_atBot, TimeScale.lhopital_infty_leftLimit, TimeScale.lhopital_infty_atTopFilter, TimeScale.lhopital_infty_leftLimit_atTop, TimeScale.lhopital_infty_atTopFilter_atTop, TimeScale.lhopital_infty_leftLimit_atBot, TimeScale.lhopital_infty_atTopFilter_atBot}
 \leanok
-At a finite left-dense point or at $+\infty$, if $g\to+\infty$, $g>0$, and
-$g^\Delta>0$, then convergence of $f^\Delta/g^\Delta$ to a finite real $r$, $+\infty$,
-or $-\infty$ on the endpoint filter implies the corresponding convergence of $f/g$.
-The integral estimates use derivative-ratio bounds only on the interval between the chosen
-starting point and the variable endpoint.
+At a finite left-dense point or at $+\infty$, if $g\to+\infty$ and, eventually along the
+endpoint filter, $f,g$ are $\ddelta$-differentiable with pointwise rd-continuous derivatives
+$f', g'$ and $g'>0$, then convergence of $f'/g'$ to a finite real $r$, $+\infty$, or $-\infty$
+on the endpoint filter implies the corresponding convergence of $f/g$.
 \end{theorem}
+\begin{proof}
+\leanok
+Fix a starting point $s$ in the neighborhood where $g(s)>0$ and the derivative ratio bound
+holds on $[s, t)_{\T}$; interval-local FTC and monotonicity yield bounds on $(f(t)-f(s))$ in
+terms of $(g(t)-g(s))$, and dividing by $g(t)\to+\infty$ gives the result.
+\end{proof}

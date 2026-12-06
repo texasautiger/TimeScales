@@ -275,6 +275,22 @@ theorem deltaIntegral_congr_on {f g : ℝ → E} (hfg : ∀ t ∈ T, f t = g t) 
   · exact hae a b
   · rw [hae b a]
 
+/-- `Δ`-integration from `a` to `b` depends only on the values of `f` on
+`T ∩ [min a b, max a b)`. -/
+theorem deltaIntegral_congr_Ico {f g : ℝ → E} {a b : ℝ}
+    (hfg : ∀ t ∈ (T : Set ℝ) ∩ Ico (min a b) (max a b), f t = g t) :
+    T.deltaIntegral f a b = T.deltaIntegral g a b := by
+  unfold deltaIntegral
+  split_ifs with hab
+  · refine setIntegral_congr_ae measurableSet_Ico ?_
+    filter_upwards [T.ae_mem_deltaMeasure] with t ht htIco
+    exact hfg t ⟨ht, by rwa [min_eq_left hab, max_eq_right hab]⟩
+  · congr 1
+    have hba : b ≤ a := le_of_not_ge hab
+    refine setIntegral_congr_ae measurableSet_Ico ?_
+    filter_upwards [T.ae_mem_deltaMeasure] with t ht htIco
+    exact hfg t ⟨ht, by rwa [min_eq_right hba, max_eq_left hba]⟩
+
 /-- **Theorem 1.75 (Bohner & Peterson)**: For every `t ∈ T` and every `f : ℝ → E`,
 `∫_t^{σ(t)} f(s) Δs = μ(t) • f(t)`. -/
 theorem deltaIntegral_sigma [CompleteSpace E] {t : ℝ} (ht : t ∈ T) :
@@ -613,6 +629,289 @@ theorem deltaIntegral_mul_deriv {𝕂 : Type*} [NontriviallyNormedField 𝕂]
   exact eq_sub_of_add_eq hprod
 
 end IntegralProperties
+
+/-! ### Interval-local `Δ`-integration and Fundamental Theorem of Calculus -/
+
+section IntervalLocal
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [SecondCountableTopology E] [MeasurableSpace E] [BorelSpace E]
+
+/-- Restrict a time scale `T` to the closed interval `[a, b]` (`a ∈ T`, `a ≤ b`). -/
+def restrictIcc (T : TimeScale) {a b : ℝ} (ha : a ∈ T) (hab : a ≤ b) : TimeScale :=
+  ⟨(T : Set ℝ) ∩ Icc a b, T.isClosed.inter isClosed_Icc, ⟨a, ha, le_rfl, hab⟩⟩
+
+theorem coe_restrictIcc (T : TimeScale) {a b : ℝ} (ha : a ∈ T) (hab : a ≤ b) :
+    (T.restrictIcc ha hab : Set ℝ) = (T : Set ℝ) ∩ Icc a b :=
+  rfl
+
+theorem sigma_restrictIcc_eq (T : TimeScale) {a b t : ℝ} (ha : a ∈ T) (hb : b ∈ T) (hab : a ≤ b)
+    (ht : t ∈ (T : Set ℝ) ∩ Ico a b) :
+    (T.restrictIcc ha hab).σ t = T.σ t := by
+  let T' := T.restrictIcc ha hab
+  have hb' : b ∈ T' := ⟨hb, hab, le_rfl⟩
+  have hex' : ∃ s ∈ T', t < s := ⟨b, hb', ht.2.2⟩
+  have hex : ∃ s ∈ T, t < s := ⟨b, hb, ht.2.2⟩
+  apply le_antisymm
+  · rcases eq_or_lt_of_le (T.sigma_le_of_lt hb ht.2.2) with hσb | hσb
+    · rw [hσb]
+      exact T'.sigma_le_of_lt hb' ht.2.2
+    · refine le_of_forall_pos_le_add fun ε hε ↦ ?_
+      have hlt : sInf {s : ℝ | s ∈ T ∧ t < s} < min (T.σ t + ε) b := by
+        rw [← T.sigma_eq_sInf hex]
+        exact lt_min (by linarith) hσb
+      obtain ⟨s, ⟨hsT, hts⟩, hsmin⟩ :=
+        exists_lt_of_csInf_lt (⟨b, hb, ht.2.2⟩ : Set.Nonempty {s : ℝ | s ∈ T ∧ t < s}) hlt
+      have hs' : s ∈ T' := ⟨hsT, ht.2.1.trans hts.le, (lt_of_lt_of_le hsmin (min_le_right _ _)).le⟩
+      exact (T'.sigma_le_of_lt hs' hts).trans (le_of_lt (lt_of_lt_of_le hsmin (min_le_left _ _)))
+  · rw [T.sigma_eq_sInf hex, T'.sigma_eq_sInf hex']
+    refine le_csInf hex' ?_
+    rintro s ⟨hs', hts⟩
+    exact csInf_le ⟨t, fun _ hu ↦ le_of_lt hu.2⟩ ⟨hs'.1, hts⟩
+
+theorem deltaMeasure_restrict_Ico_restrictIcc (T : TimeScale) {a b : ℝ} (ha : a ∈ T) (hb : b ∈ T)
+    (hab : a ≤ b) :
+    (T.restrictIcc ha hab).deltaMeasure.restrict (Ico a b) = T.deltaMeasure.restrict (Ico a b) := by
+  let T' := T.restrictIcc ha hab
+  ext s hs
+  rw [Measure.restrict_apply hs, Measure.restrict_apply hs]
+  simp only [deltaMeasure, FunLike.coe_add, Pi.add_apply,
+    Measure.restrict_apply (hs.inter measurableSet_Ico),
+    Measure.sum_apply _ (hs.inter measurableSet_Ico)]
+  congr 1
+  · congr 1
+    ext x
+    simp only [mem_inter_iff, coe_restrictIcc, mem_Ico, mem_Icc]
+    exact ⟨fun ⟨h1, h2⟩ ↦ ⟨h1, h2.1⟩, fun ⟨h1, h2⟩ ↦ ⟨h1, h2, h1.2.1, h1.2.2.le⟩⟩
+  · refine tsum_eq_tsum_of_ne_zero_bij (fun t ↦ ⟨(t.1 : ℝ), ?_⟩) ?_ ?_ ?_
+    · have hne : (t.1 : ℝ) ∈ s ∩ Ico a b := by
+        by_contra hnot
+        apply t.2
+        simp [Measure.dirac_apply' _ (hs.inter measurableSet_Ico), hnot]
+      have htIco : (t.1 : ℝ) ∈ (T : Set ℝ) ∩ Ico a b := ⟨t.1.2.mem, hne.2⟩
+      have hσ : T'.σ (t.1 : ℝ) = T.σ (t.1 : ℝ) := T.sigma_restrictIcc_eq ha hb hab htIco
+      exact ⟨⟨htIco.1, Ico_subset_Icc_self hne.2⟩, hσ.symm ▸ t.1.2.lt_sigma⟩
+    · intro x y hxy
+      apply Subtype.ext
+      apply Subtype.ext
+      exact congrArg (fun z : T'.rightScatteredSet ↦ (z : ℝ)) hxy
+    · intro u hu
+      have hne : (u : ℝ) ∈ s ∩ Ico a b := by
+        by_contra hnot
+        apply hu
+        simp [Measure.dirac_apply' _ (hs.inter measurableSet_Ico), hnot]
+      have huIco : (u : ℝ) ∈ (T : Set ℝ) ∩ Ico a b := ⟨u.2.mem.1, hne.2⟩
+      have hσ : T'.σ (u : ℝ) = T.σ (u : ℝ) := T.sigma_restrictIcc_eq ha hb hab huIco
+      have huT : (u : ℝ) ∈ T.rightScatteredSet := ⟨huIco.1, hσ ▸ u.2.lt_sigma⟩
+      refine ⟨⟨⟨(u : ℝ), huT⟩, ?_⟩, Subtype.ext rfl⟩
+      have hμ : T'.μ (u : ℝ) = T.μ (u : ℝ) := by unfold TimeScale.μ; rw [hσ]
+      change (ENNReal.ofReal (T.μ (u : ℝ)) • Measure.dirac (u : ℝ)) (s ∩ Ico a b) ≠ 0
+      rw [← hμ]
+      exact hu
+    · intro t
+      have hne : (t.1 : ℝ) ∈ s ∩ Ico a b := by
+        by_contra hnot
+        apply t.2
+        simp [Measure.dirac_apply' _ (hs.inter measurableSet_Ico), hnot]
+      have hσ : T'.σ (t.1 : ℝ) = T.σ (t.1 : ℝ) :=
+        T.sigma_restrictIcc_eq ha hb hab ⟨t.1.2.mem, hne.2⟩
+      have hμ : T'.μ (t.1 : ℝ) = T.μ (t.1 : ℝ) := by unfold TimeScale.μ; rw [hσ]
+      change (ENNReal.ofReal (T'.μ (t.1 : ℝ)) • Measure.dirac (t.1 : ℝ)) (s ∩ Ico a b) =
+        (ENNReal.ofReal (T.μ (t.1 : ℝ)) • Measure.dirac (t.1 : ℝ)) (s ∩ Ico a b)
+      rw [hμ]
+
+omit [SecondCountableTopology E] [MeasurableSpace E] [BorelSpace E] in
+theorem deltaIntegral_restrictIcc_eq (T : TimeScale) {f : ℝ → E} {a b : ℝ} (ha : a ∈ T)
+    (hb : b ∈ T) (hab : a ≤ b) :
+    (T.restrictIcc ha hab).deltaIntegral f a b = T.deltaIntegral f a b := by
+  rw [(T.restrictIcc ha hab).deltaIntegral_of_le f hab, T.deltaIntegral_of_le f hab,
+    T.deltaMeasure_restrict_Ico_restrictIcc ha hb hab]
+
+omit [NormedSpace ℝ E] [SecondCountableTopology E] [MeasurableSpace E] [BorelSpace E] in
+/-- A function that is pointwise rd-continuous on `T ∩ [a, b)` with a left limit at `b` (when `b`
+is left-dense) agrees on `T ∩ [a, b)` with a function that is globally rd-continuous on the
+restricted time scale `T ∩ [a, b]`. -/
+private theorem exists_isRdContinuous_restrictIcc (T : TimeScale) {f : ℝ → E} {a b : ℝ}
+    (ha : a ∈ T) (hb : b ∈ T) (hab : a ≤ b)
+    (hf : ∀ t ∈ (T : Set ℝ) ∩ Ico a b, T.IsRdContinuousAt f t)
+    (hf_left : T.IsLeftDense b → ∃ l, Tendsto f (𝓝[(T : Set ℝ) ∩ Iio b] b) (𝓝 l)) :
+    ∃ g : ℝ → E, (T.restrictIcc ha hab).IsRdContinuous g ∧
+      ∀ t ∈ (T : Set ℝ) ∩ Ico a b, g t = f t := by
+  classical
+  let T' := T.restrictIcc ha hab
+  let g : ℝ → E := fun x ↦
+    if x = b then
+      if h : T.IsLeftDense b then (hf_left h).choose else f b
+    else f x
+  have hg_eq : ∀ t, t < b → g t = f t := fun t htb ↦ by simp [g, ne_of_lt htb]
+  have hld_sub : ∀ {t : ℝ}, T'.IsLeftDense t → T.IsLeftDense t := by
+    intro t hld'
+    rw [T.isLeftDense_iff hld'.mem.1]
+    intro ε hε
+    obtain ⟨s, hs', h1, h2⟩ := (T'.isLeftDense_iff hld'.mem).mp hld' ε hε
+    exact ⟨s, hs'.1, h1, h2⟩
+  refine ⟨g, ⟨?_, ?_⟩, fun t ht ↦ hg_eq t ht.2.2⟩
+  · intro t ht hσ'
+    rcases eq_or_lt_of_le ht.2.2 with rfl | htb
+    · by_cases hld' : T'.IsLeftDense t
+      · have hld : T.IsLeftDense t := hld_sub hld'
+        set L := (hf_left hld).choose
+        have hL : Tendsto f (𝓝[(T : Set ℝ) ∩ Iio t] t) (𝓝 L) := (hf_left hld).choose_spec
+        have hgt : g t = L := by simp [g, hld, L]
+        rw [Metric.continuousWithinAt_iff, hgt]
+        intro ε hε
+        have hev := (Metric.tendsto_nhds.mp hL) ε hε
+        rw [eventually_nhdsWithin_iff, Metric.eventually_nhds_iff] at hev
+        obtain ⟨δ, hδ, hball⟩ := hev
+        refine ⟨δ, hδ, fun s hs' hsdist ↦ ?_⟩
+        rcases eq_or_lt_of_le hs'.2.2 with rfl | hst
+        · simpa [hgt] using hε
+        · rw [hg_eq s hst]
+          exact hball hsdist ⟨hs'.1, hst⟩
+      · have hnotrd' : ¬T'.IsRightDense t := fun hrd' ↦ by
+          obtain ⟨s, hs', hts⟩ := hrd'.exists_gt
+          exact not_lt_of_ge hs'.2.2 hts
+        have hev : ∀ᶠ s in 𝓝[(T' : Set ℝ)] t, s = t := by
+          filter_upwards [T'.eventually_le_of_not_isRightDense ht hnotrd',
+            T'.eventually_ge_of_not_isLeftDense ht hld'] with s h1 h2
+          exact le_antisymm h1 h2
+        exact tendsto_const_nhds.congr' (hev.mono fun s hs ↦ by rw [hs])
+    · have hσ : T.σ t = t := by
+        rw [← T.sigma_restrictIcc_eq ha hb hab ⟨ht.1, ht.2.1, htb⟩, hσ']
+      have hcont : ContinuousWithinAt f (T' : Set ℝ) t :=
+        ((hf t ⟨ht.1, ht.2.1, htb⟩).continuousWithinAt_of_sigma_eq hσ).mono (fun _ h ↦ h.1)
+      refine hcont.congr_of_eventuallyEq ?_ (hg_eq t htb)
+      filter_upwards [nhdsWithin_le_nhds (Iio_mem_nhds htb)] with s hsb
+      exact hg_eq s hsb
+  · intro t hld'
+    have hld : T.IsLeftDense t := hld_sub hld'
+    have hsub : (T' : Set ℝ) ∩ Iio t ⊆ (T : Set ℝ) ∩ Iio t :=
+      Set.inter_subset_inter_left _ (fun _ h ↦ h.1)
+    rcases eq_or_lt_of_le hld'.mem.2.2 with rfl | htb
+    · obtain ⟨L, hL⟩ := hf_left hld
+      refine ⟨L, (hL.mono_left (nhdsWithin_mono t hsub)).congr' ?_⟩
+      filter_upwards [self_mem_nhdsWithin] with s hs
+      exact (hg_eq s hs.2).symm
+    · obtain ⟨L, hL⟩ := (hf t ⟨hld'.mem.1, hld'.mem.2.1, htb⟩).exists_left_limit hld
+      refine ⟨L, (hL.mono_left (nhdsWithin_mono t hsub)).congr' ?_⟩
+      filter_upwards [self_mem_nhdsWithin] with s hs
+      exact (hg_eq s (hs.2.trans htb)).symm
+
+/-- **Interval-local monotonicity of `Δ`-integrals**: if `f, g` are pointwise rd-continuous on
+`T ∩ [a, b]` (`a ≤ b` in `T`) and `f ≤ g` on `T ∩ [a, b)`, then `∫_a^b f Δt ≤ ∫_a^b g Δt`. -/
+theorem deltaIntegral_mono_on (T : TimeScale) {f g : ℝ → ℝ} {a b : ℝ} (ha : a ∈ T) (hb : b ∈ T)
+    (hab : a ≤ b)
+    (hf : ∀ t ∈ (T : Set ℝ) ∩ Icc a b, T.IsRdContinuousAt f t)
+    (hg : ∀ t ∈ (T : Set ℝ) ∩ Icc a b, T.IsRdContinuousAt g t)
+    (hle : ∀ t ∈ (T : Set ℝ) ∩ Ico a b, f t ≤ g t) :
+    T.deltaIntegral f a b ≤ T.deltaIntegral g a b := by
+  let T' := T.restrictIcc ha hab
+  have ha' : a ∈ T' := ⟨ha, le_rfl, hab⟩
+  have hb' : b ∈ T' := ⟨hb, hab, le_rfl⟩
+  obtain ⟨f1, hf1rd, hf1eq⟩ := T.exists_isRdContinuous_restrictIcc ha hb hab
+    (fun t ht ↦ hf t ⟨ht.1, Ico_subset_Icc_self ht.2⟩)
+    (fun hld ↦ (hf b ⟨hb, hab, le_rfl⟩).exists_left_limit hld)
+  obtain ⟨g1, hg1rd, hg1eq⟩ := T.exists_isRdContinuous_restrictIcc ha hb hab
+    (fun t ht ↦ hg t ⟨ht.1, Ico_subset_Icc_self ht.2⟩)
+    (fun hld ↦ (hg b ⟨hb, hab, le_rfl⟩).exists_left_limit hld)
+  have hf_eq : T.deltaIntegral f a b = T'.deltaIntegral f1 a b := by
+    rw [← T.deltaIntegral_restrictIcc_eq ha hb hab]
+    exact T'.deltaIntegral_congr_Ico fun t ht ↦ by
+      rw [min_eq_left hab, max_eq_right hab] at ht
+      exact (hf1eq t ⟨ht.1.1, ht.2⟩).symm
+  have hg_eq : T.deltaIntegral g a b = T'.deltaIntegral g1 a b := by
+    rw [← T.deltaIntegral_restrictIcc_eq ha hb hab]
+    exact T'.deltaIntegral_congr_Ico fun t ht ↦ by
+      rw [min_eq_left hab, max_eq_right hab] at ht
+      exact (hg1eq t ⟨ht.1.1, ht.2⟩).symm
+  rw [hf_eq, hg_eq]
+  refine T'.deltaIntegral_mono hf1rd hg1rd ha' hb' hab fun t ht ↦ ?_
+  rw [hf1eq t ⟨ht.1.1, ht.2⟩, hg1eq t ⟨ht.1.1, ht.2⟩]
+  exact hle t ⟨ht.1.1, ht.2⟩
+
+/-- **Interval-local Fundamental Theorem of Calculus, Part II**: if `f` is pointwise rd-continuous
+on `T ∩ [a, b]`, `F^Δ = f` on `T ∩ [a, b)`, and `F` is continuous within `T` at `b` whenever `b`
+is left-dense, then `∫_a^b f(t) Δt = F(b) - F(a)`. -/
+theorem deltaIntegral_eq_sub_of_hasDeltaDerivAt_on [CompleteSpace E] (T : TimeScale)
+    {F f : ℝ → E} {a b : ℝ} (ha : a ∈ T) (hb : b ∈ T) (hab : a ≤ b)
+    (hf : ∀ t ∈ (T : Set ℝ) ∩ Icc a b, T.IsRdContinuousAt f t)
+    (hF : ∀ t ∈ (T : Set ℝ) ∩ Ico a b, T.HasDeltaDerivAt F (f t) t)
+    (hcont_b : T.IsLeftDense b → ContinuousWithinAt F (T : Set ℝ) b) :
+    T.deltaIntegral f a b = F b - F a := by
+  let T' := T.restrictIcc ha hab
+  have ha' : a ∈ T' := ⟨ha, le_rfl, hab⟩
+  have hb' : b ∈ T' := ⟨hb, hab, le_rfl⟩
+  obtain ⟨f1, hf1rd, hf1eq⟩ := T.exists_isRdContinuous_restrictIcc ha hb hab
+    (fun t ht ↦ hf t ⟨ht.1, Ico_subset_Icc_self ht.2⟩)
+    (fun hld ↦ (hf b ⟨hb, hab, le_rfl⟩).exists_left_limit hld)
+  let G : ℝ → E := fun u ↦ T'.deltaIntegral f1 a u
+  have hnorm : ‖(G b - F b) - (G a - F a)‖ ≤ 0 * (b - a) := by
+    refine T'.norm_sub_le_of_hasDeltaDerivAt (f := fun u ↦ G u - F u) ha' hb' hab ?_ ?_
+    · intro t ht hat htb
+      have hG : T'.HasDeltaDerivAt G (f1 t) t := T'.hasDeltaDerivAt_deltaIntegral hf1rd ha' ht
+      have hFt : T'.HasDeltaDerivAt F (f t) t := by
+        have hT := hF t ⟨ht.1, hat, htb⟩
+        have hσ : T'.σ t = T.σ t := T.sigma_restrictIcc_eq ha hb hab ⟨ht.1, hat, htb⟩
+        intro ε hε
+        filter_upwards [(hT ε hε).filter_mono
+          (nhdsWithin_mono t (show (T' : Set ℝ) ⊆ (T : Set ℝ) from fun _ h ↦ h.1))] with s hs
+        rwa [hσ]
+      refine ⟨0, ?_, by simp⟩
+      rw [hf1eq t ⟨ht.1, hat, htb⟩] at hG
+      simpa only [sub_self] using hG.sub hFt
+    · intro hld'
+      have hld : T.IsLeftDense b := by
+        rw [T.isLeftDense_iff hb]
+        intro ε hε
+        obtain ⟨s, hs', h1, h2⟩ := (T'.isLeftDense_iff hb').mp hld' ε hε
+        exact ⟨s, hs'.1, h1, h2⟩
+      have hGc : ContinuousWithinAt G (T' : Set ℝ) b :=
+        (T'.hasDeltaDerivAt_deltaIntegral hf1rd ha' hb').continuousWithinAt hb'
+      have hFc : ContinuousWithinAt F (T' : Set ℝ) b :=
+        (hcont_b hld).mono (fun _ h ↦ h.1)
+      exact hGc.sub hFc
+  rw [zero_mul] at hnorm
+  have heq : (G b - F b) - (G a - F a) = 0 :=
+    norm_eq_zero.mp (le_antisymm hnorm (norm_nonneg _))
+  have hGa : G a = 0 := T'.deltaIntegral_self f1 a
+  have hGb : G b = T.deltaIntegral f a b := by
+    change T'.deltaIntegral f1 a b = T.deltaIntegral f a b
+    rw [← T.deltaIntegral_restrictIcc_eq ha hb hab]
+    exact T'.deltaIntegral_congr_Ico fun t ht ↦ by
+      rw [min_eq_left hab, max_eq_right hab] at ht
+      exact hf1eq t ⟨ht.1.1, ht.2⟩
+  rw [hGa, hGb, zero_sub] at heq
+  exact eq_sub_of_add_eq (by rw [← sub_eq_zero]; convert heq using 1; abel)
+
+/-- **Interval-local monotonicity from nonnegative `Δ`-derivative**: if `f'` is pointwise
+rd-continuous on `T ∩ [a, b]`, `f^Δ = f'` and `0 ≤ f'` on `T ∩ [a, b)`, and `f` is continuous
+within `T` at `b` whenever `b` is left-dense, then `f` is nondecreasing on `T ∩ [a, b]`. -/
+theorem monotoneOn_Icc_of_deltaDeriv_nonneg (T : TimeScale) {f f' : ℝ → ℝ} {a b : ℝ}
+    (hf' : ∀ t ∈ (T : Set ℝ) ∩ Icc a b, T.IsRdContinuousAt f' t)
+    (hderiv : ∀ t ∈ (T : Set ℝ) ∩ Ico a b, T.HasDeltaDerivAt f (f' t) t)
+    (hcont_b : T.IsLeftDense b → ContinuousWithinAt f (T : Set ℝ) b)
+    (hnonneg : ∀ t ∈ (T : Set ℝ) ∩ Ico a b, 0 ≤ f' t) :
+    MonotoneOn f ((T : Set ℝ) ∩ Icc a b) := by
+  intro x hx y hy hxy
+  have hsub_Icc : (T : Set ℝ) ∩ Icc x y ⊆ (T : Set ℝ) ∩ Icc a b := fun t ht ↦
+    ⟨ht.1, hx.2.1.trans ht.2.1, ht.2.2.trans hy.2.2⟩
+  have hsub_Ico : (T : Set ℝ) ∩ Ico x y ⊆ (T : Set ℝ) ∩ Ico a b := fun t ht ↦
+    ⟨ht.1, hx.2.1.trans ht.2.1, lt_of_lt_of_le ht.2.2 hy.2.2⟩
+  have hcont_y : T.IsLeftDense y → ContinuousWithinAt f (T : Set ℝ) y := by
+    intro hld
+    rcases eq_or_lt_of_le hy.2.2 with rfl | hyb
+    · exact hcont_b hld
+    · exact (hderiv y ⟨hy.1, hy.2.1, hyb⟩).continuousWithinAt hy.1
+  have hftc := T.deltaIntegral_eq_sub_of_hasDeltaDerivAt_on hx.1 hy.1 hxy
+    (fun t ht ↦ hf' t (hsub_Icc ht)) (fun t ht ↦ hderiv t (hsub_Ico ht)) hcont_y
+  have hmono := T.deltaIntegral_mono_on hx.1 hy.1 hxy
+    (fun t _ ↦ T.isRdContinuousAt_const (0 : ℝ) t)
+    (fun t ht ↦ hf' t (hsub_Icc ht))
+    (fun t ht ↦ hnonneg t (hsub_Ico ht))
+  rw [T.deltaIntegral_const hx.1 hy.1 (0 : ℝ), smul_zero, hftc] at hmono
+  linarith
+
+end IntervalLocal
 
 /-! ### Specializations to `T = ℝ` and `T = ℤ` -/
 

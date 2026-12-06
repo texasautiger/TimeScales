@@ -17,17 +17,21 @@ $L_2 y = y^{\ddelta\ddelta} + p(t) y^\ddelta + q(t) y$, and $y$ solves $L_2 y = 
 exists on $\T^\kappa$, $y^{\ddelta\ddelta}$ exists on $\T^{\kappa^2}$ and $L_2 y = f$ there.
 \end{definition}
 
-\begin{theorem}[Twice-truncated time scale]
+\begin{theorem}[Twice-truncated time scale and $\T^{\kappa^2}$]
 \label{thm:kappa2_eq_kappaN}
-\lean{TimeScale.kappa2_eq_kappaN}
-\uses{def:L2}
+\lean{TimeScale.kappa2_subset_kappaN_two, TimeScale.kappa2_eq_kappaN_two_iff, TimeScale.kappa2_eq_kappaN_two_of_kappa_eq_self}
+\uses{def:L2, def:higher_delta_deriv}
 \leanok
-The two descriptions of $\T^{\kappa^2}$ agree: the points of $\T^\kappa$ whose forward jump
-lies in $\T^\kappa$ are exactly $\T^{\kappa^2}$ as defined using iterated forward shifts.
+The strict forward-shift domain $\{t \in \Tk : \sigma(t) \in \Tk\}$ used for $\T$-based second
+derivatives in Chapters~3--4 is always contained in the inductively defined $\T^{\kappa^2} = (\Tk)^\kappa$,
+with equality precisely when $\T$ has no left-dense point whose forward jump leaves $\Tk$
+(in particular whenever $\Tk = \T$ or $\rho(\max\T)$ is not left-dense).
 \end{theorem}
 \begin{proof}
 \leanok
-Check the two forward shifts at indices $0$ and $1$.
+Compare the maximum of $\Tk$ with $\T \setminus \Tk$: a point $t \in \T^{\kappa^2}$ fails
+$\sigma(t) \in \Tk$ if and only if $t$ is a left-dense maximum of $\Tk$ followed by a
+left-scattered maximum of $\T$.
 \end{proof}
 
 \begin{definition}[Regressive equation, Definition 3.3]

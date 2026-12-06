@@ -107,13 +107,19 @@ Each entry names the Lean declaration that carries the decision.
    (`|h_k(t, s)| ≤ |t - s|^k` and local Lipschitz bounds in each variable, hence continuity
    of `h_k(t, ·)`) are in `TimeScales/TaylorMonomials.lean`.
 
-12. **Theorems 1.119–1.120, endpoint ratio bounds.** The interval estimates in
-    `TimeScales/Limits.lean` quantify the derivative-ratio bounds only over
-    `T ∩ [s, t)` for points `s < t` approaching the endpoint. The direct finite-left and
-    `atTop` corollaries derive these bounds from ordinary filter convergence, avoiding a
-    condition on points beyond a finite endpoint. The current Lean statements still assume
-    rd-continuity, delta differentiability, and the sign of `g'` globally on `T^κ`; the
-    book's neighborhood-local hypotheses are therefore not fully reflected.
+12. **Theorems 1.119–1.120, neighborhood-local hypotheses and `liminf`/`limsup`.**
+    `TimeScales/Limits.lean` formalizes both Theorem 1.119 (zero-over-zero, including the
+    explicit `EReal` `liminf`/`limsup` sandwich `TimeScale.lhopital_zero_zero_liminf_limsup_leftLimit`
+    and `TimeScale.lhopital_zero_zero_liminf_limsup_atTop` for either sign `g' < 0` or `0 < g'`)
+    and Theorem 1.120 (infinity form) under neighborhood-local hypotheses: `Δ`-differentiability
+    of `f, g`, pointwise rd-continuity (`TimeScale.IsRdContinuousAt`) of `f', g'`, and the sign
+    condition on `g'` are assumed only eventually along `T.leftLimitFilter t₀` (i.e., on some
+    left neighborhood `L_ε(t₀)`) or along `T.atTopFilter` (i.e., on some `T ∩ Ioi M`). The
+    interval estimates use interval-local FTC and monotonicity helpers
+    (`TimeScale.deltaIntegral_eq_sub_of_hasDeltaDerivAt_on`, `TimeScale.deltaIntegral_mono_on`,
+    `TimeScale.monotoneOn_Icc_of_deltaDeriv_nonneg`) on compact subintervals `[s, t] ∩ T`, and
+    positivity `g > 0` in Theorem 1.119 (for `g' < 0`) is deduced automatically from `g → 0`
+    and `g' < 0` rather than assumed separately.
 
 ## Other formalization choices
 
@@ -124,10 +130,24 @@ Each entry names the Lean declaration that carries the decision.
   `T^κ` has at most one point). Theorems 3.24 and 3.32 are proved by writing
   `cosh_{q/(1+μp)} e_p`, `sinh_{q/(1+μp)} e_p` (and the trigonometric analogues) as combinations
   of `e_{p±q}` (`e_{p±iq}`), using `p ⊕ ±q/(1+μp) = p ± q`, and then reusing Theorem 3.16.
-- **`T^{κ²}`** is `{t ∈ T^κ | σ(t) ∈ T^κ}` (`TimeScale.SecondOrder.kappa2`). For `T` unbounded above,
-  `T^{κ²} = T^κ = T`. At a point of `T^κ ∖ T^{κ²}` (e.g. `t = 1` in `[0, 1] ∪ {2}`) the equation
-  places no constraint on `y^Δ`, so Theorem 3.4 and Abel's theorems (3.10, 3.13, 3.14) take
-  `t₀ ∈ T^{κ²}` rather than the book's `t₀ ∈ T^κ`.
+- **`T^{κ²}` vs. `TimeScale.kappaN T 2` (Definition 1.27).** Bohner & Peterson's inductive
+  truncation `T^{κ^{n+1}} = (T^{κ^n})^κ` is formalized in `TimeScales/Taylor.lean` via the
+  set-level truncation operator `TimeScale.truncate` as `TimeScale.kappaN T n`, with higher
+  derivatives `TimeScale.iterDeltaDeriv` taken on the restricted time scales `T^{κ^k}`
+  (`TimeScale.kappaScale`). In Chapters 3–4, second derivatives in `IsTwiceDeltaDiff`, `IsInD`,
+  `L2`, `L`, `IsSolutionSigma`, and boundary operators (`endBC`) are evaluated on `T` itself
+  (and involve `x^Δ(σ(t))` or `x(σ(t))`), so Chapters 3–4 retain the strict shift set
+  `TimeScale.kappa2 T = {t ∈ T^κ | σ(t) ∈ T^κ}` (`TimeScale.SecondOrder.kappa2`). Always
+  `kappa2 T ⊆ kappaN T 2` (`TimeScale.kappa2_subset_kappaN_two`), and equality holds if and
+  only if `T` has no left-dense point whose forward jump leaves `T^κ`
+  (`TimeScale.kappa2_eq_kappaN_two_iff`, e.g. whenever `T^κ = T` or `ρ(max T)` is not
+  left-dense). On a mixed scale such as `T = [0, 1] ∪ {2}`, `1 ∈ kappaN T 2 = [0, 1]` while
+  `1 ∉ kappa2 T = [0, 1)`: at `t = 1`, `σ_T(1) = 2 ∉ T^κ`, and evaluating `L x(1) =
+  (p x^Δ)^{Δ_{T^κ}}(1) + q(1) x(σ_T(1)) = 0` would contradict global IVP existence (Theorem 4.5,
+  e.g. `x'' + x = 0`, `x(0) = 1`, `x'(0) = 0`), while `endBC` evaluates `x^Δ(σ_T(1)) = x^Δ(2)`
+  outside `T^κ`. For `T` unbounded above, `kappa2 T = kappaN T 2 = T^κ = T`. At a point of
+  `T^κ ∖ kappa2 T` the Chapters 3–4 equations place no constraint on `y^Δ`, so Theorem 3.4 and
+  Abel's theorems (3.10, 3.13, 3.14) take `t₀ ∈ kappa2 T` rather than the book's `t₀ ∈ T^κ`.
 - **Theorem 3.4** is proved in its uniqueness form only (`TimeScale.SecondOrder.IsSolution.eq_of_initial`).
   The book derives it from Corollary 5.90 (Chapter 5); existence is deferred.
 - **Scalars.** All functions are `ℂ`-valued, as in TimeScales' `deltaExp`; the book's real
@@ -140,8 +160,8 @@ Each entry names the Lean declaration that carries the decision.
   uses. Theorem 3.99 assumes `ShiftHyp` (the transform exists and `x e_{⊖z}`,
   `x^Δ e_{⊖z}` tend to `0`); it is proved, as in the book, by transforming the second order
   equation that `e_α sin_r` etc. satisfy.
-- **Definition 3.77** expresses `T^{κⁿ}` by requiring `t ∈ T` and `σ^[k] t ∈ T^κ` for `k < n`,
-  as in `TimeScale.kappaN`.
+- **Definition 3.77** (`TimeScale.SecondOrder.CanBeAnnihilated`) quantifies over the inductive
+  truncated domain `t ∈ TimeScale.kappaN T n` matching Bohner & Peterson Definition 1.27.
 - **Taylor monomials** `h_k` (§1.6) are defined for complex-valued functions in
   `TimeScale.taylorMono`; `TimeScale.hPoly` gives the real-valued version.
 

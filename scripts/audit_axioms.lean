@@ -42,6 +42,7 @@ import TimeScales
 #print axioms TimeScale.isRightDense_qClosure_zero
 
 -- Chapter 1.4: Regulated and rd-Continuous Functions
+#print axioms TimeScale.IsRdContinuousAt
 #print axioms TimeScale.isRdContinuous_mu
 #print axioms TimeScale.isRdContinuous_sigma
 #print axioms TimeScale.IsRdContinuous.sigmaComp
@@ -53,6 +54,9 @@ import TimeScales
 #print axioms TimeScale.IsRdContinuous.integrableOn_Ico
 #print axioms TimeScale.hasDeltaDerivAt_deltaIntegral
 #print axioms TimeScale.deltaIntegral_eq_sub_of_hasDeltaDerivAt
+#print axioms TimeScale.deltaIntegral_mono_on
+#print axioms TimeScale.deltaIntegral_eq_sub_of_hasDeltaDerivAt_on
+#print axioms TimeScale.monotoneOn_Icc_of_deltaDeriv_nonneg
 #print axioms TimeScale.deltaIntegral_mul_deriv_sigma
 #print axioms TimeScale.deltaIntegral_mul_deriv
 #print axioms TimeScale.reals_deltaIntegral_eq_intervalIntegral
@@ -136,13 +140,18 @@ import TimeScales
 #print axioms TimeScale.eventually_mem_atTopFilter
 #print axioms TimeScale.atTopFilter_cofinal
 #print axioms TimeScale.intermediateValue
+#print axioms TimeScale.lhopital_zero_zero_lower
+#print axioms TimeScale.lhopital_zero_zero_upper
 #print axioms TimeScale.lhopital_zero_zero_sandwich
 #print axioms TimeScale.lhopital_zero_zero
+#print axioms TimeScale.lhopital_zero_zero_liminf_limsup_leftLimit
+#print axioms TimeScale.lhopital_zero_zero_liminf_limsup_atTop
 #print axioms TimeScale.lhopital_zero_zero_leftLimit
 #print axioms TimeScale.lhopital_zero_zero_atTop
+#print axioms TimeScale.lhopital_infty_lower
+#print axioms TimeScale.lhopital_infty_upper
 #print axioms TimeScale.lhopital_infty_sandwich
 #print axioms TimeScale.lhopital_infty
-#print axioms TimeScale.lhopital_infty_lower
 #print axioms TimeScale.lhopital_infty_atTop
 #print axioms TimeScale.lhopital_infty_atBot
 #print axioms TimeScale.lhopital_infty_leftLimit
@@ -152,12 +161,27 @@ import TimeScales
 #print axioms TimeScale.lhopital_infty_leftLimit_atBot
 #print axioms TimeScale.lhopital_infty_atTopFilter_atBot
 
--- Chapter 1.6: Higher derivatives and generalized Taylor polynomials
+-- Chapter 1.6 (Def. 1.27, Thm. 1.32, Lemmas 1.108–1.110, Thms. 1.111–1.113)
+#print axioms TimeScale.truncate
 #print axioms TimeScale.kappaN
-#print axioms TimeScale.kappa2_eq_kappaN
+#print axioms TimeScale.kappaScale
+#print axioms TimeScale.kappa2_subset_kappaN_two
+#print axioms TimeScale.kappa2_eq_kappaN_two_iff
+#print axioms TimeScale.kappa2_eq_kappaN_two_of_kappa_eq_self
 #print axioms TimeScale.mem_kappa2_of_le
 #print axioms TimeScale.eventually_mem_kappa
+#print axioms TimeScale.deltaDerivOn
+#print axioms TimeScale.sigmaCompOn
 #print axioms TimeScale.iterDeltaDeriv
+#print axioms TimeScale.IsDeltaDiffN
+#print axioms TimeScale.iterDeltaDeriv_two_eq_of_mem_kappa2
+#print axioms TimeScale.hasDeltaDerivAt_kappaScale_iterDeltaDeriv
+#print axioms TimeScale.Op
+#print axioms TimeScale.applyOp
+#print axioms TimeScale.leibnizWords
+#print axioms TimeScale.mem_leibnizWords
+#print axioms TimeScale.card_leibnizWords
+#print axioms TimeScale.iterDeltaDeriv_mul
 #print axioms TimeScale.gPoly
 #print axioms TimeScale.hPoly
 #print axioms TimeScale.isRdContinuous_gPoly
@@ -167,6 +191,13 @@ import TimeScales
 #print axioms TimeScale.hasDeltaDerivAt_leibniz_one
 #print axioms TimeScale.taylor_via_gPoly_one
 #print axioms TimeScale.taylor_via_hPoly_one
+#print axioms TimeScale.hasDeltaDerivAt_taylor_sum
+#print axioms TimeScale.gPoly_rho_iter_eq_zero
+#print axioms TimeScale.taylor_sum_rho_iter_eq_of_along
+#print axioms TimeScale.taylor_sum_rho_iter_eq
+#print axioms TimeScale.taylor_via_gPoly
+#print axioms TimeScale.hPoly_eq_neg_one_pow_mul_gPoly
+#print axioms TimeScale.taylor_via_hPoly
 
 -- Chapter 3
 #print axioms TimeScale.SecondOrder.annihilator_comm

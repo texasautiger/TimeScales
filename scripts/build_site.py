@@ -78,8 +78,8 @@ BP_MODULES = [
     ),
     (
         "TimeScales/Taylor.lean",
-        "§1.6",
-        "Higher-order delta derivatives, real generalized Taylor polynomials, derivative identities, and first-order Leibniz/Taylor formulas",
+        "§1.2, §1.6 (Def. 1.27, Thm. 1.32, Lemmas 1.108–1.110, Thms. 1.111–1.113)",
+        "Inductive truncated domains 𝕋^{κⁿ}, higher-order Δ-derivatives, n-th order Leibniz formula, generalized Taylor polynomials g_k / h_k, duality, and general-order Taylor formulas",
         "ch01_calculus",
     ),
     (
@@ -109,7 +109,7 @@ BP_MODULES = [
     (
         "TimeScales/Limits.lean",
         "§1.7 (Thms. 1.115, 1.119–1.120)",
-        "Intermediate Value Theorem and zero-over-zero and infinity forms of L'Hôpital's Rule",
+        "Intermediate Value Theorem and neighborhood-local L'Hôpital rules (including EReal liminf/limsup sandwich)",
         "ch01_calculus",
     ),
     (
