@@ -52,3 +52,59 @@ papers:
         number  = {04},
         pages   = {1--20}
       }
+
+  - id: AFTS-2026-002
+    title: "The Geometry of the Region of Uniform Exponential Stability for Linear Time Invariant Dynamic Equations on Time Scales"
+    authors:
+      - "Dylan Poulsen"
+      - "John M. Davis"
+      - "Ian A. Gravagne"
+    venue: "Dynamics of Continuous, Discrete and Impulsive Systems, Series A: Mathematical Analysis, Vol. 25, No. 3, pp. 159–173"
+    year: 2018
+    status: verified
+    paper_url: "https://online.watsci.org/abstract_pdf/2018v25/v25n3a-pdf/2.pdf"
+    repo_url: "https://github.com/drspoulsen/ues-geometry-lean"
+    commit: "40c67c072ba40c8847239ac5c108c31ab8201b10"
+    blueprint_url: "https://dylanpoulsen.com/ues-geometry-lean/blueprint/"
+    docs_url: "https://dylanpoulsen.com/ues-geometry-lean/docs/"
+    doi: "10.5281/zenodo.PENDING"
+    code_license: "Apache-2.0"
+    text_license: "CC-BY-4.0"
+    lean_version: "v4.36.0"
+    timescales_version: "0.2.0"
+    summary: >
+      Complete Lean 4 formalization of the osculating Hilger circle $H_{\delta(\mathbb{T})}$
+      at the origin for the regions of exponential stability $S(\mathbb{T})$ and uniform
+      exponential stability $\mathrm{US}(\mathbb{T})$, the mean-stationarity criterion
+      guaranteeing $H_\delta \cap \mathcal{R} \subseteq \mathrm{US}$, and all five
+      examples and counterexamples: the pulse scale $P[a, b]$ ($\delta = b^2/(a+b)$),
+      the non-periodic counterexample $\mathbb{T}_{1,2}^{\mathrm{n.p.}}$
+      ($-11/10 \in H_{5/3} \setminus \mathrm{US}$), the repeated Cantor ternary set
+      settling Doan et al.'s radius-$7$ conjecture ($\delta = 1/7$), the unbounded-graininess
+      counterexample ($\delta = 1$, $\mathbb{C}^- \cap \mathcal{R} \subseteq S$), and the
+      mean-stationary non-periodic Thue–Morse scale ($\delta = 5/3$, $K = 4/3$).
+    notes: >
+      All main theorems and all five examples/counterexamples verified cleanly with 0 sorrys
+      and standard axioms only (3,789 lines across 9 Lean modules, built on TimeScales v0.2.0).
+      Formalization clarified three subtle points: (1) whenever $\delta(\mathbb{T}) > 0$,
+      there exists $t \in \mathbb{T}$ with $\mu(t) > \delta/2$, so $z = -1/\mu(t) \in H_\delta$
+      is non-regressive (e.g. $z = -1 \in H_1$ on $\mathbb{Z}$); Theorems 5.1 and 5.3 are
+      therefore formalized with pointwise regressivity ($H_\delta \cap \mathcal{R} \subseteq S$
+      and $H_\delta \cap \mathcal{R} \subseteq \mathrm{US}$), while real eigenvalues hitting
+      $1 + \mu(u)z = 0$ unboundedly often lie directly in $S_R \subseteq S$; (2) formulating
+      $S_C$ with $\overline{\mathbb{R}}$-valued $\limsup$ avoids artificial coboundedness
+      hypotheses when cylinder averages diverge to $-\infty$; and (3) the local osculating-circle
+      exclusion (Theorem 5.2) requires only an upper graininess bound $\mu(t) \le \mu_{\max}$
+      (no positive lower bound $\mu_{\min} < \gamma$), and combining
+      $\mathrm{US} \cap \mathcal{R} \subseteq S$ with Theorem 5.2 proves that $H_\delta$ is also
+      the osculating circle to $\mathrm{US}(\mathbb{T})$ at the origin.
+    bibtex: |
+      @article{poulsen2018geometry,
+        author  = {Poulsen, Dylan and Davis, John M. and Gravagne, Ian A.},
+        title   = {The Geometry of the Region of Uniform Exponential Stability for Linear Time Invariant Dynamic Equations on Time Scales},
+        journal = {Dynamics of Continuous, Discrete and Impulsive Systems, Series A: Mathematical Analysis},
+        year    = {2018},
+        volume  = {25},
+        number  = {3},
+        pages   = {159--173}
+      }

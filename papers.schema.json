@@ -31,7 +31,7 @@
             "items": { "type": "string", "minLength": 2 }
           },
           "venue": { "type": "string" },
-          "year": { "type": "integer", "minimum": 2020 },
+          "year": { "type": "integer", "minimum": 1988 },
           "status": { "type": "string", "enum": ["verified", "in-review", "archived"] },
           "paper_url": { "type": "string", "pattern": "^https?://" },
           "repo_url": { "type": "string", "pattern": "^https://github\\.com/[^/]+/[^/]+/?$" },
