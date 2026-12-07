@@ -576,6 +576,74 @@ theorem accPt_of_mem_kappa_of_sigma_eq
 
 end Kappa
 
+/-! ### Restriction to a closed interval -/
+
+/-- Restrict a time scale `T` to the closed interval `[a, b]` (`a ∈ T`, `a ≤ b`). -/
+def restrictIcc (T : TimeScale) {a b : ℝ} (ha : a ∈ T) (hab : a ≤ b) : TimeScale :=
+  ⟨(T : Set ℝ) ∩ Icc a b, T.isClosed.inter isClosed_Icc, ⟨a, ha, le_rfl, hab⟩⟩
+
+theorem coe_restrictIcc (T : TimeScale) {a b : ℝ} (ha : a ∈ T) (hab : a ≤ b) :
+    (T.restrictIcc ha hab : Set ℝ) = (T : Set ℝ) ∩ Icc a b :=
+  rfl
+
+@[simp]
+theorem mem_restrictIcc_iff (T : TimeScale) {a b t : ℝ} (ha : a ∈ T) (hab : a ≤ b) :
+    t ∈ T.restrictIcc ha hab ↔ t ∈ T ∧ a ≤ t ∧ t ≤ b :=
+  Iff.rfl
+
+theorem sigma_restrictIcc_eq (T : TimeScale) {a b t : ℝ} (ha : a ∈ T) (hb : b ∈ T) (hab : a ≤ b)
+    (ht : t ∈ (T : Set ℝ) ∩ Ico a b) :
+    (T.restrictIcc ha hab).σ t = T.σ t := by
+  let T' := T.restrictIcc ha hab
+  have hb' : b ∈ T' := ⟨hb, hab, le_rfl⟩
+  have hex' : ∃ s ∈ T', t < s := ⟨b, hb', ht.2.2⟩
+  have hex : ∃ s ∈ T, t < s := ⟨b, hb, ht.2.2⟩
+  apply le_antisymm
+  · rcases eq_or_lt_of_le (T.sigma_le_of_lt hb ht.2.2) with hσb | hσb
+    · rw [hσb]
+      exact T'.sigma_le_of_lt hb' ht.2.2
+    · refine le_of_forall_pos_le_add fun ε hε ↦ ?_
+      have hlt : sInf {s : ℝ | s ∈ T ∧ t < s} < min (T.σ t + ε) b := by
+        rw [← T.sigma_eq_sInf hex]
+        exact lt_min (by linarith) hσb
+      obtain ⟨s, ⟨hsT, hts⟩, hsmin⟩ :=
+        exists_lt_of_csInf_lt (⟨b, hb, ht.2.2⟩ : Set.Nonempty {s : ℝ | s ∈ T ∧ t < s}) hlt
+      have hs' : s ∈ T' := ⟨hsT, ht.2.1.trans hts.le, (lt_of_lt_of_le hsmin (min_le_right _ _)).le⟩
+      exact (T'.sigma_le_of_lt hs' hts).trans (le_of_lt (lt_of_lt_of_le hsmin (min_le_left _ _)))
+  · rw [T.sigma_eq_sInf hex, T'.sigma_eq_sInf hex']
+    refine le_csInf hex' ?_
+    rintro s ⟨hs', hts⟩
+    exact csInf_le ⟨t, fun _ hu ↦ le_of_lt hu.2⟩ ⟨hs'.1, hts⟩
+
+theorem mu_restrictIcc_eq (T : TimeScale) {a b t : ℝ} (ha : a ∈ T) (hb : b ∈ T)
+    (hab : a ≤ b) (ht : t ∈ (T : Set ℝ) ∩ Ico a b) :
+    (T.restrictIcc ha hab).μ t = T.μ t := by
+  simp only [μ, T.sigma_restrictIcc_eq ha hb hab ht]
+
+/-- The right endpoint is fixed by the forward jump on the restriction. -/
+theorem sigma_restrictIcc_right (T : TimeScale) {a b : ℝ} (ha : a ∈ T)
+    (hb : b ∈ T) (hab : a ≤ b) : (T.restrictIcc ha hab).σ b = b := by
+  apply (T.restrictIcc ha hab).sigma_eq_self_of_isGreatest
+  exact ⟨⟨hb, hab, le_rfl⟩, fun _ hs ↦ hs.2.2⟩
+
+theorem mu_restrictIcc_right (T : TimeScale) {a b : ℝ} (ha : a ∈ T)
+    (hb : b ∈ T) (hab : a ≤ b) : (T.restrictIcc ha hab).μ b = 0 := by
+  simp [μ, T.sigma_restrictIcc_right ha hb hab]
+
+/-- The kappa set of a singleton restriction is empty. -/
+theorem kappa_restrictIcc_self (T : TimeScale) {a : ℝ} (ha : a ∈ T) :
+    (T.restrictIcc ha le_rfl).kappa = ∅ := by
+  apply Set.eq_empty_iff_forall_notMem.mpr
+  intro t ht
+  have hta : t = a := le_antisymm ht.1.2.2 ht.1.2.1
+  subst t
+  apply ht.2
+  constructor
+  · exact ⟨ht.1, fun _ hs ↦ hs.2.2⟩
+  · intro h
+    obtain ⟨s, hs, hsa⟩ := h.exists_lt
+    exact not_lt_of_ge hs.2.1 hsa
+
 /-! ### Countability of scattered points -/
 
 /-- The set of all right-scattered points of `T`. -/

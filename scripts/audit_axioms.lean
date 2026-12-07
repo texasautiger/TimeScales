@@ -12,6 +12,14 @@ import TimeScales
 #print axioms TimeScale.mu_nonneg
 #print axioms TimeScale.countable_rightScatteredSet
 #print axioms TimeScale.countable_leftScatteredSet
+#print axioms TimeScale.restrictIcc
+#print axioms TimeScale.coe_restrictIcc
+#print axioms TimeScale.mem_restrictIcc_iff
+#print axioms TimeScale.sigma_restrictIcc_eq
+#print axioms TimeScale.mu_restrictIcc_eq
+#print axioms TimeScale.sigma_restrictIcc_right
+#print axioms TimeScale.mu_restrictIcc_right
+#print axioms TimeScale.kappa_restrictIcc_self
 
 -- Chapter 1.1 (Thm. 1.7): Time Scale Induction Principle
 #print axioms TimeScale.induction_filter
@@ -46,6 +54,8 @@ import TimeScales
 #print axioms TimeScale.isRdContinuous_mu
 #print axioms TimeScale.isRdContinuous_sigma
 #print axioms TimeScale.IsRdContinuous.sigmaComp
+#print axioms TimeScale.IsRdContinuous.kappaScale
+#print axioms TimeScale.isRdContinuous_of_kappaScale
 #print axioms TimeScale.IsRegulated.exists_norm_le_on_Icc
 #print axioms TimeScale.IsRdContinuous.measurable_indicator
 
@@ -112,6 +122,21 @@ import TimeScales
 -- Chapter 2.3–2.4 & 6.1: Variation of Constants & Gronwall's Inequality
 #print axioms TimeScale.hasDeltaDerivAt_variationOfConstants
 #print axioms TimeScale.eq_variationOfConstants_of_hasDeltaDerivAt
+#print axioms TimeScale.variationOfConstantsBackward
+#print axioms TimeScale.variationOfConstantsBackward_eq
+#print axioms TimeScale.variationOfConstantsBackward_self
+#print axioms TimeScale.hasDeltaDerivAt_variationOfConstantsBackward
+#print axioms TimeScale.eq_variationOfConstantsBackward_of_hasDeltaDerivAt
+#print axioms TimeScale.isCrdDelta_variationOfConstantsBackward
+#print axioms TimeScale.variationOfConstantsBackwardReal
+#print axioms TimeScale.variationOfConstantsBackwardReal_eq
+#print axioms TimeScale.variationOfConstantsBackwardReal_self
+#print axioms TimeScale.hasDeltaDerivAt_variationOfConstantsBackwardReal
+#print axioms TimeScale.eq_variationOfConstantsBackwardReal_of_hasDeltaDerivAt
+#print axioms TimeScale.isCrdDelta_variationOfConstantsBackwardReal
+#print axioms TimeScale.deltaIntegral_deltaExpReal_const_sigma_le_one_div
+#print axioms TimeScale.IsRegressive.duhamel_nonneg
+#print axioms TimeScale.IsRegressive.bddAbove_duhamel
 #print axioms TimeScale.hasDeltaDerivAt_variationOfConstantsAdjoint
 #print axioms TimeScale.eq_variationOfConstantsAdjoint_of_hasDeltaDerivAt
 #print axioms TimeScale.L₁
@@ -165,6 +190,29 @@ import TimeScales
 #print axioms TimeScale.truncate
 #print axioms TimeScale.kappaN
 #print axioms TimeScale.kappaScale
+#print axioms TimeScale.IsCrdDelta
+#print axioms TimeScale.IsCrdDelta2
+#print axioms TimeScale.isCrdDelta_const
+#print axioms TimeScale.isCrdDelta2_const
+#print axioms TimeScale.IsCrdDelta.continuousOn
+#print axioms TimeScale.IsCrdDelta.isRdContinuous
+#print axioms TimeScale.IsCrdDelta.isRdContinuous_deltaDeriv
+#print axioms TimeScale.IsCrdDelta.exists_isRdContinuous_eqOn_Ico
+#print axioms TimeScale.IsCrdDelta.congr
+#print axioms TimeScale.IsCrdDelta.add
+#print axioms TimeScale.IsCrdDelta.sub
+#print axioms TimeScale.IsCrdDelta.neg
+#print axioms TimeScale.IsCrdDelta.const_smul
+#print axioms TimeScale.IsCrdDelta.const_mul
+#print axioms TimeScale.IsCrdDelta2.continuousOn
+#print axioms TimeScale.IsCrdDelta2.isRdContinuous
+#print axioms TimeScale.IsCrdDelta2.congr
+#print axioms TimeScale.IsCrdDelta2.add
+#print axioms TimeScale.IsCrdDelta2.sub
+#print axioms TimeScale.IsCrdDelta2.neg
+#print axioms TimeScale.IsCrdDelta2.const_smul
+#print axioms TimeScale.IsCrdDelta2.const_mul
+#print axioms TimeScale.IsCrdDelta2.isDeltaDiffN_two
 #print axioms TimeScale.kappa2_subset_kappaN_two
 #print axioms TimeScale.kappa2_eq_kappaN_two_iff
 #print axioms TimeScale.kappa2_eq_kappaN_two_of_kappa_eq_self

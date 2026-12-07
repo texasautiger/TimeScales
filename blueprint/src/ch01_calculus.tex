@@ -47,6 +47,14 @@ $\sigma(t) = t$ and $t < \sup\T$, \emph{left-scattered} if $\rho(t) < t$, and
 maximum of $\T$ if it is left-scattered, and equals $\T$ otherwise.
 \end{definition}
 
+\begin{definition}[Restriction to a compact interval]
+\label{def:restrict_icc}
+\uses{def:time_scale}
+\lean{TimeScale.restrictIcc, TimeScale.coe_restrictIcc}
+\leanok
+If $a \in \T$ and $a \le b$, the intersection $\T \cap [a,b]$ is a time scale.
+\end{definition}
+
 \begin{theorem}[Countability of scattered points]
 \label{thm:countable_scattered}
 \uses{def:classification}
@@ -208,6 +216,16 @@ and define $\T^{\kappa^n}$ inductively by $\T^{\kappa^0}=\T$ and
 $\T^{\kappa^{n+1}}=(\T^{\kappa^n})^\kappa$. Each nonempty $\T^{\kappa^n}$ is a closed time
 scale, and the $(n+1)$-st delta derivative $f^{\ddelta^{n+1}}$ is the $\ddelta$-derivative of
 $f^{\ddelta^n}$ taken with respect to $\T^{\kappa^n}$.
+\end{definition}
+
+\begin{definition}[Delta differentiability with rd-continuous derivatives]
+\label{def:crd_delta}
+\uses{def:higher_delta_deriv}
+\lean{TimeScale.IsCrdDelta, TimeScale.IsCrdDelta2}
+\leanok
+For functions into a real normed space, the first predicate requires delta differentiability
+on $\Tk$ and an rd-continuous derivative on the nonempty truncated time scale. The second
+also requires the first derivative to satisfy the same condition on that time scale.
 \end{definition}
 
 \begin{theorem}[$n$-th Order Leibniz Formula (Theorem~1.32)]

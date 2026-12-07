@@ -6,6 +6,7 @@ Authors: TimeScales Contributors
 module
 
 public import TimeScales.Exponential
+public import TimeScales.Taylor
 
 /-!
 # First-Order Linear Dynamic Equations and Variation of Constants
@@ -28,6 +29,15 @@ Applications* (Birkhäuser, 2001).
   - `TimeScale.eq_variationOfConstants_adjoint_of_hasDeltaDerivAt`: uniqueness of the IVP solution.
 * **Real-valued versions** (`hasDeltaDerivAt_variationOfConstantsReal`,
   `eq_variationOfConstantsReal_of_hasDeltaDerivAt`).
+* **Terminal-value formulas** `variationOfConstantsBackward` and
+  `variationOfConstantsBackwardReal`, together with existence and uniqueness.
+* **Exponential and Duhamel bounds**: a reciprocal-rate bound for the
+  constant-coefficient exponential kernel, and compact-interval boundedness
+  and nonnegativity of the Duhamel weight.
+  The terminal-value `IsCrdDelta` results additionally require jumps at points of
+  `T^{κ²}` to stay in `T^κ`. Without such a condition, truncation can turn a
+  right-scattered point into a right-dense endpoint where an rd-continuous
+  derivative has a jump.
 * **Gronwall's Inequality on Time Scales** (Theorem 6.4):
   - `TimeScale.gronwall`: if `y, f, p ∈ C_rd(T, ℝ)` with `p ≥ 0` on `T` and
     `y(t) ≤ f(t) + ∫_{t₀}^t p(τ) y(τ) Δτ` for `t ≥ t₀`, then
@@ -164,6 +174,57 @@ theorem eq_variationOfConstants_of_hasDeltaDerivAt (hp : T.IsRegressive p)
   have hwt₀ : w t₀ = 0 := by simp [w]
   rw [hwt₀, zero_mul] at hzero
   exact sub_eq_zero.mp hzero
+
+/-- Variation of constants with terminal data at `b`. -/
+noncomputable def variationOfConstantsBackward (p f : ℝ → ℂ) (b : ℝ) (y_b : ℂ)
+    (t : ℝ) : ℂ :=
+  T.deltaExp p t b * y_b -
+    T.deltaIntegral (fun s ↦ T.deltaExp p t (T.σ s) * f s) t b
+
+theorem variationOfConstantsBackward_eq (p f : ℝ → ℂ) (b : ℝ) (y_b : ℂ) (t : ℝ) :
+    T.variationOfConstantsBackward p f b y_b t = T.variationOfConstants p f b y_b t := by
+  unfold variationOfConstantsBackward variationOfConstants
+  rw [T.deltaIntegral_symm _ t b]
+  rfl
+
+@[simp]
+theorem variationOfConstantsBackward_self (p f : ℝ → ℂ) (b : ℝ) (y_b : ℂ) :
+    T.variationOfConstantsBackward p f b y_b b = y_b := by
+  simp [variationOfConstantsBackward]
+
+theorem hasDeltaDerivAt_variationOfConstantsBackward (hp : T.IsRegressive p)
+    (hf : T.IsRdContinuous f) {b t : ℝ} (hb : b ∈ T) (ht : t ∈ T) (y_b : ℂ) :
+    T.HasDeltaDerivAt (T.variationOfConstantsBackward p f b y_b)
+      (p t * T.variationOfConstantsBackward p f b y_b t + f t) t := by
+  have heq : T.variationOfConstantsBackward p f b y_b = T.variationOfConstants p f b y_b :=
+    funext (T.variationOfConstantsBackward_eq p f b y_b)
+  rw [heq]
+  exact T.hasDeltaDerivAt_variationOfConstants hp hf hb ht y_b
+
+theorem eq_variationOfConstantsBackward_of_hasDeltaDerivAt (hp : T.IsRegressive p)
+    (hf : T.IsRdContinuous f) {y : ℝ → ℂ}
+    (hy : ∀ s ∈ T.kappa, T.HasDeltaDerivAt y (p s * y s + f s) s)
+    {b t : ℝ} (hb : b ∈ T) (ht : t ∈ T) :
+    y t = T.variationOfConstantsBackward p f b (y b) t := by
+  rw [variationOfConstantsBackward_eq]
+  exact T.eq_variationOfConstants_of_hasDeltaDerivAt hp hf hy hb ht
+
+/-- The terminal-value solution has an rd-continuous delta derivative on the
+truncated time scale when jumps there remain in the original kappa set. -/
+theorem isCrdDelta_variationOfConstantsBackward (hp : T.IsRegressive p)
+    (hf : T.IsRdContinuous f) {b : ℝ} (hb : b ∈ T) (y_b : ℂ)
+    (hσ : ∀ t ∈ kappaN T 2, T.σ t ∈ T.kappa) :
+    T.IsCrdDelta (T.variationOfConstantsBackward p f b y_b) := by
+  let y := T.variationOfConstantsBackward p f b y_b
+  have hy : ∀ t ∈ T, T.HasDeltaDerivAt y (p t * y t + f t) t :=
+    fun t ht ↦ T.hasDeltaDerivAt_variationOfConstantsBackward hp hf hb ht y_b
+  have hy_rd : T.IsRdContinuous y :=
+    IsRdContinuous.of_continuousOn (fun t ht ↦ (hy t ht).continuousWithinAt ht)
+  refine ⟨fun t ht ↦ (hy t ht.1).deltaDifferentiableAt, fun hκ ↦ ?_⟩
+  apply ((hp.rdContinuous.mul hy_rd).add hf).kappaScale hκ hσ |>.congr
+  intro t ht
+  have htk : t ∈ T.kappa := T.kappaN_one ▸ ht
+  exact ((hy t htk.1).deltaDeriv_eq htk).symm
 
 /-! ### Adjoint Form `y^Δ = -p(t) y^σ + f(t)` (Theorem 2.74) -/
 
@@ -388,6 +449,111 @@ theorem eq_variationOfConstantsReal_of_hasDeltaDerivAt {p f y : ℝ → ℝ} (hp
   have hwt₀ : w t₀ = 0 := by simp [w]
   rw [hwt₀, zero_mul] at hzero
   exact sub_eq_zero.mp hzero
+
+/-- Real variation of constants with terminal data at `b`. -/
+noncomputable def variationOfConstantsBackwardReal (p f : ℝ → ℝ) (b y_b t : ℝ) : ℝ :=
+  T.deltaExpReal p t b * y_b -
+    T.deltaIntegral (fun s ↦ T.deltaExpReal p t (T.σ s) * f s) t b
+
+theorem variationOfConstantsBackwardReal_eq (p f : ℝ → ℝ) (b y_b t : ℝ) :
+    T.variationOfConstantsBackwardReal p f b y_b t =
+      T.variationOfConstantsReal p f b y_b t := by
+  unfold variationOfConstantsBackwardReal variationOfConstantsReal
+  rw [T.deltaIntegral_symm _ t b]
+  rfl
+
+@[simp]
+theorem variationOfConstantsBackwardReal_self (p f : ℝ → ℝ) (b y_b : ℝ) :
+    T.variationOfConstantsBackwardReal p f b y_b b = y_b := by
+  simp [variationOfConstantsBackwardReal]
+
+theorem hasDeltaDerivAt_variationOfConstantsBackwardReal {p f : ℝ → ℝ}
+    (hp : T.IsRegressive p) (hf : T.IsRdContinuous f) {b t : ℝ}
+    (hb : b ∈ T) (ht : t ∈ T) (y_b : ℝ) :
+    T.HasDeltaDerivAt (T.variationOfConstantsBackwardReal p f b y_b)
+      (p t * T.variationOfConstantsBackwardReal p f b y_b t + f t) t := by
+  have heq : T.variationOfConstantsBackwardReal p f b y_b =
+      T.variationOfConstantsReal p f b y_b :=
+    funext (T.variationOfConstantsBackwardReal_eq p f b y_b)
+  rw [heq]
+  exact T.hasDeltaDerivAt_variationOfConstantsReal hp hf hb ht y_b
+
+theorem eq_variationOfConstantsBackwardReal_of_hasDeltaDerivAt {p f y : ℝ → ℝ}
+    (hp : T.IsRegressive p) (hf : T.IsRdContinuous f)
+    (hy : ∀ s ∈ T.kappa, T.HasDeltaDerivAt y (p s * y s + f s) s)
+    {b t : ℝ} (hb : b ∈ T) (ht : t ∈ T) :
+    y t = T.variationOfConstantsBackwardReal p f b (y b) t := by
+  rw [variationOfConstantsBackwardReal_eq]
+  exact T.eq_variationOfConstantsReal_of_hasDeltaDerivAt hp hf hy hb ht
+
+/-- Real terminal-value regularity when the first truncation preserves the
+forward jump at every point of its kappa set. -/
+theorem isCrdDelta_variationOfConstantsBackwardReal {p f : ℝ → ℝ}
+    (hp : T.IsRegressive p) (hf : T.IsRdContinuous f) {b : ℝ} (hb : b ∈ T) (y_b : ℝ)
+    (hσ : ∀ t ∈ kappaN T 2, T.σ t ∈ T.kappa) :
+    T.IsCrdDelta (T.variationOfConstantsBackwardReal p f b y_b) := by
+  let y := T.variationOfConstantsBackwardReal p f b y_b
+  have hy : ∀ t ∈ T, T.HasDeltaDerivAt y (p t * y t + f t) t :=
+    fun t ht ↦ T.hasDeltaDerivAt_variationOfConstantsBackwardReal hp hf hb ht y_b
+  have hy_rd : T.IsRdContinuous y :=
+    IsRdContinuous.of_continuousOn (fun t ht ↦ (hy t ht).continuousWithinAt ht)
+  refine ⟨fun t ht ↦ (hy t ht.1).deltaDifferentiableAt, fun hκ ↦ ?_⟩
+  apply ((hp.rdContinuous.mul hy_rd).add hf).kappaScale hκ hσ |>.congr
+  intro t ht
+  have htk : t ∈ T.kappa := T.kappaN_one ▸ ht
+  exact ((hy t htk.1).deltaDeriv_eq htk).symm
+
+/-- The exponentially weighted backward integral is bounded by the reciprocal of its rate. -/
+theorem deltaIntegral_deltaExpReal_const_sigma_le_one_div {c t b : ℝ}
+    (hc : 0 < c) (ht : t ∈ T) (hb : b ∈ T) (htb : t ≤ b) :
+    T.deltaIntegral (fun s ↦ T.deltaExpReal (fun _ ↦ c) t (T.σ s)) t b ≤ 1 / c := by
+  let p : ℝ → ℝ := fun _ ↦ c
+  have hp_pos : T.IsPosRegressive p := ⟨isRdContinuous_const T c, fun s hs ↦ by
+    have := mul_nonneg (T.mu_nonneg s) hc.le
+    dsimp [p] at *
+    linarith⟩
+  have hp := hp_pos.isRegressive
+  have hrd : T.IsRdContinuous (fun s ↦ -p s * T.deltaExpReal p t (T.σ s)) :=
+    (isRdContinuous_const T c).neg.mul
+      ((IsRdContinuous.of_continuousOn (T.continuousOn_deltaExpReal_second hp ht)).sigmaComp)
+  have hftc := T.deltaIntegral_eq_sub_of_hasDeltaDerivAt hrd
+    (fun s hs ↦ T.hasDeltaDerivAt_deltaExpReal_second hp ht hs.1) ht hb
+  have heq : -c * T.deltaIntegral (fun s ↦ T.deltaExpReal p t (T.σ s)) t b =
+      T.deltaExpReal p t b - 1 := by
+    rw [← T.deltaIntegral_const_mul]
+    simpa [p] using hftc
+  have hpos := T.deltaExpReal_pos hp_pos ht hb
+  apply (le_div_iff₀ hc).2
+  dsimp [p] at heq
+  nlinarith
+
+/-- The Duhamel weight is nonnegative on a forward interval. -/
+theorem IsRegressive.duhamel_nonneg {p : ℝ → ℝ} (hp : T.IsRegressive p)
+    {a t : ℝ} (ha : a ∈ T) (ht : t ∈ T) (hat : a ≤ t) :
+    0 ≤ |T.deltaExpReal p t a| *
+      T.deltaIntegral (fun s ↦ |T.deltaExpReal p a (T.σ s)|) a t := by
+  apply mul_nonneg (abs_nonneg _)
+  have hrd : T.IsRdContinuous (fun s ↦ |T.deltaExpReal p a (T.σ s)|) := by
+    simpa only [Real.norm_eq_abs, sigmaComp] using
+      ((IsRdContinuous.of_continuousOn (T.continuousOn_deltaExpReal_second hp ha)).sigmaComp).norm
+  have h := T.deltaIntegral_mono (isRdContinuous_const T (0 : ℝ)) hrd ha ht hat
+    (fun s _ ↦ abs_nonneg (T.deltaExpReal p a (T.σ s)))
+  simpa [T.deltaIntegral_const ha ht (0 : ℝ)] using h
+
+/-- The Duhamel weight is bounded above on every compact time-scale interval. -/
+theorem IsRegressive.bddAbove_duhamel {p : ℝ → ℝ} (hp : T.IsRegressive p)
+    {a b : ℝ} (ha : a ∈ T) (hb : b ∈ T) (hab : a ≤ b) :
+    BddAbove ((fun t ↦ |T.deltaExpReal p t a| *
+      T.deltaIntegral (fun s ↦ |T.deltaExpReal p a (T.σ s)|) a t) ''
+        ((T : Set ℝ) ∩ Icc a b)) := by
+  have hrd : T.IsRdContinuous (fun s ↦ |T.deltaExpReal p a (T.σ s)|) := by
+    simpa only [Real.norm_eq_abs, sigmaComp] using
+      ((IsRdContinuous.of_continuousOn (T.continuousOn_deltaExpReal_second hp ha)).sigmaComp).norm
+  have hint : ContinuousOn
+      (fun t ↦ T.deltaIntegral (fun s ↦ |T.deltaExpReal p a (T.σ s)|) a t) (T : Set ℝ) :=
+    fun t ht ↦ (T.hasDeltaDerivAt_deltaIntegral hrd ha ht).continuousWithinAt ht
+  have hcont := ((T.continuousOn_deltaExpReal hp ha).abs).mul hint
+  exact (isCompact_Icc.inter_left T.isClosed).bddAbove_image (hcont.mono inter_subset_left)
 
 /-- **Gronwall's Inequality on Time Scales** (Bohner & Peterson, Theorem 6.4):
 If `y, f, p ∈ C_rd(T, ℝ)` with `p(s) ≥ 0` on `T`, and

@@ -17,6 +17,14 @@ TimeScale.IsLeftDense
 TimeScale.IsIsolated
 TimeScale.IsDense
 TimeScale.kappa
+TimeScale.restrictIcc
+TimeScale.coe_restrictIcc
+TimeScale.IsCrdDelta
+TimeScale.IsCrdDelta2
+TimeScale.variationOfConstantsBackward
+TimeScale.variationOfConstantsBackward_eq
+TimeScale.variationOfConstantsBackwardReal
+TimeScale.variationOfConstantsBackwardReal_eq
 TimeScale.countable_rightScatteredSet
 TimeScale.countable_leftScatteredSet
 TimeScale.induction_filter

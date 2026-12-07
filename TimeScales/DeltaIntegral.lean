@@ -637,38 +637,6 @@ section IntervalLocal
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [SecondCountableTopology E] [MeasurableSpace E] [BorelSpace E]
 
-/-- Restrict a time scale `T` to the closed interval `[a, b]` (`a ∈ T`, `a ≤ b`). -/
-def restrictIcc (T : TimeScale) {a b : ℝ} (ha : a ∈ T) (hab : a ≤ b) : TimeScale :=
-  ⟨(T : Set ℝ) ∩ Icc a b, T.isClosed.inter isClosed_Icc, ⟨a, ha, le_rfl, hab⟩⟩
-
-theorem coe_restrictIcc (T : TimeScale) {a b : ℝ} (ha : a ∈ T) (hab : a ≤ b) :
-    (T.restrictIcc ha hab : Set ℝ) = (T : Set ℝ) ∩ Icc a b :=
-  rfl
-
-theorem sigma_restrictIcc_eq (T : TimeScale) {a b t : ℝ} (ha : a ∈ T) (hb : b ∈ T) (hab : a ≤ b)
-    (ht : t ∈ (T : Set ℝ) ∩ Ico a b) :
-    (T.restrictIcc ha hab).σ t = T.σ t := by
-  let T' := T.restrictIcc ha hab
-  have hb' : b ∈ T' := ⟨hb, hab, le_rfl⟩
-  have hex' : ∃ s ∈ T', t < s := ⟨b, hb', ht.2.2⟩
-  have hex : ∃ s ∈ T, t < s := ⟨b, hb, ht.2.2⟩
-  apply le_antisymm
-  · rcases eq_or_lt_of_le (T.sigma_le_of_lt hb ht.2.2) with hσb | hσb
-    · rw [hσb]
-      exact T'.sigma_le_of_lt hb' ht.2.2
-    · refine le_of_forall_pos_le_add fun ε hε ↦ ?_
-      have hlt : sInf {s : ℝ | s ∈ T ∧ t < s} < min (T.σ t + ε) b := by
-        rw [← T.sigma_eq_sInf hex]
-        exact lt_min (by linarith) hσb
-      obtain ⟨s, ⟨hsT, hts⟩, hsmin⟩ :=
-        exists_lt_of_csInf_lt (⟨b, hb, ht.2.2⟩ : Set.Nonempty {s : ℝ | s ∈ T ∧ t < s}) hlt
-      have hs' : s ∈ T' := ⟨hsT, ht.2.1.trans hts.le, (lt_of_lt_of_le hsmin (min_le_right _ _)).le⟩
-      exact (T'.sigma_le_of_lt hs' hts).trans (le_of_lt (lt_of_lt_of_le hsmin (min_le_left _ _)))
-  · rw [T.sigma_eq_sInf hex, T'.sigma_eq_sInf hex']
-    refine le_csInf hex' ?_
-    rintro s ⟨hs', hts⟩
-    exact csInf_le ⟨t, fun _ hu ↦ le_of_lt hu.2⟩ ⟨hs'.1, hts⟩
-
 theorem deltaMeasure_restrict_Ico_restrictIcc (T : TimeScale) {a b : ℝ} (ha : a ∈ T) (hb : b ∈ T)
     (hab : a ≤ b) :
     (T.restrictIcc ha hab).deltaMeasure.restrict (Ico a b) = T.deltaMeasure.restrict (Ico a b) := by

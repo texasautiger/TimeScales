@@ -151,6 +151,19 @@ is given by
 \]
 \end{theorem}
 
+\begin{theorem}[Backward variation of constants]
+\label{thm:voc_backward}
+\uses{thm:voc}
+\lean{TimeScale.variationOfConstantsBackward, TimeScale.variationOfConstantsBackward_eq, TimeScale.variationOfConstantsBackwardReal, TimeScale.variationOfConstantsBackwardReal_eq}
+\leanok
+Terminal data at $b \in \T$ give the same solution as the forward formula with initial
+point $b$, written with the integral from $t$ to $b$ subtracted.
+\end{theorem}
+\begin{proof}
+\leanok
+Reverse the limits of the delta integral in the variation-of-constants formula.
+\end{proof}
+
 \begin{theorem}[Adjoint variation of constants (Theorem~2.74)]
 \label{thm:voc_adjoint}
 \uses{thm:delta_exp_props, thm:ftc}
