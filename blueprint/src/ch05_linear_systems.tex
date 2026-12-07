@@ -1,0 +1,1668 @@
+% Blueprint for: M. Bohner, A. Peterson, "Dynamic Equations on Time Scales: An Introduction
+% with Applications", Birkhauser 2001, Chapter 5 (Linear Systems and Higher Order Equations).
+% Chapters 1--5 are formalized in timescales-lean/TimeScales. This part covers Sections 5.1--5.5.
+% Add \leanok to a statement's proof once the Lean proof is sorry-free.
+
+\chapter{Regressive matrices (\S 5.1)}
+
+Throughout, $\T$ is a time scale and matrices have entries in $\mathbb{K} = \R$ or $\C$;
+$A^*$ is the conjugate transpose. A matrix-valued function is rd-continuous iff all its
+entries are.
+
+\begin{definition}[Definition 5.1]
+\label{def:5_1}
+\lean{TimeScale.Systems.HasMDerivAt, TimeScale.Systems.isRdContinuous_matrix_iff, TimeScale.Systems.hasMDerivAt_iff}
+\leanok
+$A : \T \to \mathbb{K}^{m \times n}$ is $\ddelta$-differentiable at $t$ with derivative $A^\ddelta(t)$
+if every entry $a_{ij}$ is, with $(A^\ddelta)_{ij} = a_{ij}^\ddelta$. With the entrywise sup
+norm this is the $\ddelta$-derivative of a function with values in a normed space.
+\end{definition}
+
+\begin{theorem}[Theorem 5.2]
+\label{thm:5_2}
+\lean{TimeScale.Systems.HasMDerivAt.sigma}
+\uses{def:5_1}
+$A^\sigma = A + \mu A^\ddelta$.
+\end{theorem}
+\begin{proof}
+\leanok
+Entrywise, Theorem 1.16 (iv).
+\end{proof}
+
+\begin{theorem}[Theorem 5.3, Exercise 5.4, Exercise 5.16]
+\label{thm:5_3}
+\lean{TimeScale.Systems.HasMDerivAt.add, TimeScale.Systems.HasMDerivAt.sub, TimeScale.Systems.HasMDerivAt.neg,
+  TimeScale.Systems.HasMDerivAt.const_smul, TimeScale.Systems.HasMDerivAt.mul, TimeScale.Systems.HasMDerivAt.mul',
+  TimeScale.Systems.HasMDerivAt.const_mul, TimeScale.Systems.HasMDerivAt.mul_const, TimeScale.Systems.HasMDerivAt.inv,
+  TimeScale.Systems.HasMDerivAt.inv', TimeScale.Systems.HasMDerivAt.mul_inv, TimeScale.Systems.HasMDerivAt.mul_inv',
+  TimeScale.Systems.HasMDerivAt.conjTranspose}
+\uses{def:5_1, thm:5_2}
+$(A + B)^\ddelta = A^\ddelta + B^\ddelta$, $(\alpha A)^\ddelta = \alpha A^\ddelta$,
+$(AB)^\ddelta = A^\ddelta B^\sigma + A B^\ddelta = A^\ddelta B + A^\sigma B^\ddelta$; at
+$t \in \T^\kappa$ with $A$ and $A^\sigma$ invertible,
+$(A^{-1})^\ddelta = -(A^\sigma)^{-1} A^\ddelta A^{-1} = -A^{-1} A^\ddelta (A^\sigma)^{-1}$, and
+$(AB^{-1})^\ddelta = (A^\ddelta - A B^{-1} B^\ddelta)(B^\sigma)^{-1}
+= (A^\ddelta - (AB^{-1})^\sigma B^\ddelta) B^{-1}$; $(A^*)^\ddelta = (A^\ddelta)^*$.
+\end{theorem}
+\begin{proof}
+\leanok
+Entrywise sums and products. For the inverse, $A^{-1} = (\det A)^{-1}\operatorname{adj} A$ is
+$\ddelta$-differentiable since its entries are polynomials in the entries of $A$ divided by
+$\det A$; differentiate $A A^{-1} = I$ and use uniqueness of the derivative on $\T^\kappa$.
+\end{proof}
+
+\begin{definition}[Definition 5.5, regressive matrices]
+\label{def:5_5}
+\lean{TimeScale.Systems.IsMRegressive}
+\leanok
+$A$ is regressive if it is rd-continuous and $I + \mu(t) A(t)$ is invertible for all
+$t \in \T^\kappa$.
+\end{definition}
+
+\begin{theorem}[Exercises 5.6 and 5.7]
+\label{thm:5_6}
+\lean{TimeScale.Systems.isUnit_one_add_smul_iff, TimeScale.Systems.isMRegressive_iff_eigenvalues,
+  TimeScale.Systems.det_one_add_smul_fin_two, TimeScale.Systems.isMRegressive_fin_two_iff}
+\uses{def:5_5}
+$A$ is regressive iff it is rd-continuous and $1 + \mu(t)\lambda \ne 0$ for every eigenvalue
+$\lambda$ of $A(t)$, $t \in \T^\kappa$. A $2 \times 2$ matrix-valued $A$ is regressive iff it is rd-continuous and
+$\operatorname{tr} A + \mu \det A$ is regressive.
+\end{theorem}
+\begin{proof}
+\leanok
+$(I + cA)v = 0$ with $v \ne 0$ iff $Av = -c^{-1}v$. For $2 \times 2$,
+$\det(I + \mu A) = 1 + \mu(\operatorname{tr} A + \mu \det A)$.
+\end{proof}
+
+\section{Existence and uniqueness}
+
+\begin{theorem}[Theorem 5.8, existence and uniqueness]
+\label{thm:5_8}
+\lean{TimeScale.Systems.IsVSolution, TimeScale.Systems.existsUnique_vSolution, TimeScale.Systems.IsVSolution.eq_of_eq,
+  TimeScale.Systems.IsMSolution, TimeScale.Systems.existsUnique_mSolution, TimeScale.Systems.IsMSolution.eq_of_eq,
+  TimeScale.Systems.IsRegressiveOp, TimeScale.Systems.IsSolution, TimeScale.Systems.existsUnique_isSolution,
+  TimeScale.Systems.IntSol, TimeScale.Systems.IntSol.eq_zero_fwd, TimeScale.Systems.IntSol.eq_zero_bwd, TimeScale.Systems.exists_intSol,
+  TimeScale.Systems.exists_isSolution}
+\uses{def:5_5}
+For regressive $A$, rd-continuous $f$, $t_0 \in \T$ and $y_0 \in \mathbb{K}^n$, the problem
+$y^\ddelta = A(t) y + f(t)$, $y(t_0) = y_0$ has a unique solution on $\T$. The same holds for
+the matrix problem $Y^\ddelta = A(t) Y$, $Y(t_0) = Y_0$.
+\end{theorem}
+\begin{proof}
+\leanok
+The book cites Theorem 8.20; we prove the statement for $y^\ddelta = A(t) y + f(t)$ with values in
+any finite-dimensional normed space $E$ and $A(t)$ a continuous linear operator on $E$ such that
+$I + \mu(t) A(t)$ is injective. Forward uniqueness: local Gronwall estimates and induction on
+$\T$. Backward uniqueness: induction to the left, using injectivity of $I + \mu A$ at
+left-scattered points. Forward existence: Picard iteration in the weighted norm
+$\sup \|y(t)\|/e_{2K}(t, t_0)$. Backward existence: for $a < t_0$ the map from data at $a$ to data at
+$t_0$ is linear and injective, hence onto. The vector and matrix problems are the cases
+$E = \mathbb{K}^n$ and $E = \mathbb{K}^{n \times m}$.
+\end{proof}
+
+\section{Circle plus and circle minus}
+
+\begin{definition}[Definitions 5.10 and 5.14]
+\label{def:5_10}
+\lean{TimeScale.Systems.mCirclePlus, TimeScale.Systems.mCircleMinus, TimeScale.Systems.mCircleSub}
+\leanok
+$A \oplus B = A + B + \mu A B$, $\ominus A = -(I + \mu A)^{-1} A$,
+$A \ominus B = A \oplus (\ominus B)$.
+\end{definition}
+
+\begin{theorem}[Exercise 5.11, Lemma 5.12, Exercise 5.13, Exercise 5.15, Exercise 5.17]
+\label{thm:5_12}
+\lean{TimeScale.Systems.mCircleMinus_eq, TimeScale.Systems.one_add_mu_smul_mCirclePlus,
+  TimeScale.Systems.one_add_mu_smul_mCircleMinus, TimeScale.Systems.IsMRegressive.mCirclePlus,
+  TimeScale.Systems.IsMRegressive.mCircleMinus, TimeScale.Systems.mCirclePlus_mCircleMinus,
+  TimeScale.Systems.mCircleMinus_mCirclePlus_self, TimeScale.Systems.zero_mCirclePlus, TimeScale.Systems.mCirclePlus_zero,
+  TimeScale.Systems.mCirclePlus_assoc, TimeScale.Systems.mCircleSub_self, TimeScale.Systems.mCircleSub_eq,
+  TimeScale.Systems.IsMRegressive.mCircleSub, TimeScale.Systems.mCircleMinus_mCircleMinus,
+  TimeScale.Systems.mCircleMinus_mCirclePlus, TimeScale.Systems.IsMRegressive.conjTranspose,
+  TimeScale.Systems.mCircleMinus_conjTranspose, TimeScale.Systems.mCirclePlus_conjTranspose}
+\uses{def:5_10}
+$\ominus A = -A(I + \mu A)^{-1}$; $I + \mu(A \oplus B) = (I + \mu A)(I + \mu B)$; regressive matrices
+form a group under $\oplus$ with identity $0$ and inverse $\ominus A$; $A \ominus A = 0$,
+$A \ominus B = (A - B)(I + \mu B)^{-1}$, $\ominus(\ominus A) = A$,
+$\ominus(A \oplus B) = (\ominus B) \oplus (\ominus A)$; $A^*$ is regressive,
+$(\ominus A)^* = \ominus A^*$ and $A^* \oplus B^* = (B \oplus A)^*$.
+\end{theorem}
+\begin{proof}
+\leanok
+Matrix algebra, using that $A$ commutes with $(I + \mu A)^{-1}$.
+\end{proof}
+
+\section{The matrix exponential}
+
+\begin{definition}[Definition 5.18]
+\label{def:5_18}
+\lean{TimeScale.Systems.mExp, TimeScale.Systems.mExp_spec, TimeScale.Systems.isMSolution_mExp, TimeScale.Systems.eq_mExp}
+\uses{thm:5_8}
+\leanok
+For regressive $A$ and $s \in \T$, $e_A(\cdot, s)$ is the unique solution of
+$Y^\ddelta = A(t) Y$, $Y(s) = I$.
+\end{definition}
+
+\begin{theorem}[Theorem 5.21, Exercise 5.22]
+\label{thm:5_21}
+\lean{TimeScale.Systems.mExp_zero, TimeScale.Systems.mExp_self, TimeScale.Systems.mExp_sigma, TimeScale.Systems.isUnit_mExp,
+  TimeScale.Systems.mExp_inv_eq, TimeScale.Systems.mExp_eq_inv, TimeScale.Systems.mExp_swap, TimeScale.Systems.mExp_mul_mExp,
+  TimeScale.Systems.mExp_mCirclePlus}
+\uses{def:5_18, thm:5_12, thm:5_3}
+$e_0 = I$, $e_A(t, t) = I$; $e_A(\sigma(t), s) = (I + \mu A) e_A(t, s)$;
+$e_A^{-1}(t, s) = e_{\ominus A^*}^*(t, s)$; $e_A(t, s) = e_A^{-1}(s, t) = e_{\ominus A^*}^*(s, t)$;
+$e_A(t, s) e_A(s, r) = e_A(t, r)$; $e_A(t, s) e_B(t, s) = e_{A \oplus B}(t, s)$ if $e_A(t, s)$ and
+$B(t)$ commute.
+\end{theorem}
+\begin{proof}
+\leanok
+Each identity says that two matrix functions solve the same initial value problem.
+Invertibility of $e_A(t, s)$ follows from the semigroup property.
+\end{proof}
+
+\begin{theorem}[Theorem 5.23]
+\label{thm:5_23}
+\lean{TimeScale.Systems.hasMDerivAt_mExp_left, TimeScale.Systems.deltaIntegral_mExp_sigma_mul}
+\uses{thm:5_21}
+$[e_A(c, \cdot)]^\ddelta = -[e_A(c, \cdot)]^\sigma A$, so
+$\int_a^b e_A(c, \sigma(t)) A(t) \,\ddelta t = e_A(c, a) - e_A(c, b)$.
+\end{theorem}
+\begin{proof}
+\leanok
+$e_A(c, t) = e_A^{-1}(t, c)$ and Theorem 5.3 (iv).
+\end{proof}
+
+\begin{theorem}[Theorem 5.24, variation of constants]
+\label{thm:5_24}
+\lean{TimeScale.Systems.variationOfConstants, TimeScale.Systems.variationOfConstants_eq,
+  TimeScale.Systems.variationOfConstants_isVSolution, TimeScale.Systems.eq_variationOfConstants}
+\uses{thm:5_23, thm:5_8}
+The unique solution of $y^\ddelta = A(t) y + f(t)$, $y(t_0) = y_0$ is
+$y(t) = e_A(t, t_0) y_0 + \int_{t_0}^t e_A(t, \sigma(\tau)) f(\tau) \,\ddelta\tau$.
+\end{theorem}
+\begin{proof}
+\leanok
+Write $y(t) = e_A(t, t_0)[y_0 + \int_{t_0}^t e_A(t_0, \sigma(\tau)) f(\tau)\,\ddelta\tau]$ and use the
+product rule.
+\end{proof}
+
+\begin{theorem}[Theorem 5.25, Corollary 5.26]
+\label{thm:5_25}
+\lean{TimeScale.Systems.mExp_comm_of_hasMDerivAt, TimeScale.Systems.mExp_comm_const, TimeScale.Systems.mExp_comm_self}
+\uses{thm:5_21}
+If $C^\ddelta = AC - C^\sigma A$, then $C(t) e_A(t, s) = e_A(t, s) C(s)$. In particular a constant
+$C$ commuting with $A$ commutes with $e_A$, and a constant $A$ commutes with $e_A$.
+\end{theorem}
+\begin{proof}
+\leanok
+$F(t) = C(t) e_A(t, s) - e_A(t, s) C(s)$ solves $F^\ddelta = AF$, $F(s) = 0$.
+\end{proof}
+
+\begin{theorem}[Theorem 5.27, the adjoint equation]
+\label{thm:5_27}
+\lean{TimeScale.Systems.IsAdjSolution, TimeScale.Systems.adjointVOC, TimeScale.Systems.isAdjSolution_iff,
+  TimeScale.Systems.adjointVOC_isSolution, TimeScale.Systems.eq_adjointVOC}
+\uses{thm:5_24, thm:5_12}
+The unique solution of $x^\ddelta = -A^*(t) x^\sigma + f(t)$, $x(t_0) = x_0$ is
+$x(t) = e_{\ominus A^*}(t, t_0) x_0 + \int_{t_0}^t e_{\ominus A^*}(t, \tau) f(\tau)\,\ddelta\tau$.
+\end{theorem}
+\begin{proof}
+\leanok
+With $x^\sigma = x + \mu x^\ddelta$ the equation is equivalent to
+$x^\ddelta = (\ominus A^*) x + (I + \mu A^*)^{-1} f$; apply Theorem 5.24 and
+$e_{\ominus A^*}(t, \sigma(\tau)) (I + \mu(\tau) A^*(\tau))^{-1} = e_{\ominus A^*}(t, \tau)$.
+\end{proof}
+
+\begin{theorem}[Theorem 5.28, Liouville's formula]
+\label{thm:5_28}
+\lean{TimeScale.Systems.hasDeltaDerivAt_det_fin_two, TimeScale.Systems.liouville, TimeScale.Systems.liouville_real}
+\uses{thm:5_6, thm:5_8}
+For a regressive $2 \times 2$ matrix-valued $A$ and a solution $X$ of $X^\ddelta = A(t) X$,
+$\det X(t) = e_{\operatorname{tr} A + \mu \det A}(t, t_0) \det X(t_0)$.
+\end{theorem}
+\begin{proof}
+\leanok
+$(\det X)^\ddelta = (\operatorname{tr} A + \mu \det A)\det X$ by the product rule and
+$X^\sigma = X + \mu A X$; then uniqueness for scalar first order equations.
+\end{proof}
+
+\begin{theorem}[Exercise 5.29, Liouville's formula for $n \times n$ matrices]
+\label{ex:5_29}
+\lean{TimeScale.Systems.liouvilleMat, TimeScale.Systems.liouvilleAux, TimeScale.Systems.liouvilleSum, TimeScale.Systems.det_liouvilleAux_succ,
+  TimeScale.Systems.one_add_smul_liouvilleCoeff, TimeScale.Systems.liouvilleSum_zero, TimeScale.Systems.liouvilleSum_fin_two,
+  TimeScale.Systems.liouvilleCoeff, TimeScale.Systems.liouvilleCoeff_of_mu_eq_zero, TimeScale.Systems.liouvilleCoeff_of_mu_ne_zero,
+  TimeScale.Systems.hasDeltaDerivAt_det_of_isMSolution, TimeScale.Systems.IsMRegressive.liouvilleCoeff,
+  TimeScale.Systems.liouville_n, TimeScale.Systems.liouville_n_complex, TimeScale.Systems.liouvilleCoeff_fin_two}
+\uses{thm:5_28, thm:5_105}
+For a regressive $n \times n$ matrix-valued $A$ and a solution $X$ of $X^\ddelta = A(t) X$,
+$\det X(t) = e_p(t, t_0) \det X(t_0)$, where $p = \operatorname{tr} A$ where $\mu = 0$ and
+$p = (\det(I + \mu A) - 1)/\mu$ where $\mu > 0$.
+\end{theorem}
+\begin{proof}
+\leanok
+By Theorem 5.105, $(\det X)^\ddelta = \sum_k \det(M_k X) = p \det X$, where $M_k$ has rows
+$i < k$ from $I + \mu A$, row $k$ from $A$ and the others from $I$, since
+$X^\sigma = (I + \mu A) X$. Telescoping over the rows gives $1 + \mu p = \det(I + \mu A)$.
+\end{proof}
+
+\begin{theorem}[Exercise 5.7, $n \times n$]
+\label{ex:5_7_n}
+\lean{TimeScale.Systems.isMRegressive_iff_liouvilleCoeff}
+\leanok
+\uses{ex:5_29}
+An rd-continuous $n \times n$ matrix-valued $A$ is regressive iff the scalar function $p$ of
+Exercise 5.29 is regressive.
+\end{theorem}
+
+\begin{example}[Example 5.9]
+\label{ex:5_9}
+\lean{TimeScale.Systems.isMRegressive_reals_iff, TimeScale.Systems.isRdContinuous_integers,
+  TimeScale.Systems.isMRegressive_integers_iff}
+\leanok
+\uses{thm:5_6}
+On $\R$ every rd-continuous $A$ is regressive. On $\mathbb{Z}$ every $A$ is rd-continuous, and
+$A$ is regressive iff $-1$ is never an eigenvalue of $A(t)$.
+\end{example}
+
+\begin{example}[Example 5.19, Exercise 5.20]
+\label{ex:5_19}
+\lean{TimeScale.Systems.mExp_integers_const, TimeScale.Systems.qProdMat, TimeScale.Systems.mExp_qNumbers_const, TimeScale.Systems.entryCLM,
+  TimeScale.Systems.hasDerivAt_exp_entry, TimeScale.Systems.mExp_reals_const}
+\leanok
+\uses{def:5_18, thm:5_21}
+For a constant $A$: on $\R$, $e_A(t, t_0) = \exp(A(t - t_0))$; on $\mathbb{Z}$,
+$e_A(t_0 + k, t_0) = (I + A)^k$; on $q^{\mathbb{N}_0}$,
+$e_A(q^k, 1) = (I + (q-1)q^{k-1} A) \cdots (I + (q-1) A)$.
+\end{example}
+
+\chapter{Constant coefficients (\S 5.2)}
+
+\begin{theorem}[Theorem 5.30]
+\label{thm:5_30}
+\lean{TimeScale.Systems.isRegressive_of_eigen, TimeScale.Systems.eigen_isVSolution}
+\uses{thm:5_6}
+If $A$ is a constant regressive matrix and $(\lambda_0, \xi)$ an eigenpair of $A$, then
+$\lambda_0$ is regressive and $x(t) = e_{\lambda_0}(t, t_0)\xi$ solves $x^\ddelta = Ax$.
+\end{theorem}
+\begin{proof}
+\leanok
+$x^\ddelta = \lambda_0 e_{\lambda_0}(t, t_0)\xi = e_{\lambda_0}(t, t_0) A\xi = Ax$.
+\end{proof}
+
+\begin{theorem}[Theorem 5.32]
+\label{thm:5_32}
+\lean{TimeScale.Systems.IsVSolution.re, TimeScale.Systems.IsVSolution.im}
+\uses{thm:5_8}
+If $A$ is real and $x = u + iv$ solves $x^\ddelta = A(t) x$, then so do $u$ and $v$.
+\end{theorem}
+\begin{proof}
+\leanok
+$\operatorname{Re}$ and $\operatorname{Im}$ are real-linear and commute with $\ddelta$-derivatives.
+\end{proof}
+
+\begin{theorem}[Theorem 5.35, the Putzer algorithm]
+\label{thm:5_35}
+\lean{TimeScale.Systems.putzerP, TimeScale.Systems.putzerB, TimeScale.Systems.putzerE, TimeScale.Systems.putzerP_eq_aeval, TimeScale.Systems.putzerP_N,
+  TimeScale.Systems.det_one_add_smul_putzerB, TimeScale.Systems.exists_putzer_r, TimeScale.Systems.putzer}
+\uses{thm:5_21, thm:5_8}
+Let $A$ be a constant regressive $n \times n$ matrix with eigenvalues $\lambda_1, \ldots, \lambda_n$
+(with multiplicity). Let $P_0 = I$, $P_{k+1} = (A - \lambda_{k+1} I) P_k$, and let $r$ solve
+$r^\ddelta = B r$, $r(t_0) = e_1$, where $B$ has $\lambda_1, \ldots, \lambda_n$ on the diagonal and $1$
+on the subdiagonal. Then $e_A(t, t_0) = \sum_{i=0}^{n-1} r_{i+1}(t) P_i$.
+\end{theorem}
+\begin{proof}
+\leanok
+$B$ is lower triangular, so $\det(I + \mu B) = \prod (1 + \mu \lambda_i) \ne 0$ and $r$ exists.
+$P_n = 0$ by the Cayley--Hamilton theorem. With $A P_i = P_{i+1} + \lambda_{i+1} P_i$,
+$X = \sum r_{i+1} P_i$ satisfies $X^\ddelta = AX$ and $X(t_0) = I$.
+\end{proof}
+
+\begin{lemma}[Putzer's algorithm for $2 \times 2$ matrices]
+\label{lem:5_35_two}
+\lean{TimeScale.Systems.mExp_of_distinct, TimeScale.Systems.putzerF, TimeScale.Systems.isRdContinuous_inv_one_add,
+  TimeScale.Systems.mExp_of_double, TimeScale.Systems.eq_sum_of_isVSolution, TimeScale.Systems.isMRegressive_of_det,
+  TimeScale.Systems.one_add_mu_mul_ne_zero_of_nonneg, TimeScale.Systems.one_add_mu_mul_I_ne_zero, TimeScale.Systems.eq_sum_eigen,
+  TimeScale.Systems.isRegressive_const_of_nonneg}
+\leanok
+\uses{thm:5_30, thm:5_35}
+If $(A - \lambda_1 I)(A - \lambda_2 I) = 0$ with $\lambda_1 \ne \lambda_2$, then
+$e_A = e_{\lambda_1} I + \frac{e_{\lambda_2} - e_{\lambda_1}}{\lambda_2 - \lambda_1}(A - \lambda_1 I)$.
+If $(A - \lambda I)^2 = 0$, then $e_A = e_\lambda (I + f (A - \lambda I))$ with
+$f(t) = \int_{t_0}^t \frac{\Delta s}{1 + \lambda \mu(s)}$. If $n$ eigenvectors are linearly
+independent, every solution of $x^\ddelta = A x$ is $\sum_k c_k e_{\lambda_k}(t, t_0) \xi_k$.
+\end{lemma}
+
+\begin{example}[Examples 5.31, 5.33, 5.36, Exercises 5.34, 5.37]
+\label{ex:5_31}
+\lean{TimeScale.Systems.matEx531, TimeScale.Systems.isMRegressive_ex531, TimeScale.Systems.ex531, TimeScale.Systems.matEx534_i,
+  TimeScale.Systems.isMRegressive_ex534_i, TimeScale.Systems.ex534_i, TimeScale.Systems.matEx534_ii, TimeScale.Systems.isMRegressive_ex534_ii,
+  TimeScale.Systems.ex534_ii, TimeScale.Systems.matEx534_iii, TimeScale.Systems.isMRegressive_ex534_iii, TimeScale.Systems.ex534_iii,
+  TimeScale.Systems.matEx534_iv, TimeScale.Systems.isMRegressive_ex534_iv, TimeScale.Systems.ex534_iv, TimeScale.Systems.matEx533,
+  TimeScale.Systems.isMRegressive_ex533, TimeScale.Systems.isMRegressive_ex533_complex,
+  TimeScale.Systems.isVSolution_ex533_complex, TimeScale.Systems.ex533, TimeScale.Systems.matEx536, TimeScale.Systems.isMRegressive_ex536,
+  TimeScale.Systems.ex536, TimeScale.Systems.putzerF_reals, TimeScale.Systems.putzerF_integers, TimeScale.Systems.putzerF_integers_eq,
+  TimeScale.Systems.ex536_reals, TimeScale.Systems.ex536_integers, TimeScale.Systems.ex537_i_reals, TimeScale.Systems.ex537_i_integers,
+  TimeScale.Systems.ex537_ii_reals, TimeScale.Systems.ex537_ii_integers, TimeScale.Systems.ex537_iii_reals,
+  TimeScale.Systems.ex537_iii_integers, TimeScale.Systems.matEx537_i,
+  TimeScale.Systems.matEx537_ii, TimeScale.Systems.matEx537_iii, TimeScale.Systems.ex537_i, TimeScale.Systems.ex537_ii, TimeScale.Systems.ex537_iii}
+\leanok
+\uses{lem:5_35_two, thm:5_32}
+The general solutions of (5.12), (5.13) and the systems of Exercise 5.34, and $e_A$ for (5.16)
+and the matrices of Exercise 5.37. For (5.16), $f(t, t_0) = t - t_0$ on $\R$ and
+$(t - t_0)/4$ on $\mathbb{Z}$; $e_A$ for (5.16) and Exercise 5.37 on $\R$ and $\mathbb{Z}$ follow.
+\end{example}
+
+\chapter{Self-adjoint matrix equations (\S 5.3)}
+
+Throughout this chapter $P$ and $Q$ are rd-continuous Hermitian $n \times n$-matrix-valued
+functions, $P(t)$ is invertible for $t \in \T$ and $P^{-1}$ is rd-continuous. Solutions may be
+$n \times m$-matrix-valued for any $m$.
+
+\begin{definition}[Definition 5.38]
+\label{def:5_38}
+\lean{TimeScale.Systems.SAHyp, TimeScale.Systems.mDeriv, TimeScale.Systems.quasi, TimeScale.Systems.IsInMD, TimeScale.Systems.LM, TimeScale.Systems.IsSASolution}
+\leanok
+$X \in \mathbb{D}$ if $X^\ddelta$ exists on $\T^\kappa$, $P X^\ddelta$ is continuous on $\T^\kappa$,
+and $(P X^\ddelta)^\ddelta$ exists on $\T^{\kappa^2}$ and agrees there with an rd-continuous
+function. $LX = (P X^\ddelta)^\ddelta + Q X^\sigma$, and $X$ solves (5.17) if $X \in \mathbb{D}$
+and $LX = 0$ on $\T^{\kappa^2}$.
+\end{definition}
+
+\begin{theorem}[System (5.18), existence and uniqueness]
+\label{thm:5_18}
+\lean{TimeScale.Systems.saSystem, TimeScale.Systems.isMRegressive_saSystem, TimeScale.Systems.det_one_add_smul_saSystem,
+  TimeScale.Systems.isSASolution_of_isMSolution, TimeScale.Systems.IsSASolution.isMSolution_lift,
+  TimeScale.Systems.exists_isSASolution, TimeScale.Systems.IsSASolution.eq_of_eq, TimeScale.Systems.existsUnique_isSASolution}
+\uses{def:5_38, thm:5_8, def:5_5}
+$X$ solves (5.17) iff $\begin{pmatrix} X \\ P X^\ddelta \end{pmatrix}$ solves $Z^\ddelta = S(t) Z$
+with $S = \begin{pmatrix} 0 & P^{-1} \\ -Q & -\mu Q P^{-1} \end{pmatrix}$, and $S$ is
+regressive. For $a \in \T^\kappa$ the problem $LX = 0$, $X(a) = X_a$, $X^\ddelta(a) = X_a'$ has a
+unique solution on $\T$.
+\end{theorem}
+\begin{proof}
+\leanok
+$\det(I + \mu S) = \det(I) = 1$ by a block determinant computation. The rows of a solution of the
+system satisfy $X^\ddelta = P^{-1} Y$ and $Y^\ddelta = -Q X^\sigma$; conversely a solution of
+(5.17) gives a solution of the system after redefining $P X^\ddelta$ at a left-scattered maximum.
+Theorem 5.8 gives existence and uniqueness.
+\end{proof}
+
+\begin{definition}[Definition 5.39]
+\label{def:5_39}
+\lean{TimeScale.Systems.principalSol, TimeScale.Systems.associatedSol, TimeScale.Systems.principalSol_spec, TimeScale.Systems.associatedSol_spec}
+\uses{thm:5_18}
+\leanok
+The principal solution at $a$ solves $X(a) = 0$, $X^\ddelta(a) = P^{-1}(a)$; the associated
+solution solves $X(a) = -I$, $X^\ddelta(a) = 0$.
+\end{definition}
+
+\begin{definition}[Definition 5.40]
+\label{def:5_40}
+\lean{TimeScale.Systems.wronskianM}
+\uses{def:5_38}
+\leanok
+$W(X, Y) = X^* P Y^\ddelta - (P X^\ddelta)^* Y$.
+\end{definition}
+
+\begin{theorem}[Theorem 5.41, Lagrange identity]
+\label{thm:5_41}
+\lean{TimeScale.Systems.hasMDerivAt_wronskianM}
+\uses{def:5_40, thm:5_3}
+For $X, Y \in \mathbb{D}$ and $t \in \T^{\kappa^2}$,
+$W(X, Y)^\ddelta = (X^\sigma)^* LY - (LX)^* Y^\sigma$.
+\end{theorem}
+\begin{proof}
+\leanok
+Product rule; the terms $(X^\ddelta)^* P Y^\ddelta$ cancel because $P$ is Hermitian, and
+$Q$ being Hermitian lets one add $(X^\sigma)^* Q Y^\sigma$ to both terms.
+\end{proof}
+
+\begin{corollary}[Corollary 5.42, Abel's formula]
+\label{cor:5_42}
+\lean{TimeScale.Systems.wronskianM_eq}
+\uses{thm:5_41}
+If $X, Y$ solve (5.17), then $W(X, Y)$ is constant on $\T^\kappa$.
+\end{corollary}
+\begin{proof}
+\leanok
+$W^\ddelta = 0$ on $\T^{\kappa^2}$ and $W$ is continuous at the points of $\T^\kappa$.
+\end{proof}
+
+\begin{definition}[Definition 5.43]
+\label{def:5_43}
+\lean{TimeScale.Systems.IsPrepared, TimeScale.Systems.IsNormalizedConjoinedBases}
+\uses{def:5_40}
+\leanok
+A solution $X$ is prepared if $W(X, X) = 0$ on $\T^\kappa$; prepared $X, Y$ are normalized
+conjoined bases if $W(X, Y) = I$ on $\T^\kappa$.
+\end{definition}
+
+\begin{theorem}[Theorem 5.44, Exercise 5.45]
+\label{thm:5_44}
+\lean{TimeScale.Systems.isPrepared_tfae, TimeScale.Systems.isPrepared_of_isHermitian, TimeScale.Systems.IsPrepared.smul,
+  TimeScale.Systems.IsPrepared.mul_const, TimeScale.Systems.IsSASolution.smul, TimeScale.Systems.IsSASolution.mul_const}
+\uses{def:5_43, cor:5_42}
+For a solution $X$ the following are equivalent: $X$ is prepared; $X^* P X^\ddelta$ is Hermitian on
+$\T^\kappa$; $X^* P X^\ddelta$ is Hermitian at some $t_0 \in \T^\kappa$. If $X$ is prepared, so is
+$z X$ for $z \in \mathbb{K}$ (and $X C$ for a constant matrix $C$).
+\end{theorem}
+\begin{proof}
+\leanok
+$W(X, X) = M - M^*$ with $M = X^* P X^\ddelta$, and Abel's formula.
+\end{proof}
+
+\begin{lemma}[Lemma 5.47]
+\label{lem:5_47}
+\lean{TimeScale.Systems.IsInMD.sigma_conjTranspose_mul, TimeScale.Systems.IsPrepared.isHermitian_sigma,
+  TimeScale.Systems.isPrepared_of_isHermitian_sigma, TimeScale.Systems.IsPrepared.isHermitian_mul_inv,
+  TimeScale.Systems.isHermitian_mul_inv_of}
+\uses{thm:5_44}
+If $X$ is prepared, $(X^\sigma)^* P X$ is Hermitian on $\T^\kappa$. Conversely, if $\mu(t_0) > 0$ and
+$(X^\sigma)^* P X$ is Hermitian at $t_0 \in \T^\kappa$, then $X$ is prepared. If $X$ is prepared and
+invertible, then $P X^\sigma X^{-1}$, $P X (X^\sigma)^{-1}$ and $Z = P X^\ddelta X^{-1}$ are
+Hermitian on $\T^\kappa$.
+\end{lemma}
+\begin{proof}
+\leanok
+$(X^\sigma)^* P X = X^* P X + \mu (P X^\ddelta)^* X$. For the last part, congruence by
+$X^{-1}$ or $(X^\sigma)^{-1}$.
+\end{proof}
+
+\begin{lemma}[Lemma 5.48]
+\label{lem:5_48}
+\lean{TimeScale.Systems.posDef_tfae, TimeScale.Systems.posDef_conjTranspose_mul_mul_iff_left,
+  TimeScale.Systems.posDef_conjTranspose_mul_mul_iff_right}
+\uses{lem:5_47}
+On $\T^\kappa$, the following are equivalent: $(X^\sigma)^* P X > 0$; $X$ is invertible and
+$P X^\sigma X^{-1} > 0$; $X$ is invertible and $P X (X^\sigma)^{-1} > 0$.
+\end{lemma}
+\begin{proof}
+\leanok
+Congruence by an invertible matrix preserves positive definiteness.
+\end{proof}
+
+\begin{theorem}[Theorem 5.49, Riccati equation]
+\label{thm:5_49}
+\lean{TimeScale.Systems.RM, TimeScale.Systems.IsRiccatiSol, TimeScale.Systems.IsInMD.add_smul_quasi_mul_inv,
+  TimeScale.Systems.inv_mul_mul_inv_comm, TimeScale.Systems.IsPrepared.hasMDerivAt_quasi_mul_inv,
+  TimeScale.Systems.IsPrepared.RM_eq_zero, TimeScale.Systems.IsPrepared.isRiccatiSol,
+  TimeScale.Systems.exists_isPrepared_of_isRiccatiSol}
+\uses{lem:5_47, thm:5_21, thm:5_3}
+If $X$ is a prepared solution, invertible on $\T$, then $Z = P X^\ddelta X^{-1}$ is a Hermitian
+solution of $Z^\ddelta + Q + Z^* (P + \mu Z)^{-1} Z = 0$ on $\T^\kappa$. Conversely, a Hermitian
+solution $Z$ gives a prepared solution $X = e_{P^{-1} Z}(\cdot, t_0)$, invertible on $\T$, with
+$Z = P X^\ddelta X^{-1}$.
+\end{theorem}
+\begin{proof}
+\leanok
+$P + \mu Z = P X^\sigma X^{-1}$ (5.23) and the quotient rule; for the converse,
+$I + \mu P^{-1} Z = P^{-1}(P + \mu Z)$ is invertible and $(ZX)^\ddelta = -Q X^\sigma$.
+\end{proof}
+
+\begin{theorem}[Theorem 5.50]
+\label{thm:5_50}
+\lean{TimeScale.Systems.exists_isPrepared_posDef_iff}
+\uses{thm:5_49, lem:5_48}
+(5.17) has a prepared solution with $(X^\sigma)^* P X > 0$ on $\T^\kappa$ iff (5.21) has a Hermitian
+solution with $P + \mu Z > 0$ on $\T^\kappa$.
+\end{theorem}
+\begin{proof}
+\leanok
+By (5.23), $P + \mu Z = P X^\sigma X^{-1}$; apply Lemma 5.48.
+\end{proof}
+
+\begin{theorem}[Theorem 5.51, Picone's identity]
+\label{thm:5_51}
+\lean{TimeScale.Systems.picone, TimeScale.Systems.picone_alg}
+\uses{thm:5_49, def:5_43}
+Let $X$ be prepared, $Y \in \mathbb{D}$, $W(X, Y) = I$, $X$ invertible at $t$ and $\sigma(t)$, and
+$Z = P X^\ddelta X^{-1}$, $D = X (X^\sigma)^{-1} P^{-1}$. If $u$ is differentiable at
+$t \in \T^{\kappa^2}$, then
+$\{u^* Z u + \alpha^* X^{-1} u + u^* (X^{-1})^* \alpha - \alpha^* X^{-1} Y \alpha\}^\ddelta
+= (u^\ddelta)^* P u^\ddelta - (u^\sigma)^* Q u^\sigma
+- (P u^\ddelta - Z u - (X^{-1})^* \alpha)^* D (P u^\ddelta - Z u - (X^{-1})^* \alpha)$.
+\end{theorem}
+\begin{proof}
+\leanok
+$D = (P + \mu Z)^{-1}$ by (5.23), $Z^\ddelta = -Q - Z D Z$ by the Riccati equation, and
+$P u^\ddelta - Z u = (P + \mu Z) u^\ddelta - Z u^\sigma$. The $\alpha$-terms use
+$(X^{-1} Y)^\ddelta = (X^\sigma)^{-1} P^{-1} (X^{-1})^* W(X, Y)$.
+\end{proof}
+
+\begin{lemma}[Lemma 5.53, pointwise]
+\label{lem:5_53}
+\lean{TimeScale.Systems.IsSASolution.hasMDerivAt_conjTranspose_mul_quasi}
+\uses{def:5_38}
+If $u$ solves (5.17), then $(u^* P u^\ddelta)^\ddelta = (u^\ddelta)^* P u^\ddelta - (u^\sigma)^* Q u^\sigma$
+on $\T^{\kappa^2}$.
+\end{lemma}
+\begin{proof}
+\leanok
+Product rule and $(P u^\ddelta)^\ddelta = -Q u^\sigma$.
+\end{proof}
+
+\begin{definition}[Definition 5.52, quadratic functional]
+\label{def:5_52}
+\lean{TimeScale.Systems.IsPiecewiseC1rdM, TimeScale.Systems.IsAdmissibleM, TimeScale.Systems.quadIntegrand, TimeScale.Systems.quadFunctionalM,
+  TimeScale.Systems.IsPosDefFunctional}
+\leanok
+\uses{def:5_38}
+For $u \in \mathrm{C}^1_{\mathrm{prd}}$ with $u(a) = u(b) = 0$,
+$\mathcal{F}(u) = \int_a^b \{(u^\ddelta)^* P u^\ddelta - (u^\sigma)^* Q u^\sigma\}(t)\,\Delta t$.
+$\mathcal{F}$ is positive definite if $\mathcal{F}(u) > 0$ for every such $u \neq 0$.
+\end{definition}
+
+\begin{theorem}[Picone's identity, integrated]
+\label{thm:picone_integral}
+\lean{TimeScale.Systems.picone_integral, TimeScale.Systems.picone_rem_zero, TimeScale.Systems.picone_piece}
+\uses{thm:5_51, def:5_52}
+If $X$ is prepared and invertible on $[c, e]$, $W(X, Y) = I$ and $u \in \mathrm{C}^1_{\mathrm{prd}}([c, e])$,
+then $\mathcal{F}_c^e(u) = G(e) - G(c) + \int_c^e z^* D z\,\Delta t$. If moreover $D \geq 0$ and
+$z^* D z = 0$ a.e.\ for $\alpha = 0$, then $X^{-1} u$ is constant on $[c, e]$.
+\end{theorem}
+\begin{proof}
+\leanok
+Integrate Picone's identity on each smooth piece and telescope.
+\end{proof}
+
+\begin{lemma}[Lemma 5.53]
+\label{lem:5_53_int}
+\lean{TimeScale.Systems.deltaIntegral_quad_solution}
+\uses{lem:5_53}
+For a solution $x$, $\int_c^e \{(x^\ddelta)^* P x^\ddelta - (x^\sigma)^* Q x^\sigma\}\,\Delta t
+= x^* P x^\ddelta\,|_c^e$.
+\end{lemma}
+\begin{proof}
+\leanok
+Fundamental theorem of calculus.
+\end{proof}
+
+\begin{definition}[Definition 5.54]
+\label{def:5_54}
+\lean{TimeScale.Systems.HasNoFocalPoints}
+\leanok
+\uses{def:5_43}
+$X$ has no focal points in $(a, b]$ if $X$ is invertible on $(a, b]$ and
+$D = X (X^\sigma)^{-1} P^{-1} \geq 0$ on $[a, b)$.
+\end{definition}
+
+\begin{theorem}[Theorem 5.55]
+\label{thm:5_55}
+\lean{TimeScale.Systems.isPosDefFunctional_of_noFocalPoints, TimeScale.Systems.mul_conjTranspose_sub_eq_one,
+  TimeScale.Systems.piconeG_neg_quasi, TimeScale.Systems.jump_identity}
+\uses{thm:picone_integral, def:5_54}
+If $X, Y$ are normalized conjoined bases and $X$ has no focal points in $(a, b]$, then
+$\mathcal{F} > 0$.
+\end{theorem}
+\begin{proof}
+\leanok
+Right-scattered $a$: split off $[a, \sigma(a))$ and use
+$P\mu^{-1} - Q\mu - (P X^\ddelta X^{-1})^\sigma = \mu^{-1} P X (X^\sigma)^{-1}$. Right-dense $a$:
+Picone's identity on $[c, b]$ with $\alpha = -(P X^\ddelta)^* u(c)$ and $c \to a^+$.
+\end{proof}
+
+\begin{definition}[Definition 5.56]
+\label{def:5_56}
+\lean{TimeScale.Systems.IsDisconjugateM}
+\leanok
+\uses{def:5_39}
+(5.17) is disconjugate on $[a, b]$ if the principal solution $X$ at $a$ is invertible on
+$(a, b]$ and $X (X^\sigma)^{-1} P^{-1} > 0$ on $(a, b)$.
+\end{definition}
+
+\begin{lemma}[Legendre's condition]
+\label{lem:legendre}
+\lean{TimeScale.Systems.IsPosDefFunctional.posDef_P, TimeScale.Systems.exists_re_quad_neg}
+\uses{def:5_52}
+If $\mathcal{F} > 0$, then $P(t_0) > 0$ at every right-dense $t_0 \in [a, b)$.
+\end{lemma}
+\begin{proof}
+\leanok
+A tent test function supported in $[t_0, e]$ makes $\mathcal{F}$ negative.
+\end{proof}
+
+\begin{theorem}[Theorem 5.57, Jacobi's condition]
+\label{thm:5_57}
+\lean{TimeScale.Systems.jacobi, TimeScale.Systems.isPosDefFunctional_of_isDisconjugateM,
+  TimeScale.Systems.isDisconjugateM_of_isPosDefFunctional, TimeScale.Systems.isNormalizedConjoinedBases_principalSol,
+  TimeScale.Systems.exists_cutoff_zero, TimeScale.Systems.exists_cutoff_jump}
+\uses{thm:5_55, def:5_56, lem:legendre, lem:5_53_int}
+$\mathcal{F} > 0$ if and only if (5.17) is disconjugate on $[a, b]$.
+\end{theorem}
+\begin{proof}
+\leanok
+Sufficiency: Theorem 5.55 with the principal and associated solutions. Necessity: cut-off test
+functions built from the principal solution, and Legendre's condition at right-dense points.
+\end{proof}
+
+\begin{definition}[Definition 5.58]
+\label{def:5_58}
+\lean{TimeScale.Systems.IsBasisAt}
+\leanok
+\uses{def:5_38}
+$X$ is a basis if $\operatorname{rank} \begin{pmatrix} X(a) \\ P(a) X^\ddelta(a) \end{pmatrix} = n$.
+\end{definition}
+
+\begin{theorem}[Theorem 5.59, Sturm's separation theorem]
+\label{thm:5_59}
+\lean{TimeScale.Systems.isDisconjugateM_of_conjoinedBasis, TimeScale.Systems.IsBasisAt.isUnit_K}
+\uses{def:5_58, thm:5_55, thm:5_57}
+If some conjoined basis of (5.17) has no focal points in $(a, b]$, then (5.17) is disconjugate
+on $[a, b]$.
+\end{theorem}
+\begin{proof}
+\leanok
+Construct $Y$ with $W(X, Y) = I$ from $K = X^* X + (P X^\ddelta)^* (P X^\ddelta)$ at $a$, then
+apply Theorems 5.55 and 5.57.
+\end{proof}
+
+\begin{theorem}[Theorem 5.60, Sturm's comparison theorem]
+\label{thm:5_60}
+\lean{TimeScale.Systems.sturm_comparison, TimeScale.Systems.IsPosDefFunctional.mono}
+\uses{thm:5_57}
+If $\tilde P \leq P$ and $\tilde Q \geq Q$ on $\T$ and $(\tilde P X^\ddelta)^\ddelta + \tilde Q X^\sigma = 0$
+is disconjugate on $[a, b]$, then so is (5.17).
+\end{theorem}
+\begin{proof}
+\leanok
+$\mathcal{F}(u) \geq \tilde{\mathcal{F}}(u)$; apply Jacobi's condition twice.
+\end{proof}
+
+\subsection*{Oscillation}
+
+\begin{definition}[Extreme eigenvalues]
+\label{def:lam}
+\lean{TimeScale.Systems.hermPart, TimeScale.Systems.lamMax, TimeScale.Systems.lamMin}
+\leanok
+For a square matrix $M$, $\lambda_{\max}(M)$ and $\lambda_{\min}(M)$ are the largest and smallest
+eigenvalues of the Hermitian part $(M + M^*)/2$. For Hermitian $M$ these are the usual extreme
+eigenvalues.
+\end{definition}
+
+\begin{lemma}[Rayleigh bounds]
+\label{lem:rayleigh}
+\lean{TimeScale.Systems.re_dotProduct_le_lamMax, TimeScale.Systems.lamMin_le_re_dotProduct,
+  TimeScale.Systems.exists_re_dotProduct_eq_lamMax, TimeScale.Systems.exists_re_dotProduct_eq_lamMin,
+  TimeScale.Systems.exists_mulVec_eq_lamMin, Matrix.PosSemidef.re_dotProduct_le_trace}
+\leanok
+\uses{def:lam}
+$\lambda_{\min}(M) |v|^2 \leq \operatorname{Re} v^* M v \leq \lambda_{\max}(M) |v|^2$, with
+equality at unit eigenvectors. If $A \geq 0$, then
+$\operatorname{Re} v^* A v \leq \operatorname{Re} \operatorname{tr}(A) |v|^2$.
+\end{lemma}
+\begin{proof}
+\leanok
+Expand $v$ in an orthonormal eigenbasis.
+\end{proof}
+
+\begin{lemma}[Exercise 5.62, Weyl's inequalities for extreme eigenvalues]
+\label{ex:5_62}
+\lean{TimeScale.Systems.lamMax_add_le, TimeScale.Systems.lamMax_add_lamMin_le, TimeScale.Systems.lamMin_add_lamMin_le,
+  TimeScale.Systems.lamMin_add_le, TimeScale.Systems.lamMin_sub_le}
+\leanok
+\uses{lem:rayleigh}
+For square matrices $A$ and $B$:
+$\lambda_{\max}(A) + \lambda_{\min}(B) \leq \lambda_{\max}(A + B) \leq \lambda_{\max}(A) + \lambda_{\max}(B)$,
+$\lambda_{\min}(A) + \lambda_{\min}(B) \leq \lambda_{\min}(A + B) \leq \lambda_{\min}(A) + \lambda_{\max}(B)$,
+and $\lambda_{\min}(A - B) \leq \lambda_{\min}(A) - \lambda_{\min}(B)$.
+\end{lemma}
+\begin{proof}
+\leanok
+Evaluate the quadratic form at a unit eigenvector of the appropriate matrix.
+\end{proof}
+
+\begin{theorem}[Weyl's inequality (5.25)]
+\label{thm:weyl}
+\lean{TimeScale.Systems.eigEquiv, TimeScale.Systems.lamK, TimeScale.Systems.lamK_antitone,
+  Matrix.IsHermitian.eigenvalues_eq_eigenvalues₀, Matrix.IsHermitian.eigenvalues₀_mul_le,
+  Matrix.IsHermitian.le_eigenvalues₀_mul, TimeScale.Systems.card_gt_add_card_lt, TimeScale.Systems.lamK_add_le_of_forall,
+  TimeScale.Systems.lamK_mono, TimeScale.Systems.card_val_lt_le, TimeScale.Systems.card_lt_val_le, TimeScale.Systems.lamK_add_le_add,
+  TimeScale.Systems.lamK_zero, TimeScale.Systems.lamK_last, TimeScale.Systems.lamK_add_lamMin_le, TimeScale.Systems.lamK_add_le_lamMax}
+\leanok
+\uses{lem:rayleigh}
+Let $\lambda_0(M) \ge \dots \ge \lambda_{n-1}(M)$ be the eigenvalues of the Hermitian part of $M$.
+Then $\lambda_k(A) + \lambda_{\min}(B) \le \lambda_k(A + B) \le \lambda_k(A) + \lambda_{\max}(B)$
+for every $k$, and $\lambda_{i+j}(A + B) \le \lambda_i(A) + \lambda_j(B)$ for $i + j < n$.
+\end{theorem}
+\begin{proof}
+\leanok
+Fewer than $n$ homogeneous linear conditions have a nonzero solution $v$. Choose the conditions so
+that $v$ lies in the right spans of eigenvectors, and compare Rayleigh quotients at $v$.
+\end{proof}
+
+\begin{definition}[Definition 5.61]
+\label{def:5_61}
+\lean{TimeScale.Systems.IsNonoscillatory, TimeScale.Systems.IsOscillatory}
+\leanok
+\uses{def:5_39}
+Let $\sup \T = \infty$. (5.17) is nonoscillatory on $[a, \infty)$ if there are a prepared solution
+$X$ and $t_0 \geq a$ with $X^*(\sigma(t)) P(t) X(t) > 0$ for all $t \geq t_0$; otherwise it is
+oscillatory.
+\end{definition}
+
+\begin{lemma}[Integrated Riccati inequality]
+\label{lem:riccati_int}
+\lean{TimeScale.Systems.riccatiZ_spec, TimeScale.Systems.qf_riccatiZ_add_integral_le, TimeScale.Systems.qf_jump_lt,
+  TimeScale.Systems.qf_mIntegral_lt_of_posDef, TimeScale.Systems.posDef_of_posDef_riccati, TimeScale.Systems.qf_riccatiZ_chain}
+\leanok
+\uses{thm:5_50, def:5_61, lem:5_48}
+If $X^*(\sigma(t)) P(t) X(t) > 0$ for $t \geq t_0$ and $t_0 \leq a_0 < b_0$ are right-scattered,
+then
+\[
+  \frac{P(a_0)}{\mu(a_0)} + \frac{P(b_0)}{\mu(b_0)} - \int_{a_0}^{b_0} Q(t) \ddelta t > 0.
+\]
+\end{lemma}
+\begin{proof}
+\leanok
+With $Z = P X^\ddelta X^{-1}$, the function
+$v^* Z v + \int_{a_0}^{t} v^* Q v \ddelta s$ is nonincreasing on $[\sigma(a_0), b_0]$. At $a_0$,
+$Z - \mu Z (P + \mu Z)^{-1} Z = (P - P (P + \mu Z)^{-1} P)/\mu < P/\mu$, and at $b_0$,
+$P + \mu Z > 0$.
+\end{proof}
+
+\begin{theorem}[Theorem 5.63]
+\label{thm:5_63}
+\lean{TimeScale.Systems.oscillatory_of_lamMax_ge}
+\leanok
+\uses{lem:riccati_int, lem:rayleigh}
+Let $\sup \T = \infty$. If for every $t_0 \geq a$ there are right-scattered $t_0 \leq a_0 < b_0$
+with $\lambda_{\max}\bigl(\int_{a_0}^{b_0} Q(t) \ddelta t\bigr) \geq 1/\mu(a_0) + 1/\mu(b_0)$, then
+$X^{\ddelta\ddelta} + Q(t) X^\sigma = 0$ is oscillatory on $[a, \infty)$.
+\end{theorem}
+\begin{proof}
+\leanok
+Apply Lemma~\ref{lem:riccati_int} with $P = I$ to a unit eigenvector for $\lambda_{\max}$.
+\end{proof}
+
+\begin{theorem}[Example 5.64]
+\label{ex:5_64}
+\lean{TimeScale.Systems.oscillatory_of_diagonal}
+\leanok
+\uses{thm:5_63}
+If $Q = \operatorname{diag}(q_1, \dots, q_n)$ and for every $t_0 \geq a$ there are
+$t_0 \leq a_0 < b_0$ with $\mu(a_0) = \mu(b_0) = 1/2$ and $\int_{a_0}^{b_0} q_i(t) \ddelta t \geq 4$,
+then $X^{\ddelta\ddelta} + Q(t) X^\sigma = 0$ is oscillatory on $[a, \infty)$.
+\end{theorem}
+\begin{proof}
+\leanok
+$\lambda_{\max}\bigl(\int Q\bigr) \geq e_i^* \bigl(\int Q\bigr) e_i = \int q_i$.
+\end{proof}
+
+\begin{theorem}[Corollary 5.65, largest eigenvalue theorem]
+\label{cor:5_65}
+\lean{TimeScale.Systems.oscillatory_of_limsup_lamMax}
+\leanok
+\uses{thm:5_63, ex:5_62}
+If $t_k \to \infty$ with $\mu(t_k) \geq K > 0$ and
+$\limsup_{k \to \infty} \lambda_{\max}\bigl(\int_a^{t_k} Q(s) \ddelta s\bigr) = \infty$, then
+$X^{\ddelta\ddelta} + Q(t) X^\sigma = 0$ is oscillatory on $[a, \infty)$.
+\end{theorem}
+\begin{proof}
+\leanok
+$\lambda_{\max}\bigl(\int_{a_0}^{b_0} Q\bigr) \geq \lambda_{\max}\bigl(\int_a^{b_0} Q\bigr)
+- \lambda_{\max}\bigl(\int_a^{a_0} Q\bigr)$; apply Theorem~\ref{thm:5_63}.
+\end{proof}
+
+\begin{theorem}[Exercise 5.67]
+\label{ex:5_67}
+\lean{TimeScale.Systems.oscillatory_of_lamMin_nonpos}
+\leanok
+\uses{lem:riccati_int, ex:5_62}
+If for every $t_0 \geq a$ there are right-scattered $t_0 \leq a_0 < b_0$ with
+$\lambda_{\min}\bigl(P(a_0)/\mu(a_0) + P(b_0)/\mu(b_0) - \int_{a_0}^{b_0} Q(s) \ddelta s\bigr) \leq 0$,
+then (5.17) is oscillatory on $[a, \infty)$.
+\end{theorem}
+\begin{proof}
+\leanok
+By Lemma~\ref{lem:riccati_int} the matrix is positive definite, so its $\lambda_{\min}$ is
+positive.
+\end{proof}
+
+\begin{theorem}[Theorem 5.66]
+\label{thm:5_66}
+\lean{TimeScale.Systems.oscillatory_of_seq_lamMin}
+\leanok
+\uses{ex:5_67}
+If $t_k \to \infty$ with $\mu(t_k) > 0$, $\sigma(\tau_k) > \tau_k \geq \sigma(t_k)$ and
+$\lambda_{\min}\bigl(P(t_k)/\mu(t_k) + P(\tau_k)/\mu(\tau_k) - \int_{t_k}^{\tau_k} Q(s) \ddelta s\bigr)
+\leq 0$, then (5.17) is oscillatory on $[a, \infty)$.
+\end{theorem}
+\begin{proof}
+\leanok
+Take $a_0 = t_k$ and $b_0 = \tau_k$ in Exercise~\ref{ex:5_67}.
+\end{proof}
+
+\begin{theorem}[Corollary 5.68]
+\label{cor:5_68}
+\lean{TimeScale.Systems.posDef_of_isNonoscillatory}
+\leanok
+\uses{lem:riccati_int}
+If (5.17) is nonoscillatory on $[a, \infty)$, then for every strictly increasing $t_k \to \infty$
+with $\mu(t_k) > 0$ there is $N$ with
+$P(t_k)/\mu(t_k) + P(t_{k+1})/\mu(t_{k+1}) - \int_{t_k}^{t_{k+1}} Q(s) \ddelta s > 0$ for $k \geq N$.
+\end{theorem}
+\begin{proof}
+\leanok
+Lemma~\ref{lem:riccati_int} with $a_0 = t_k$ and $b_0 = t_{k+1}$.
+\end{proof}
+
+\begin{theorem}[Corollary 5.69]
+\label{cor:5_69}
+\lean{TimeScale.Systems.oscillatory_of_seq_split, TimeScale.Systems.lamMin_le_zero_of_split}
+\leanok
+\uses{thm:5_66, ex:5_62}
+If $t_k \to \infty$ with $\mu(t_k) > 0$, $\sigma(\tau_k) > \tau_k \geq s_k \geq \sigma(t_k)$,
+$\int_{t_k}^{s_k} Q(t) \ddelta t \geq P(t_k)/\mu(t_k)$ and
+$\lambda_{\min}\bigl(P(\tau_k)/\mu(\tau_k) - \int_{s_k}^{\tau_k} Q(t) \ddelta t\bigr) \leq 0$, then
+(5.17) is oscillatory on $[a, \infty)$.
+\end{theorem}
+\begin{proof}
+\leanok
+$\lambda_{\min}(A - B) \leq \lambda_{\min}(A) - \lambda_{\min}(B)$ and Theorem~\ref{thm:5_66}.
+\end{proof}
+
+\begin{theorem}[Corollary 5.70]
+\label{cor:5_70}
+\lean{TimeScale.Systems.oscillatory_of_lamMin_tendsto}
+\leanok
+\uses{cor:5_69, ex:5_67}
+If $\lambda_{\min}\bigl(\int_{t_1}^t Q(s) \ddelta s\bigr) \to \infty$ as $t \to \infty$ and for each
+$T_0 \geq a$ there is $t \geq T_0$ with $\mu(t) > 0$ and
+$\lambda_{\min}\bigl(P(t)/\mu(t) - \int_{T_0}^t Q(s) \ddelta s\bigr) \leq 0$, then (5.17) is
+oscillatory on $[a, \infty)$.
+\end{theorem}
+\begin{proof}
+\leanok
+Build $t \leq s \leq \tau$ as in Corollary~\ref{cor:5_69} and apply Exercise~\ref{ex:5_67}.
+\end{proof}
+
+\begin{theorem}[Theorem 5.71]
+\label{thm:5_71}
+\lean{TimeScale.Systems.oscillatory_of_trace_bound}
+\leanok
+\uses{lem:riccati_int, lem:rayleigh, ex:5_62}
+If for each $t_0 \geq a$ there are a strictly increasing sequence $t_0 \leq t_1 < t_2 < \cdots$ in
+$\T$ and $K > 0$ with $\mu(t_k) \geq K$,
+$\liminf_{k \to \infty} \lambda_{\max}\bigl(\int_{t_1}^{t_k} Q(t) \ddelta t\bigr) \geq 1/\mu(t_1)$
+and $\operatorname{tr}\bigl(\int_{t_1}^{t_k} Q(t) \ddelta t\bigr) \geq M$, then
+$X^{\ddelta\ddelta} + Q(t) X^\sigma = 0$ is oscillatory on $[a, \infty)$.
+\end{theorem}
+\begin{proof}
+\leanok
+Summing the Riccati inequality over $[t_j, t_{j+1}]$ and over the coordinate vectors gives
+$\sum_j \mu(t_j) \operatorname{tr} F(t_j) < \infty$, so $\operatorname{tr} F(t_k) \to 0$ and
+$\liminf \lambda_{\min}(Z(t_k)) \geq 0$. Then
+$\lambda_{\max}\bigl(\int_{t_1}^{t_k} Q\bigr) \leq \lambda_{\max}\bigl(Z(t_1)(I + \mu(t_1) Z(t_1))^{-1}\bigr)
+- \lambda_{\min}(Z(t_k))$, and the first term is less than $1/\mu(t_1)$.
+\end{proof}
+
+\chapter{Asymptotic behavior of solutions (\S 5.4)}
+
+Throughout, $\sup \T = \infty$ and $\int_t^\infty g(\tau) \ddelta \tau$ is the integral of $g$
+over $[t, \infty)$ with respect to the $\Delta$-measure.
+
+\begin{lemma}[Integrals over $\lbrack t, \infty)$]
+\label{lem:integral_ici}
+\lean{TimeScale.deltaIntegralIci, TimeScale.Systems.deltaIntegral_add_deltaIntegralIci,
+  TimeScale.Systems.tendsto_deltaIntegralIci, TimeScale.Systems.hasDeltaDerivAt_deltaIntegralIci,
+  TimeScale.Systems.norm_deltaIntegralIci_le, TimeScale.Systems.integrableOn_Ici_of_norm_le}
+\leanok
+If $g$ is rd-continuous and integrable on $[a, \infty)$, then
+$\int_a^b g + \int_b^\infty g = \int_a^\infty g$, $\int_t^\infty g \to 0$ as $t \to \infty$, and
+$\bigl(\int_t^\infty g(\tau) \ddelta \tau\bigr)^\Delta = -g(t)$.
+\end{lemma}
+\begin{proof}
+\leanok
+Additivity of the Bochner integral, monotone convergence of the sets $[t, \infty)$, and the
+derivative of $\int_a^t g$.
+\end{proof}
+
+\begin{definition}[Conditions (5.45)--(5.47), (5.56)]
+\label{def:5_47}
+\lean{TimeScale.Systems.IsDichotomy, TimeScale.Systems.PerturbationHyp}
+\leanok
+$A \in \mathcal{R}$; $\int_{t_0}^\infty |f(\tau, 0)| \ddelta \tau < \infty$;
+$|f(\tau, x_1) - f(\tau, x_2)| \leq \gamma(\tau) |x_1 - x_2|$ with
+$\int_{t_0}^\infty \gamma(\tau) \ddelta \tau < \infty$; and there are $P_1 + P_2 = I$ and $K \geq 0$
+with $|e_A(t) P_1 e_A^{-1}(s)| \leq K$ for $t_0 \leq s \leq t$ and
+$|e_A(t) P_2 e_A^{-1}(s)| \leq K$ for $t_0 \leq t \leq s$, where $e_A(t) = e_A(t, t_0)$.
+\end{definition}
+
+\begin{lemma}[Remark 5.74]
+\label{rem:5_74}
+\lean{TimeScale.Systems.supplementary_of_idempotent}
+\leanok
+If $P_1^2 = P_1$, then $P_1$ and $P_2 = I - P_1$ satisfy (5.56).
+\end{lemma}
+\begin{proof}
+\leanok
+Expand the products.
+\end{proof}
+
+\begin{definition}[The operator (5.48)]
+\label{def:5_48}
+\lean{TimeScale.Systems.dichKernel, TimeScale.Systems.dichInt, TimeScale.Systems.dichOp}
+\leanok
+\uses{def:5_47, lem:integral_ici}
+$(Tx)(t) = \int_{t_1}^t e_A(t) P_1 e_A^{-1}(\sigma(\tau)) f(\tau, x(\tau)) \ddelta \tau
+- \int_t^\infty e_A(t) P_2 e_A^{-1}(\sigma(\tau)) f(\tau, x(\tau)) \ddelta \tau$, where $x$ is
+evaluated at $\max(\tau, t_1)$.
+\end{definition}
+
+\begin{lemma}[Lemma 5.72]
+\label{lem:5_72}
+\lean{TimeScale.Systems.hasDeltaDerivAt_dichInt, TimeScale.Systems.hasDeltaDerivAt_dichOp}
+\leanok
+\uses{def:5_48}
+$(Tx)^\Delta - A(Tx) = f(\cdot, x)$ on $[t_1, \infty)$.
+\end{lemma}
+\begin{proof}
+\leanok
+Product rule, $e_A^\Delta = A e_A$, and $P_1 + P_2 = I$.
+\end{proof}
+
+\begin{lemma}[Estimates (5.52)--(5.54)]
+\label{lem:5_52}
+\lean{TimeScale.Systems.norm_dichInt_le, TimeScale.Systems.norm_dichOp_le, TimeScale.Systems.norm_dichOp_sub_le}
+\leanok
+\uses{def:5_48}
+With $\theta = K \int_{t_1}^\infty \gamma$: $|Tx_1 - Tx_2| \leq \theta \|x_1 - x_2\|$ and
+$|Tx| \leq K \int_{t_1}^\infty (|f(\tau, 0)| + \gamma(\tau) \|x\|) \ddelta \tau$ on $[t_1, \infty)$.
+\end{lemma}
+\begin{proof}
+\leanok
+Bound the integrands with (5.46) and (5.47), and add the two integrals.
+\end{proof}
+
+\begin{theorem}[Theorem 5.73]
+\label{thm:5_73}
+\lean{TimeScale.Systems.isSolFrom_sub_dichOp, TimeScale.Systems.exists_isSolFrom_add_dichOp,
+  TimeScale.Systems.eqOn_of_eq_add_dichOp, TimeScale.Systems.norm_sub_le_of_sub_dichOp, TimeScale.Systems.norm_sub_dichOp_le,
+  TimeScale.Systems.tendsto_dichOp, TimeScale.Systems.PerturbationHyp.exists_t₁}
+\leanok
+\uses{lem:5_72, lem:5_52}
+Let $\theta < 1$ (5.49). Then $y = x - Tx$ is a one-to-one and bicontinuous correspondence between
+the bounded solutions on $[t_1, \infty)$ of $y^\Delta = A(t) y + b(t)$ and of
+$x^\Delta = A(t) x + b(t) + f(t, x)$. If $e_A(t) P_1 \to 0$, then $x(t) - y(t) \to 0$.
+\end{theorem}
+\begin{proof}
+\leanok
+$x \mapsto y + Tx$ is a contraction on the bounded continuous functions on $[t_1, \infty)$.
+Bicontinuity: $(1 + \theta)^{-1} \|y_1 - y_2\| \leq \|x_1 - x_2\| \leq (1 - \theta)^{-1} \|y_1 - y_2\|$.
+For the limit, split $\int_{t_1}^t = \int_{t_1}^{t_2} + \int_{t_2}^t$.
+\end{proof}
+
+\begin{definition}[Scalar exponential]
+\label{def:sexp}
+\lean{TimeScale.Systems.sExp, TimeScale.Systems.sExp_self, TimeScale.Systems.hasDeltaDerivAt_sExp, TimeScale.Systems.sExp_sigma,
+  TimeScale.Systems.sExp_inv}
+\leanok
+For regressive $p$, $e_p(t, s)$ is the $1 \times 1$ matrix exponential.
+\end{definition}
+
+\begin{lemma}[Diagonal exponentials]
+\label{lem:mexp_diag}
+\lean{TimeScale.Systems.mExp_diagonal}
+\leanok
+\uses{def:sexp}
+$e_{\operatorname{diag}\{d_k\}}(t, s) = \operatorname{diag}\{e_{d_k}(t, s)\}$.
+\end{lemma}
+\begin{proof}
+\leanok
+Uniqueness of solutions of $Y^\Delta = D(t) Y$, $Y(s) = I$.
+\end{proof}
+
+\begin{lemma}[Exercise 5.75]
+\label{ex:5_75}
+\lean{TimeScale.Systems.levLam, TimeScale.Systems.levW, TimeScale.Systems.levLam_eq, TimeScale.Systems.mExp_levLam, TimeScale.Systems.levW_self}
+\leanok
+\uses{lem:mexp_diag}
+$w_{ij} = e_{\lambda_j \ominus \lambda_i}$ are well defined, and $W_i = \operatorname{diag}\{w_{ij}\}$
+solves $W_i^\Delta = \Lambda_i W_i$ with $\Lambda_i = (\Lambda - \lambda_i I)/(1 + \mu \lambda_i)$.
+\end{lemma}
+\begin{proof}
+\leanok
+$\lambda_j \ominus \lambda_i = (\lambda_j - \lambda_i)/(1 + \mu \lambda_i)$.
+\end{proof}
+
+\begin{definition}[Remark 5.78]
+\label{rem:5_78}
+\lean{TimeScale.Systems.LevCaseA, TimeScale.Systems.LevCaseB, TimeScale.Systems.LevinsonDichotomy, TimeScale.Systems.GrowthCondition}
+\leanok
+\uses{ex:5_75}
+$\Lambda = \operatorname{diag}\{\lambda_k\}$ satisfies the dichotomy condition (5.61) if there are
+$K, m > 0$ such that each pair $i \neq j$ satisfies either (a) $w_{ij}(t) \to 0$ and
+$|w_{ij}(s) / w_{ij}(t)| \geq m$ for $t_0 \leq s \leq t$, or (b)
+$|w_{ij}(s) / w_{ij}(t)| \leq K$ for $t_0 \leq s \leq t$. $R$ satisfies the growth condition
+(5.60) if $\int_{t_0}^\infty |R(\tau)| / |1 + \mu(\tau) \lambda_i(\tau)| \ddelta \tau < \infty$.
+\end{definition}
+
+\begin{theorem}[Remark 5.77]
+\label{rem:5_77}
+\lean{TimeScale.Systems.levinson_column}
+\leanok
+\uses{thm:5_73, rem:5_78}
+Under the $i$-th parts of (5.60) and (5.61), $x^\Delta = [\Lambda(t) + R(t)] x$ has a solution
+$x_i(t) = [u_i + o(1)] e_{\lambda_i}(t, t_0)$.
+\end{theorem}
+\begin{proof}
+\leanok
+Apply Theorem~\ref{thm:5_73} to $v^\Delta = \Lambda_i v + R v/(1 + \mu \lambda_i)$ with
+$P_1 = \operatorname{diag}\{p_j\}$, $p_j = 1$ exactly when $(i, j)$ satisfies (a), and $y = u_i$.
+Put $x_i = e_{\lambda_i} v_i$.
+\end{proof}
+
+\begin{theorem}[Theorem 5.76, Levinson's perturbation lemma]
+\label{thm:5_76}
+\lean{TimeScale.Systems.levinson}
+\leanok
+\uses{rem:5_77}
+Under (5.57), (5.60), (5.61), $x^\Delta = [\Lambda(t) + R(t)] x$ has a matrix solution
+$X(t) = [I + o(1)] e_\Lambda(t)$ as $t \to \infty$.
+\end{theorem}
+\begin{proof}
+\leanok
+Combine the columns from Remark~\ref{rem:5_77}.
+\end{proof}
+
+\begin{lemma}[Lemma 5.79]
+\label{lem:5_79}
+\lean{TimeScale.Systems.exists_asymp_of_transform}
+\leanok
+\uses{thm:5_76}
+Let $Q$ be differentiable with $Q(t) \to 0$, and suppose that for large $t$
+$(I + Q^\sigma) \Lambda + S = B (I + Q) - Q^\Delta$. If $\Lambda$ satisfies the dichotomy
+condition and $S$ and $R$ satisfy the growth condition, then $X^\Delta = [B(t) + R(t)] X$ has a
+solution $X(t) = [I + o(1)] e_\Lambda(t, t_0)$.
+\end{lemma}
+\begin{proof}
+\leanok
+The substitution $X = (I + Q) Y$ gives $Y^\Delta = [\Lambda + (I + Q^\sigma)^{-1}(S + R(I + Q))] Y$
+for large $t$. Apply Theorem~\ref{thm:5_76} from a large base point.
+\end{proof}
+
+\begin{theorem}[Theorem 5.80]
+\label{thm:5_80}
+\lean{TimeScale.Systems.exists_asymp_of_integral}
+\leanok
+\uses{lem:5_79}
+If $V$ is $\Delta$-integrable on $[t_0, \infty)$, $Q(t) = -\int_t^\infty V(\tau)\Delta\tau$,
+$\Lambda$ satisfies the dichotomy condition, and $\Lambda Q - Q^\sigma \Lambda + V Q$ and $R$
+satisfy the growth condition, then $X^\Delta = [\Lambda + V + R] X$ has a solution
+$X(t) = [I + o(1)] e_\Lambda(t, t_0)$.
+\end{theorem}
+\begin{proof}
+\leanok
+Lemma~\ref{lem:5_79} with $Q^\Delta = V$ and $S = \Lambda Q - Q^\sigma \Lambda + V Q$.
+\end{proof}
+
+\begin{theorem}[Theorem 5.81, Remark 5.82]
+\label{thm:5_81}
+\lean{TimeScale.Systems.exists_asymp_of_diagonalizing}
+\leanok
+\uses{lem:5_79}
+If $Q \to 0$, $(A + V)(I + Q) = (I + Q)\Lambda$ for large $t$, $\Lambda$ satisfies the dichotomy
+condition, and $Q^\Delta (I + \mu\Lambda)$ and $R$ satisfy the growth condition, then
+$X^\Delta = [A + V + R] X$ has a solution $X(t) = [I + o(1)] e_\Lambda(t, t_0)$.
+\end{theorem}
+\begin{proof}
+\leanok
+Lemma~\ref{lem:5_79} with $S = -Q^\Delta (I + \mu \Lambda)$.
+\end{proof}
+
+\begin{lemma}[Theorem 5.83, Hölder estimates]
+\label{lem:5_83_holder}
+\lean{TimeScale.Systems.norm_setIntegral_mul_le, TimeScale.Systems.tendsto_tail_rpow, TimeScale.Systems.tendsto_holder_Ico,
+  TimeScale.Systems.tendsto_holder_Ici}
+\leanok
+Let $p, q > 1$ with $1/p + 1/q = 1$ and $f \in L^p[t_0, \infty)$. If
+$\int_{t_0}^t |K(t, \tau)|^q \Delta\tau \to 0$, then $\int_{t_0}^t K(t, \tau) f(\tau)\Delta\tau \to 0$.
+If $\int_t^\infty |K(t, \tau)|^q \Delta\tau \le C$ for large $t$, then
+$\int_t^\infty K(t, \tau) f(\tau)\Delta\tau \to 0$.
+\end{lemma}
+\begin{proof}
+\leanok
+Hölder's inequality.
+\end{proof}
+
+\begin{theorem}[Theorem 5.83]
+\label{thm:5_83}
+\lean{TimeScale.Systems.exists_asymp_of_holder}
+\leanok
+\uses{lem:5_79, lem:5_83_holder}
+Let $Q \to 0$ solve $Q^\Delta = V - \operatorname{diag} V + \Lambda Q - Q^\sigma \Lambda$ (5.74).
+If $\hat\Lambda = \Lambda + \operatorname{diag} V$ satisfies the dichotomy condition and
+$V Q - Q^\sigma \operatorname{diag} V$ and $R$ satisfy the growth condition with respect to
+$\hat\Lambda$, then $X^\Delta = [\Lambda + V + R] X$ has a solution
+$X(t) = [I + o(1)] e_{\hat\Lambda}(t, t_0)$.
+\end{theorem}
+\begin{proof}
+\leanok
+Lemma~\ref{lem:5_79} with $B = \Lambda + V$ and $S = V Q - Q^\sigma \operatorname{diag} V$.
+\end{proof}
+
+\begin{lemma}[Theorem 5.83, the explicit $Q$ solves (5.74)]
+\label{lem:5_83_Q}
+\lean{TimeScale.Systems.qKernel, TimeScale.Systems.isRdContinuous_qKernel, TimeScale.Systems.hasDeltaDerivAt_levW_mul,
+  TimeScale.Systems.hasDeltaDerivAt_qEntry_Ico, TimeScale.Systems.hasDeltaDerivAt_qEntry_Ici, TimeScale.Systems.qMat,
+  TimeScale.Systems.hasMDerivAt_qMat}
+\leanok
+\uses{thm:5_83}
+With $g_{ij} = v_{ij} / ((1 + \mu \lambda_j) w_{ji}^\sigma)$,
+$q_{ij} = w_{ji} \int_{t_0}^t g_{ij}$ (case (5.71)) and $q_{ij} = -w_{ji} \int_t^\infty g_{ij}$
+(case (5.72)) satisfy $q_{ij}^\Delta = v_{ij} + \lambda_i q_{ij} - \lambda_j q_{ij}^\sigma$, so
+$Q$ solves (5.74).
+\end{lemma}
+\begin{proof}
+\leanok
+Product rule, with $w_{ji}^\Delta = (\lambda_i \ominus \lambda_j) w_{ji}$.
+\end{proof}
+
+\begin{theorem}[Theorem 5.83, full statement]
+\label{thm:5_83_full}
+\lean{TimeScale.Systems.qHolderKernel, TimeScale.Systems.mul_qKernel, TimeScale.Systems.hartmanWintner}
+\leanok
+\uses{thm:5_83, lem:5_83_holder, lem:5_83_Q}
+Under (5.70) and, for each pair, (5.71) or (5.72), the explicit $Q$ tends to $0$ and the
+conclusion of Theorem~\ref{thm:5_83} holds.
+\end{theorem}
+\begin{proof}
+\leanok
+Hölder estimates for $q_{ij}(t) = \int K(t, \tau) f(\tau)$, then Theorem~\ref{thm:5_83}.
+\end{proof}
+
+\begin{lemma}[Examples 5.85, 5.86: preliminaries]
+\label{lem:5_85_pre}
+\lean{TimeScale.Systems.sExp_eq_deltaExp, TimeScale.Systems.cylRe, TimeScale.Systems.isRdContinuous_cylRe, TimeScale.Systems.norm_deltaExp,
+  TimeScale.Systems.cylRe_circleSub, TimeScale.Systems.le_deltaIntegral_of_le, TimeScale.Systems.deltaIntegral_le_of_le}
+\leanok
+$|e_p(t, s)| = \exp \int_s^t \operatorname{Re} \xi_\mu(p)$ and
+$\operatorname{Re} \xi_\mu(p \ominus q) = \operatorname{Re} \xi_\mu(p) - \operatorname{Re} \xi_\mu(q)$.
+\end{lemma}
+\begin{proof}
+\leanok
+Definition of $e_p$ and $\operatorname{Re} \log z = \log |z|$.
+\end{proof}
+
+\begin{theorem}[Examples 5.85, 5.86]
+\label{thm:5_85}
+\lean{TimeScale.Systems.levinsonDichotomy_of_sep, TimeScale.Systems.levinsonDichotomy_reals, TimeScale.Systems.cylRe_integers,
+  TimeScale.Systems.levinsonDichotomy_integers, TimeScale.Systems.exists_sep_of_tendsto,
+  TimeScale.Systems.exists_levinsonDichotomy_integers_of_tendsto}
+\leanok
+\uses{lem:5_85_pre}
+The separation condition (5.75) for $f_k = \xi_\mu(\lambda_k)$ implies the dichotomy condition
+(5.61) on any time scale (in particular $\mathbb{R}$, $\mathbb{Z}$ and isolated time scales).
+On $\mathbb{Z}$, (5.76) implies (5.61) from some $t_1$ on.
+\end{theorem}
+\begin{proof}
+\leanok
+$|w_{ij}(s) / w_{ij}(t)| = \exp \int_s^t \operatorname{Re}[f_i - f_j]$.
+\end{proof}
+
+\chapter{Higher order linear dynamic equations (\S 5.5)}
+
+Coefficients are indexed by derivative order: $a_j = p_{n-j}$, so
+$Ly = y^{\Delta^n} + \sum_{j<n} a_j y^{\Delta^j}$.
+
+\begin{definition}[Equation (5.85)]
+\label{def:5_85}
+\lean{TimeScale.Systems.IsDeltaChain, TimeScale.Systems.lOp, TimeScale.Systems.IsHSolution, TimeScale.Systems.companion}
+\leanok
+$y$ solves (5.85) if it is $n$ times differentiable and $Ly = 0$ on $\mathbb{T}^\kappa$. The
+companion matrix $A$ of (5.86) has ones on the superdiagonal and last row
+$(-p_n, \dots, -p_1)$.
+\end{definition}
+
+\begin{lemma}[Lemma 5.88]
+\label{lem:5_88}
+\lean{TimeScale.Systems.IsHSolution.isVSolution, TimeScale.Systems.IsVSolution.isHSolution}
+\leanok
+\uses{def:5_85}
+$y$ solves (5.85) iff $z = (y, y^\Delta, \dots, y^{\Delta^{n-1}})$ solves $z^\Delta = A(t) z$.
+\end{lemma}
+\begin{proof}
+\leanok
+Compare components.
+\end{proof}
+
+\begin{definition}[Definition 5.89]
+\label{def:5_89}
+\lean{TimeScale.Systems.IsHRegressive}
+\leanok
+\uses{def:5_85}
+(5.85) is regressive if $A$ is regressive.
+\end{definition}
+
+\begin{corollary}[Corollary 5.90]
+\label{cor:5_90}
+\lean{TimeScale.Systems.exists_isHSolution, TimeScale.Systems.IsHSolution.eq_of_eq}
+\leanok
+\uses{lem:5_88, def:5_89}
+For regressive (5.85), the initial value problem $Ly = 0$, $y^{\Delta^i}(t_0) = \alpha_i$,
+$0 \le i \le n-1$, has a unique solution.
+\end{corollary}
+\begin{proof}
+\leanok
+Theorem 5.8 for (5.86).
+\end{proof}
+
+\begin{theorem}[Theorem 5.91]
+\label{thm:5_91}
+\lean{TimeScale.Systems.det_one_add_smul_companion, TimeScale.Systems.isHRegressive_iff}
+\leanok
+\uses{def:5_89}
+$\det(I + \mu A) = 1 + \sum_{i=1}^n (-\mu)^i p_i$, so with $p_i \in C_{rd}$, (5.85) is regressive
+iff (5.87) holds.
+\end{theorem}
+\begin{proof}
+\leanok
+Column operations reduce $I + \mu A$ to a matrix whose last column is
+$(0, \dots, 0, 1 + \sum (-\mu)^i p_i)^T$ and whose leading block is unit upper triangular.
+\end{proof}
+
+\begin{theorem}[Theorem 5.97]
+\label{thm:5_97}
+\lean{TimeScale.Systems.IsQSolution, TimeScale.Systems.pOfQ, TimeScale.Systems.isQSolution_iff, TimeScale.Systems.isHRegressive_pOfQ}
+\leanok
+\uses{thm:5_91}
+If $q_k \in C_{rd}$ and $q_1 \in \mathcal{R}$, then (5.89) is equivalent to (5.85) with
+$p_k = (q_k + \mu q_{k+1})/(1 + \mu q_1)$, which is regressive.
+\end{theorem}
+\begin{proof}
+\leanok
+Expand $(y^{\Delta^{n-k}})^\sigma$; then $1 + \sum (-\mu)^i p_i = 1/(1 + \mu q_1)$.
+\end{proof}
+
+\begin{theorem}[Theorem 5.99]
+\label{thm:5_99}
+\lean{TimeScale.Systems.qOfP, TimeScale.Systems.isHSolution_iff_isQSolution, TimeScale.Systems.IsHRegressive.isRegressive_qOfP}
+\leanok
+\uses{thm:5_91}
+If (5.85) is regressive, then it is equivalent to (5.89) with
+$q_k = \sum_{i=k}^n (-\mu)^{i-k} p_i / (1 + \sum_{i=1}^n (-\mu)^i p_i)$, $q_k \in C_{rd}$ and
+$q_1 \in \mathcal{R}$.
+\end{theorem}
+\begin{proof}
+\leanok
+A telescoping sum.
+\end{proof}
+
+\begin{definition}[Definition 5.100]
+\label{def:5_100}
+\lean{TimeScale.Systems.wronskMat, TimeScale.Systems.wronskian}
+\leanok
+$W(y_1, \dots, y_m) = \det V$, $V_{ij} = y_j^{\Delta^{i-1}}$.
+\end{definition}
+
+\begin{theorem}[Theorem 5.101]
+\label{thm:5_101}
+\lean{TimeScale.Systems.wronskian_eq_det_sigma}
+\leanok
+\uses{def:5_100}
+$W$ is the determinant of the matrix with rows $(y_j^{\Delta^{i}})^\sigma$, $i < m - 1$, and last
+row $y_j^{\Delta^{m-1}}$.
+\end{theorem}
+\begin{proof}
+\leanok
+Multiply $V$ by the unit upper triangular matrix $I + \mu S$.
+\end{proof}
+
+\begin{definition}[Definition 5.104]
+\label{def:5_104}
+\lean{TimeScale.Systems.IsFundamentalSystem}
+\leanok
+\uses{def:5_100}
+Solutions $y_1, \dots, y_n$ form a fundamental system if $W(t_0) \ne 0$ for some $t_0$.
+\end{definition}
+
+\begin{theorem}[Theorem 5.103]
+\label{thm:5_103}
+\lean{TimeScale.Systems.IsFundamentalSystem.existsUnique_repr}
+\leanok
+\uses{def:5_104, cor:5_90}
+Every solution of a regressive (5.85) is $\sum \alpha_k y_k$ for unique $\alpha_k$.
+\end{theorem}
+\begin{proof}
+\leanok
+$\alpha = V(t_0)^{-1} (y^{\Delta^i}(t_0))_i$ and uniqueness of solutions.
+\end{proof}
+
+\begin{corollary}[Corollary 5.111]
+\label{cor:5_111}
+\lean{TimeScale.Systems.isMSolution_wronskMat, TimeScale.Systems.wronskian_eq_det_mExp_mul,
+  TimeScale.Systems.IsFundamentalSystem.wronskian_ne_zero, TimeScale.Systems.isFundamentalSystem_iff}
+\leanok
+\uses{def:5_104}
+Solutions form a fundamental system iff $W(t) \ne 0$ for all $t$.
+\end{corollary}
+\begin{proof}
+\leanok
+$V(t) = e_A(t, t_0) V(t_0)$.
+\end{proof}
+
+\begin{theorem}[Theorem 5.105, Derivative of Determinants]
+\label{thm:5_105}
+\lean{TimeScale.Systems.hasDeltaDerivAt_prod_fin, TimeScale.Systems.detRowMat, TimeScale.Systems.det_eq_sum_perm,
+  TimeScale.Systems.hasDeltaDerivAt_det}
+\leanok
+$(\det A)^\Delta = \sum_k \det B^{(k)}$, where $B^{(k)}$ has rows $i < k$ from $A^\sigma$, row $k$
+from $A^\Delta$, and rows $i > k$ from $A$.
+\end{theorem}
+\begin{proof}
+\leanok
+The product rule for $\prod_i a_{i \pi(i)}$ in the Leibniz formula.
+\end{proof}
+
+\begin{corollary}[Corollary 5.107]
+\label{cor:5_107}
+\lean{TimeScale.Systems.hasDeltaDerivAt_wronskian}
+\leanok
+\uses{thm:5_105, def:5_100}
+$W^\Delta$ is the determinant of the matrix with rows $(y_j^{\Delta^{i}})^\sigma$, $i < m-1$, and
+last row $y_j^{\Delta^m}$.
+\end{corollary}
+\begin{proof}
+\leanok
+All $B^{(k)}$ with $k < m - 1$ have two equal rows.
+\end{proof}
+
+\begin{theorem}[Theorem 5.108]
+\label{thm:5_108}
+\lean{TimeScale.Systems.lqOp, TimeScale.Systems.hasDeltaDerivAt_wronskian_qform}
+\leanok
+\uses{cor:5_107}
+$W^\Delta = \det(\dots, L y_j) - q_1 W^\sigma$, with $L$ the operator of (5.89).
+\end{theorem}
+\begin{proof}
+\leanok
+Substitute $y_j^{\Delta^n} = Ly_j - \sum q_i (y_j^{\Delta^{n-i}})^\sigma$ in the last row.
+\end{proof}
+
+\begin{theorem}[Theorem 5.109, Abel's Formula for (5.89)]
+\label{thm:5_109}
+\lean{TimeScale.Systems.eq_sExp_mul, TimeScale.Systems.hasDeltaDerivAt_circleMinus, TimeScale.Systems.abel_qform}
+\leanok
+\uses{thm:5_108}
+For solutions of regressive (5.89), $W^\Delta = -q_1 W^\sigma = (\ominus q_1) W$ and
+$W(t) = e_{\ominus q_1}(t, t_0) W(t_0)$.
+\end{theorem}
+\begin{proof}
+\leanok
+$W^\sigma = W + \mu W^\Delta$.
+\end{proof}
+
+\begin{corollary}[Corollary 5.110, Abel's Formula for (5.85)]
+\label{cor:5_110}
+\lean{TimeScale.Systems.abel}
+\leanok
+\uses{thm:5_109, thm:5_99}
+For solutions of regressive (5.85), $W^\Delta = -\left(\sum_{i=1}^n (-\mu)^{i-1} p_i\right) W$.
+\end{corollary}
+\begin{proof}
+\leanok
+Theorem~\ref{thm:5_109} with the $q_k$ of Theorem~\ref{thm:5_99}.
+\end{proof}
+
+\begin{theorem}[Theorem 5.95]
+\label{thm:5_95}
+\lean{TimeScale.Systems.derivCoeff, TimeScale.Systems.sum_derivCoeff, TimeScale.Systems.hasDeltaDerivAt_lOp,
+  TimeScale.Systems.regSum_derivCoeff, TimeScale.Systems.IsHRegressive.deriv}
+\leanok
+\uses{thm:5_91}
+If $p_i^\Delta \in C_{rd}$ and (5.85) is regressive, then $(Ly)^\Delta = 0$ is regressive.
+\end{theorem}
+\begin{proof}
+\leanok
+$(Ly)^\Delta = y^{\Delta^{n+1}} + \sum \hat p_i y^{\Delta^{n+1-i}}$ and
+$1 + \sum (-\mu)^i \hat p_i = 1 + \sum (-\mu)^i p_i$.
+\end{proof}
+
+\begin{definition}[Definition 5.94]
+\label{def:5_94}
+\lean{TimeScale.Systems.pSum, TimeScale.Systems.normCoeff, TimeScale.Systems.regSum_normCoeff, TimeScale.Systems.IsPRegressive,
+  TimeScale.Systems.IsHRegressive.congr, TimeScale.Systems.isPRegressive_iff}
+\leanok
+\uses{thm:5_91}
+$\sum_{i=0}^n p_i y^{\Delta^{n-i}} = 0$ with $p_0 \ne 0$ is regressive if the normalized
+equation is; equivalently $p_0 + \sum_{i=1}^n (-\mu)^i p_i \ne 0$ on $\mathbb{T}^\kappa$.
+\end{definition}
+
+\begin{theorem}[Theorem 5.95 with a leading coefficient]
+\label{thm:5_95_p}
+\lean{TimeScale.Systems.pSum_derivCoeff, TimeScale.Systems.IsPRegressive.deriv}
+\leanok
+\uses{def:5_94, thm:5_95}
+If $p_i \in C^1_{rd}$ and (5.88) is regressive, then so is $(Ly)^\Delta = 0$.
+\end{theorem}
+\begin{proof}
+\leanok
+$\sum (-\mu)^{n+1-k} \hat c_k = \sum (-\mu)^{n-j} c_j$.
+\end{proof}
+
+\begin{corollary}[Corollary 5.96]
+\label{cor:5_96}
+\lean{TimeScale.Systems.IsPRegressive.mul_left, TimeScale.Systems.isPRegressive_zero, TimeScale.Systems.isPRegressive_iterate}
+\leanok
+\uses{thm:5_95_p}
+$L_{n+1} y = u_{n+1} (u_n (\cdots (u_1 y)^\Delta \cdots)^\Delta)^\Delta = 0$ is regressive.
+\end{corollary}
+\begin{proof}
+\leanok
+Induction, applying Theorem~\ref{thm:5_95_p}.
+\end{proof}
+
+\begin{example}[Example 5.92, Exercise 5.93]
+\label{ex:5_92}
+\lean{TimeScale.Systems.isHRegressive_reals, TimeScale.Systems.isHRegressive_integers_iff,
+  TimeScale.Systems.not_isHRegressive_ex93_i, TimeScale.Systems.lOp_ex93_ii, TimeScale.Systems.isHRegressive_ex93_ii,
+  TimeScale.Systems.one_add_sum_pow_sub, TimeScale.Systems.isHRegressive_ex93_iii_iff}
+\leanok
+\uses{thm:5_91}
+Every (5.85) is regressive on $\mathbb{R}$; on $\mathbb{Z}$, (5.87) is
+$1 + \sum (-1)^i p_i \ne 0$. $y^{\Delta\Delta} = y$ is not regressive on $\mathbb{Z}$;
+$y^{\Delta\Delta} = y^\sigma$ is regressive on every time scale; on $2^{\mathbb{N}_0}$,
+$\sum_{k=0}^n t^k y^{\Delta^{n-k}} = 0$ is regressive iff $n$ is even.
+\end{example}
+
+\begin{example}[Exercise 5.102]
+\label{ex:5_102}
+\lean{TimeScale.Systems.expChain, TimeScale.Systems.isDeltaChain_expChain, TimeScale.Systems.wronskian_expChain,
+  TimeScale.Systems.taylorChain, TimeScale.Systems.isDeltaChain_taylorChain, TimeScale.Systems.wronskian_taylorChain}
+\leanok
+\uses{def:5_100}
+$W(e_{\lambda_1}, \dots, e_{\lambda_m}) = \prod_k e_{\lambda_k} \prod_{i<j} (\lambda_j - \lambda_i)$ and
+$W(h_0, \dots, h_{m-1}) = 1$.
+\end{example}
+
+\begin{example}[Example 5.115, Exercises 5.118 (i), 5.120 (i)]
+\label{ex:5_115}
+\lean{TimeScale.Systems.isHRegressive_zero_coeff, TimeScale.Systems.isHSolution_taylorChain, TimeScale.Systems.cauchyChain_zero,
+  TimeScale.Systems.cauchyChain_ex118_i, TimeScale.Systems.eq_taylorMono_of_isHSolutionF_one}
+\leanok
+\uses{def:5_114, thm:5_119}
+The Cauchy function of $y^{\Delta^{n+1}} = 0$ is $h_n(t, \sigma(s))$, and the solution of
+$y^{\Delta^{n+1}} = 1$ with zero initial values at $t_0$ is $h_{n+1}(t, t_0)$.
+\end{example}
+
+\begin{example}[Exercise 5.93 (iv)]
+\label{ex:5_93_iv}
+\lean{TimeScale.Systems.isHRegressive_ex93_iv}
+\leanok
+\uses{thm:5_91}
+Reading the garbled equation as $y^{\Delta^3} - 3y^{\Delta^2} + 3y^\Delta - y = 0$, it is regressive
+on every time scale: (5.87) is $(1 + \mu)^3$.
+\end{example}
+
+\begin{example}[Exercise 5.112]
+\label{ex:5_112}
+\lean{TimeScale.Systems.bRec_zero_left, TimeScale.Systems.abel_reals, TimeScale.Systems.abel_integers, TimeScale.Systems.abel_integers_prod}
+\leanok
+\uses{cor:5_110}
+On $\mathbb{R}$, $W' = -p_1 W$ and $W(t) = \exp\bigl(-\int_{t_0}^t p_1\bigr) W(t_0)$. On
+$\mathbb{Z}$, $W(t+1) = \bigl(1 + \sum_{i=1}^n (-1)^i p_i(t)\bigr) W(t)$, so $W(t_0 + k)$ is the
+product of these factors times $W(t_0)$.
+\end{example}
+
+\begin{example}[Exercise 5.113]
+\label{ex:5_113}
+\lean{TimeScale.Systems.fdChain, TimeScale.Systems.kappa_hIntegers, TimeScale.Systems.isDeltaChain_fdChain, TimeScale.Systems.ex113c,
+  TimeScale.Systems.ex113Coeff, TimeScale.Systems.ex113Coeff_zero, TimeScale.Systems.ex113Coeff_one, TimeScale.Systems.isHRegressive_ex113,
+  TimeScale.Systems.lOp_ex113, TimeScale.Systems.cosh_add_two_mul, TimeScale.Systems.sinh_add_two_mul,
+  TimeScale.Systems.isFundamentalSystem_ex113}
+\leanok
+\uses{def:5_104, cor:5_111}
+On $h\mathbb{Z}$, $\{\cosh t, \sinh t\}$ is a fundamental system of
+$\frac{h^2}{2(\cosh h - 1)} y^{\Delta\Delta} = y + h y^\Delta$ (our reading of the garbled
+equation); the Wronskian is $\sinh h / h$.
+\end{example}
+
+\begin{example}[Exercises 5.118 (ii), 5.120 (ii)]
+\label{ex:5_118_ii}
+\lean{TimeScale.Systems.combChain, TimeScale.Systems.isRegressive_one, TimeScale.Systems.isRegressive_neg_one,
+  TimeScale.Systems.isDeltaChain_combChain, TimeScale.Systems.ex118Coeff, TimeScale.Systems.isHRegressive_ex118, TimeScale.Systems.lOp_combChain,
+  TimeScale.Systems.coshChain, TimeScale.Systems.isHSolution_coshChain, TimeScale.Systems.cauchyChain_ex118_ii,
+  TimeScale.Systems.cauchyChain_ex118_ii_apply, TimeScale.Systems.sinhChain, TimeScale.Systems.eq_sinhChain_of_isHSolutionF}
+\leanok
+\uses{def:5_114, thm:5_119}
+If $\mu \ne 1$, the Cauchy function of $y^{\Delta^3} - y^\Delta = 0$ is
+$\frac12 (e_1(t, \sigma(s)) + e_{-1}(t, \sigma(s))) - 1$, and the solution of
+$y^{\Delta^3} - y^\Delta = 2$ with zero initial values at $t_0$ is
+$e_1(t, t_0) - e_{-1}(t, t_0) - 2(t - t_0)$.
+\end{example}
+
+\begin{definition}[Definition 5.114]
+\label{def:5_114}
+\lean{TimeScale.Systems.cauchyChain, TimeScale.Systems.isCauchyChain}
+\leanok
+\uses{cor:5_90}
+The Cauchy function $y(t, s)$ solves $Ly = 0$ with $y^{\Delta^i}(\sigma(s), s) = 0$, $i \le n-2$,
+and $y^{\Delta^{n-1}}(\sigma(s), s) = 1$.
+\end{definition}
+
+\begin{theorem}[Theorem 5.116]
+\label{thm:5_116}
+\lean{TimeScale.Systems.lOp_sum, TimeScale.Systems.isHSolution_sum, TimeScale.Systems.det_updateRow_last, TimeScale.Systems.cauchyChain_eq}
+\leanok
+\uses{def:5_114, cor:5_111}
+For a fundamental system, $y(t, s) = W(\sigma(s), t) / W(\sigma(s))$.
+\end{theorem}
+\begin{proof}
+\leanok
+The right side is a linear combination of the $y_j$ with the initial values of the Cauchy
+function.
+\end{proof}
+
+\begin{theorem}[Theorem 5.119, Variation of Constants]
+\label{thm:5_119}
+\lean{TimeScale.Systems.IsHSolutionF, TimeScale.Systems.deltaIntegral_apply, TimeScale.Systems.IsVSolution.isHSolutionF,
+  TimeScale.Systems.IsHSolutionF.isVSolution, TimeScale.Systems.variationOfConstants_higher, TimeScale.Systems.IsHSolutionF.eq_of_eq}
+\leanok
+\uses{def:5_114}
+The solution of $Ly = f(t)$, $y^{\Delta^i}(t_0) = 0$, is
+$y(t) = \int_{t_0}^t y(t, s) f(s) \Delta s$.
+\end{theorem}
+\begin{proof}
+\leanok
+Theorem 5.24 for the system with forcing $(0, \dots, 0, f)$.
+\end{proof}
+
+\begin{definition}[Definition 5.121]
+\label{def:5_121}
+\lean{TimeScale.Systems.HasGZ, TimeScale.Systems.isLeftScattered_of_gz}
+\leanok
+$y$ has a generalized zero of order at least $k$ at $t$ if (5.93) or (5.94) holds; in the case
+(5.94), $t$ is left-scattered.
+\end{definition}
+
+\begin{lemma}[Lemma 5.122, Exercise 5.123]
+\label{lem:5_122}
+\lean{TimeScale.Systems.chain_rho, TimeScale.Systems.gz_rho_iff}
+\leanok
+\uses{def:5_121}
+(5.94) holds iff (5.95) holds.
+\end{lemma}
+\begin{proof}
+\leanok
+$y^{\Delta^{k-1}}(\rho(t)) = (-1)^{k-1} y(\rho(t)) / \mu(\rho(t))^{k-1}$.
+\end{proof}
+
+\begin{lemma}[Lemma 5.124, one direction]
+\label{lem:5_124}
+\lean{TimeScale.Systems.chain_iterate_sigma_eq_zero}
+\leanok
+If $y^{\Delta^i}(t) = 0$ for $i < k$, then $y^{\Delta^i}(\sigma^j(t)) = 0$ whenever $i + j < k$.
+\end{lemma}
+\begin{proof}
+\leanok
+Induction on $j$ using $f(\sigma(\tau)) = f(\tau) + \mu(\tau) f^\Delta(\tau)$.
+\end{proof}
+
+\begin{lemma}[Lemma 5.124]
+\label{lem:5_124_full}
+\lean{TimeScale.Systems.chain_sigma_eq, TimeScale.Systems.chain_eq_zero_iff_antidiag, TimeScale.Systems.chain_iterate_sigma_eq_prod}
+\leanok
+\uses{lem:5_124}
+Let $k \le n + 1$ and $t \in \T$. Then $y^{\Delta^i}(t) = 0$ for $0 \le i < k$ if and only if
+$y^{\Delta^{k-1-i}}(\sigma^i(t)) = 0$ for $0 \le i < k$. In this case, if $k \le n$,
+$y^{\Delta^{k-l}}(\sigma^l(t)) = \prod_{i=0}^{l-1} \mu(\sigma^i(t))\, y^{\Delta^k}(t)$ for
+$0 \le l \le k$.
+\end{lemma}
+\begin{proof}
+\leanok
+The converse is a downward induction over the anti-diagonals $a + b = k - 1 - d$ of the table
+$y^{\Delta^a}(\sigma^b(t))$, using $f(\tau) = f(\sigma(\tau)) - \mu(\tau) f^\Delta(\tau)$. The
+product formula is an induction on $l$.
+\end{proof}
+
+\begin{definition}[Remark 5.126]
+\label{def:5_126}
+\lean{TimeScale.Systems.IsGZList, TimeScale.Systems.HasGZsOn}
+\leanok
+\uses{def:5_121}
+$y$ has at least $N$ GZs on $[a, b]$, counting multiplicities, if there are $t_1 < \dots < t_r$ in
+$[a, b]$ and $k_i \ge 1$ with a GZ of order at least $k_i$ at $t_i$,
+$\sigma^{k_i - 1}(t_i) < t_{i+1}$, and $k_1 + \dots + k_r \ge N$.
+\end{definition}
+
+\begin{lemma}[Sign constancy]
+\label{lem:5_127_sign}
+\lean{TimeScale.Systems.pos_mul_of_not_hasGZ, TimeScale.Systems.pos_mul_of_not_hasGZ_Ioo, TimeScale.Systems.le_of_deriv_nonneg,
+  TimeScale.Systems.lt_of_deriv_pos}
+\leanok
+\uses{def:5_121}
+A continuous $w$ with no GZ in $[b, s)$ has the sign of $w(b)$ there. If $f^\Delta \ge 0$
+(resp.\ $> 0$) on $[r, x)$ then $f(r) \le f(x)$ (resp.\ $<$).
+\end{lemma}
+\begin{proof}
+\leanok
+Induction principle; $\Delta$-integral and the derivative at a right-dense point.
+\end{proof}
+
+\begin{lemma}[Steps (i)--(iv) of the proof of Theorem 5.127]
+\label{lem:5_127_steps}
+\lean{TimeScale.Systems.HasGZ.mono, TimeScale.Systems.HasGZ.deriv, TimeScale.Systems.exists_gz_deriv_of_gz_one,
+  TimeScale.Systems.exists_gz_deriv_of_zero, TimeScale.Systems.exists_gz_deriv_of_gz}
+\leanok
+\uses{lem:5_124, lem:5_127_sign}
+(i) A GZ of $y$ of order at least $m$ at $t$ is a GZ of $y^\Delta$ of order at least $m - 1$.
+(ii) If moreover $y$ has a GZ at $s$ with $\sigma^{m-1}(t) < s$, then $y^\Delta$ has a GZ in
+$[t, s)$ if $m = 1$ and in $(\sigma^{m-2}(t), s)$ if $m \ge 2$.
+\end{lemma}
+\begin{proof}
+\leanok
+Steps (iii) and (iv); for $m \ge 2$ only $y(\sigma^{m-2}(t)) = 0$ is used (note 72).
+\end{proof}
+
+\begin{theorem}[Theorem 5.127, Rolle's Theorem]
+\label{thm:5_127}
+\lean{TimeScale.Systems.rolle_list, TimeScale.Systems.rolle}
+\leanok
+\uses{def:5_126, lem:5_127_steps}
+If $y$ has at least $N$ GZs on $[a, b]$, counting multiplicities, then $y^\Delta$ has at least
+$N - 1$ GZs on $[a, b]$, counting multiplicities.
+\end{theorem}
+\begin{proof}
+\leanok
+Induction on the list of GZs.
+\end{proof}
