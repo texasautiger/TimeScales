@@ -51,6 +51,15 @@ import TimeScales
 
 -- Chapter 1.4: Regulated and rd-Continuous Functions
 #print axioms TimeScale.IsRdContinuousAt
+#print axioms TimeScale.IsRdContinuousAt.of_continuousWithinAt
+#print axioms TimeScale.IsRdContinuousAt.congr_of_eventuallyEq
+#print axioms TimeScale.IsRdContinuousAt.congr
+#print axioms TimeScale.IsRdContinuousAt.congr_kappa
+#print axioms TimeScale.IsRdContinuousAt.add
+#print axioms TimeScale.IsRdContinuousAt.sub
+#print axioms TimeScale.IsRdContinuousAt.mul
+#print axioms TimeScale.IsRdContinuousAt.smul
+#print axioms TimeScale.IsRdContinuousAt.const_smul
 #print axioms TimeScale.isRdContinuous_mu
 #print axioms TimeScale.isRdContinuous_sigma
 #print axioms TimeScale.IsRdContinuous.sigmaComp
@@ -204,6 +213,8 @@ import TimeScales
 #print axioms TimeScale.IsCrdDelta.neg
 #print axioms TimeScale.IsCrdDelta.const_smul
 #print axioms TimeScale.IsCrdDelta.const_mul
+#print axioms TimeScale.IsCrdDelta.mul
+#print axioms TimeScale.IsCrdDelta.kappaScale
 #print axioms TimeScale.IsCrdDelta2.continuousOn
 #print axioms TimeScale.IsCrdDelta2.isRdContinuous
 #print axioms TimeScale.IsCrdDelta2.congr

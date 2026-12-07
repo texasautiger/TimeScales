@@ -224,9 +224,25 @@ $f^{\ddelta^n}$ taken with respect to $\T^{\kappa^n}$.
 \lean{TimeScale.IsCrdDelta, TimeScale.IsCrdDelta2}
 \leanok
 For functions into a real normed space, the first predicate requires delta differentiability
-on $\Tk$ and an rd-continuous derivative on the nonempty truncated time scale. The second
-also requires the first derivative to satisfy the same condition on that time scale.
+on $\Tk$ and pointwise rd-continuity of the derivative relative to $\T$ at points of
+$\Tk$. The second also requires the first derivative to satisfy the same condition on the
+nonempty first truncated time scale.
 \end{definition}
+
+\begin{theorem}[Delta regularity under products and truncation]
+\label{thm:crd_delta_closure}
+\uses{def:crd_delta}
+\lean{TimeScale.IsCrdDelta.mul, TimeScale.IsCrdDelta.kappaScale}
+\leanok
+First-order delta regularity is preserved by products of field-valued functions. It
+transfers to the first truncated time scale when the original forward jumps of points in
+$\T^{\kappa^2}$ remain in $\Tk$.
+\end{theorem}
+\begin{proof}
+\leanok
+Use the delta product rule and rd-continuity of the forward-shifted function; for
+truncation compare the derivatives and rd-continuity on the two time scales.
+\end{proof}
 
 \begin{theorem}[$n$-th Order Leibniz Formula (Theorem~1.32)]
 \label{thm:leibniz_formula}

@@ -9,18 +9,11 @@ the text of Bohner & Peterson, *Dynamic Equations on Time Scales* (2001), Chapte
 Each entry names the Lean declaration that carries the decision.
 
 `TimeScale.IsCrdDelta` bundles delta differentiability on `T.kappa` with
-rd-continuity of the derivative on the nonempty first truncated time scale.
-`TimeScale.IsCrdDelta2` repeats that condition for the first derivative.
-These conditions are sensitive to endpoints of truncated scales. For example, on
-`T = [0, 1] ∪ {2, 3}`, let `f` be zero on `[0, 1]` and one at `2` and `3`.
-Then `f` satisfies `IsCrdDelta` on `T`, and `σ(t) ∈ T.kappa` for every
-`t ∈ kappaN T 2`, but its derivative jumps at `1` on the second truncation.
-Consequently, that jump condition alone cannot imply `IsCrdDelta` on `T.kappaScale 1`.
-Even `IsCrdDelta` is not closed under products in general: on
-`T = [0, 1] ∪ {2}`, the identity satisfies both predicates, whereas the delta
-derivative of its square is `2t` for `t < 1` and `3` at `1`, hence is not
-continuous at the maximum of `T.kappa = [0, 1]`. Thus neither predicate is
-closed under products without additional hypotheses.
+pointwise rd-continuity of its derivative relative to `T` at points of `T.kappa`.
+`TimeScale.IsCrdDelta2` repeats that condition for the first derivative on the
+first truncated time scale. The latter is not closed under products in general:
+on `T = [0, 1] ∪ [2, 3]`, the identity satisfies `IsCrdDelta2`, but the delta
+derivative of its square jumps at `1` and is not delta differentiable there.
 
 When checking a suspected literature erratum, prefer a counterexample satisfying all
 the theorem's hypotheses simultaneously; a counterexample to one conclusion in isolation

@@ -106,6 +106,35 @@ theorem isRdContinuousAt_const (T : TimeScale) (c : α) (t : ℝ) :
   continuousWithinAt_of_sigma_eq _ := continuousWithinAt_const
   exists_left_limit _ := ⟨c, tendsto_const_nhds⟩
 
+theorem IsRdContinuousAt.of_continuousWithinAt {t : ℝ}
+    (hf : ContinuousWithinAt f (T : Set ℝ) t) : T.IsRdContinuousAt f t where
+  continuousWithinAt_of_sigma_eq _ := hf
+  exists_left_limit _ := ⟨f t, hf.tendsto.mono_left (nhdsWithin_mono t inter_subset_left)⟩
+
+theorem IsRdContinuousAt.congr_of_eventuallyEq {t : ℝ} (hf : T.IsRdContinuousAt f t)
+    (heq : f =ᶠ[𝓝[(T : Set ℝ)] t] g) (heqt : f t = g t) :
+    T.IsRdContinuousAt g t where
+  continuousWithinAt_of_sigma_eq hσ :=
+    (hf.continuousWithinAt_of_sigma_eq hσ).congr_of_eventuallyEq heq.symm heqt.symm
+  exists_left_limit hld := by
+    obtain ⟨l, hl⟩ := hf.exists_left_limit hld
+    exact ⟨l, hl.congr' (heq.filter_mono (nhdsWithin_mono t inter_subset_left))⟩
+
+theorem IsRdContinuousAt.congr {t : ℝ} (hf : T.IsRdContinuousAt f t) (ht : t ∈ T)
+    (heq : ∀ s ∈ T, f s = g s) : T.IsRdContinuousAt g t :=
+  hf.congr_of_eventuallyEq (mem_of_superset self_mem_nhdsWithin heq) (heq t ht)
+
+theorem IsRdContinuousAt.add {E : Type*} [AddCommMonoid E] [TopologicalSpace E]
+    [ContinuousAdd E] {f g : ℝ → E} {t : ℝ}
+    (hf : T.IsRdContinuousAt f t) (hg : T.IsRdContinuousAt g t) :
+    T.IsRdContinuousAt (fun s ↦ f s + g s) t where
+  continuousWithinAt_of_sigma_eq hσ :=
+    (hf.continuousWithinAt_of_sigma_eq hσ).add (hg.continuousWithinAt_of_sigma_eq hσ)
+  exists_left_limit hld := by
+    obtain ⟨lf, hlf⟩ := hf.exists_left_limit hld
+    obtain ⟨lg, hlg⟩ := hg.exists_left_limit hld
+    exact ⟨lf + lg, hlf.add hlg⟩
+
 theorem IsRdContinuousAt.neg {E : Type*} [AddGroup E] [TopologicalSpace E] [ContinuousNeg E]
     {f : ℝ → E} {t : ℝ} (hf : T.IsRdContinuousAt f t) :
     T.IsRdContinuousAt (fun s ↦ -f s) t where
@@ -113,6 +142,42 @@ theorem IsRdContinuousAt.neg {E : Type*} [AddGroup E] [TopologicalSpace E] [Cont
   exists_left_limit hld := by
     obtain ⟨l, hl⟩ := hf.exists_left_limit hld
     exact ⟨-l, hl.neg⟩
+
+theorem IsRdContinuousAt.sub {E : Type*} [AddGroup E] [TopologicalSpace E] [ContinuousSub E]
+    {f g : ℝ → E} {t : ℝ} (hf : T.IsRdContinuousAt f t) (hg : T.IsRdContinuousAt g t) :
+    T.IsRdContinuousAt (fun s ↦ f s - g s) t where
+  continuousWithinAt_of_sigma_eq hσ :=
+    (hf.continuousWithinAt_of_sigma_eq hσ).sub (hg.continuousWithinAt_of_sigma_eq hσ)
+  exists_left_limit hld := by
+    obtain ⟨lf, hlf⟩ := hf.exists_left_limit hld
+    obtain ⟨lg, hlg⟩ := hg.exists_left_limit hld
+    exact ⟨lf - lg, hlf.sub hlg⟩
+
+theorem IsRdContinuousAt.mul {R : Type*} [Mul R] [TopologicalSpace R] [ContinuousMul R]
+    {f g : ℝ → R} {t : ℝ} (hf : T.IsRdContinuousAt f t) (hg : T.IsRdContinuousAt g t) :
+    T.IsRdContinuousAt (fun s ↦ f s * g s) t where
+  continuousWithinAt_of_sigma_eq hσ :=
+    (hf.continuousWithinAt_of_sigma_eq hσ).mul (hg.continuousWithinAt_of_sigma_eq hσ)
+  exists_left_limit hld := by
+    obtain ⟨lf, hlf⟩ := hf.exists_left_limit hld
+    obtain ⟨lg, hlg⟩ := hg.exists_left_limit hld
+    exact ⟨lf * lg, hlf.mul hlg⟩
+
+theorem IsRdContinuousAt.smul {R E : Type*} [SMul R E] [TopologicalSpace R]
+    [TopologicalSpace E] [ContinuousSMul R E] {c : ℝ → R} {f : ℝ → E} {t : ℝ}
+    (hc : T.IsRdContinuousAt c t) (hf : T.IsRdContinuousAt f t) :
+    T.IsRdContinuousAt (fun s ↦ c s • f s) t where
+  continuousWithinAt_of_sigma_eq hσ :=
+    (hc.continuousWithinAt_of_sigma_eq hσ).smul (hf.continuousWithinAt_of_sigma_eq hσ)
+  exists_left_limit hld := by
+    obtain ⟨lc, hlc⟩ := hc.exists_left_limit hld
+    obtain ⟨lf, hlf⟩ := hf.exists_left_limit hld
+    exact ⟨lc • lf, hlc.smul hlf⟩
+
+theorem IsRdContinuousAt.const_smul {R E : Type*} [SMul R E] [TopologicalSpace R]
+    [TopologicalSpace E] [ContinuousSMul R E] (c : R) {f : ℝ → E} {t : ℝ}
+    (hf : T.IsRdContinuousAt f t) : T.IsRdContinuousAt (fun s ↦ c • f s) t :=
+  (T.isRdContinuousAt_const c t).smul hf
 
 theorem IsRdContinuousAt.const_mul {R : Type*} [Mul R] [TopologicalSpace R] [ContinuousMul R]
     (c : R) {f : ℝ → R} {t : ℝ} (hf : T.IsRdContinuousAt f t) :

@@ -15,10 +15,10 @@ Definition 1.27), the `n`-th order Leibniz formula (Theorem 1.32), and the gener
 polynomials and Taylor's formulas (Bohner & Peterson, §1.6: Lemmas 1.108–1.110,
 Theorems 1.111–1.113).
 
-The bundled `IsCrdDelta` and `IsCrdDelta2` regularity predicates require rd-continuity on
-successive truncated time scales. These conditions do not in general transfer to another
-truncation, nor are they closed under multiplication: on `[0,1] ∪ {2}`, the derivative of
-`t ↦ t²` jumps at the right endpoint of the first truncation.
+The bundled `IsCrdDelta` predicate requires rd-continuity of the derivative at points of
+`T^κ`, relative to the original time scale. `IsCrdDelta2` imposes the same condition again
+on the first truncation. The latter is not in general closed under multiplication: on
+`[0,1] ∪ {2}`, the derivative of `t ↦ t²` jumps at the right endpoint of the first truncation.
 -/
 
 @[expose] public section
@@ -592,10 +592,10 @@ def IsDeltaDiffN {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   ∀ k < n, ∀ (h : (kappaN T k).Nonempty), ∀ t ∈ kappaN T (k + 1),
     (T.kappaScale k h).DeltaDifferentiableAt (iterDeltaDeriv T k f) t
 
-/-- Delta differentiability with an rd-continuous derivative on the truncated time scale. -/
+/-- Delta differentiability with an rd-continuous derivative at each point of `T^κ`. -/
 def IsCrdDelta {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (f : ℝ → E) : Prop :=
-  (∀ t ∈ T.kappa, T.DeltaDifferentiableAt f t) ∧
-    ∀ h : (kappaN T 1).Nonempty, (T.kappaScale 1 h).IsRdContinuous (T.deltaDeriv f)
+  T.DeltaDifferentiableOn f T.kappa ∧
+    ∀ t ∈ T.kappa, T.IsRdContinuousAt (T.deltaDeriv f) t
 
 /-- Two levels of delta differentiability with rd-continuous derivatives. -/
 def IsCrdDelta2 {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (f : ℝ → E) : Prop :=
@@ -652,8 +652,31 @@ theorem IsCrdDelta.isRdContinuous {E : Type*} [NormedAddCommGroup E] [NormedSpac
 /-- The chosen delta derivative is rd-continuous on the original time scale as well. -/
 theorem IsCrdDelta.isRdContinuous_deltaDeriv {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {f : ℝ → E} (hf : T.IsCrdDelta f) :
-    T.IsRdContinuous (T.deltaDeriv f) :=
-  isRdContinuous_of_kappaScale hf.2
+    T.IsRdContinuous (T.deltaDeriv f) := by
+  apply isRdContinuous_iff_forall_isRdContinuousAt.mpr
+  intro t ht
+  by_cases hk : t ∈ T.kappa
+  · exact hf.2 t hk
+  · have hm : IsGreatest (T : Set ℝ) t ∧ ¬T.IsLeftDense t := by
+      by_contra h
+      exact hk ⟨ht, h⟩
+    have hev : ∀ᶠ s in 𝓝[(T : Set ℝ)] t, s = t := by
+      filter_upwards [T.eventually_ge_of_not_isLeftDense ht hm.2, self_mem_nhdsWithin]
+        with s hs hst
+      exact le_antisymm (hm.1.2 hst) hs
+    exact ⟨fun _ ↦ tendsto_const_nhds.congr' (hev.mono fun s hs ↦ by rw [hs]),
+      fun hld ↦ (hm.2 hld).elim⟩
+
+/-- Equality on `T^κ` preserves rd-continuity at points of `T^κ`. -/
+theorem IsRdContinuousAt.congr_kappa {α : Type*} [TopologicalSpace α]
+    {f g : ℝ → α} {t : ℝ} (hf : T.IsRdContinuousAt f t) (ht : t ∈ T.kappa)
+    (heq : ∀ s ∈ T.kappa, f s = g s) : T.IsRdContinuousAt g t := by
+  have hne : (kappaN T 1).Nonempty := ⟨t, T.kappaN_one ▸ ht⟩
+  have hmem : ∀ᶠ s in 𝓝[(T : Set ℝ)] t, s ∈ T.kappa := by
+    rw [← T.nhdsWithin_kappaScale hne (T.kappaN_one ▸ ht)]
+    filter_upwards [self_mem_nhdsWithin] with s hs
+    exact T.kappaN_one ▸ hs
+  exact hf.congr_of_eventuallyEq (hmem.mono fun s hs ↦ heq s hs) (heq t ht)
 
 theorem IsCrdDelta.exists_isRdContinuous_eqOn_Ico {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {f : ℝ → E} (hf : T.IsCrdDelta f) {a t : ℝ}
@@ -673,20 +696,20 @@ theorem IsCrdDelta2.isRdContinuous {E : Type*} [NormedAddCommGroup E] [NormedSpa
 theorem isCrdDelta_const {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (T : TimeScale) (c : E) :
     T.IsCrdDelta (fun _ ↦ c) := by
-  refine ⟨fun t _ ↦ (T.hasDeltaDerivAt_const c t).deltaDifferentiableAt, fun h ↦ ?_⟩
-  apply (isRdContinuous_const (T.kappaScale 1 h) (0 : E)).congr
-  intro t ht
-  exact ((T.hasDeltaDerivAt_const c t).deltaDeriv_eq (T.kappaN_one ▸ ht)).symm
+  refine ⟨fun t _ ↦ (T.hasDeltaDerivAt_const c t).deltaDifferentiableAt, fun t ht ↦ ?_⟩
+  apply (isRdContinuousAt_const T (0 : E) t).congr_kappa ht
+  intro s hs
+  exact ((T.hasDeltaDerivAt_const c s).deltaDeriv_eq hs).symm
 
 theorem IsCrdDelta.congr {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {f g : ℝ → E} (hf : T.IsCrdDelta f) (heq : ∀ t ∈ T, f t = g t) :
     T.IsCrdDelta g := by
   have hd : ∀ t ∈ T.kappa, T.HasDeltaDerivAt g (T.deltaDeriv f t) t :=
     fun t ht ↦ (hf.1 t ht).hasDeltaDerivAt.congr ht.1 heq
-  refine ⟨fun t ht ↦ (hd t ht).deltaDifferentiableAt, fun h ↦ ?_⟩
-  apply (hf.2 h).congr
-  intro t ht
-  exact (hd t (T.kappaN_one ▸ ht)).deltaDeriv_eq (T.kappaN_one ▸ ht) |>.symm
+  refine ⟨fun t ht ↦ (hd t ht).deltaDifferentiableAt, fun t ht ↦ ?_⟩
+  apply (hf.2 t ht).congr_kappa ht
+  intro s hs
+  exact (hd s hs).deltaDeriv_eq hs |>.symm
 
 theorem IsCrdDelta.add {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {f g : ℝ → E} (hf : T.IsCrdDelta f) (hg : T.IsCrdDelta g) :
@@ -694,19 +717,19 @@ theorem IsCrdDelta.add {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   have hd : ∀ t ∈ T.kappa, T.HasDeltaDerivAt (fun t ↦ f t + g t)
       (T.deltaDeriv f t + T.deltaDeriv g t) t :=
     fun t ht ↦ (hf.1 t ht).hasDeltaDerivAt.add (hg.1 t ht).hasDeltaDerivAt
-  refine ⟨fun t ht ↦ (hd t ht).deltaDifferentiableAt, fun h ↦ ?_⟩
-  apply ((hf.2 h).add (hg.2 h)).congr
-  intro t ht
-  exact ((hd t (T.kappaN_one ▸ ht)).deltaDeriv_eq (T.kappaN_one ▸ ht)).symm
+  refine ⟨fun t ht ↦ (hd t ht).deltaDifferentiableAt, fun t ht ↦ ?_⟩
+  apply ((hf.2 t ht).add (hg.2 t ht)).congr_kappa ht
+  intro s hs
+  exact ((hd s hs).deltaDeriv_eq hs).symm
 
 theorem IsCrdDelta.neg {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {f : ℝ → E} (hf : T.IsCrdDelta f) : T.IsCrdDelta (fun t ↦ -f t) := by
   have hd : ∀ t ∈ T.kappa, T.HasDeltaDerivAt (fun t ↦ -f t) (-T.deltaDeriv f t) t :=
     fun t ht ↦ (hf.1 t ht).hasDeltaDerivAt.neg
-  refine ⟨fun t ht ↦ (hd t ht).deltaDifferentiableAt, fun h ↦ ?_⟩
-  apply (hf.2 h).neg.congr
-  intro t ht
-  exact ((hd t (T.kappaN_one ▸ ht)).deltaDeriv_eq (T.kappaN_one ▸ ht)).symm
+  refine ⟨fun t ht ↦ (hd t ht).deltaDifferentiableAt, fun t ht ↦ ?_⟩
+  apply (hf.2 t ht).neg.congr_kappa ht
+  intro s hs
+  exact ((hd s hs).deltaDeriv_eq hs).symm
 
 theorem IsCrdDelta.sub {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {f g : ℝ → E} (hf : T.IsCrdDelta f) (hg : T.IsCrdDelta g) :
@@ -717,10 +740,45 @@ theorem IsCrdDelta.const_smul {E : Type*} [NormedAddCommGroup E] [NormedSpace �
     {f : ℝ → E} (hf : T.IsCrdDelta f) (c : ℝ) : T.IsCrdDelta (fun t ↦ c • f t) := by
   have hd : ∀ t ∈ T.kappa, T.HasDeltaDerivAt (fun t ↦ c • f t) (c • T.deltaDeriv f t) t :=
     fun t ht ↦ (hf.1 t ht).hasDeltaDerivAt.const_smul c
-  refine ⟨fun t ht ↦ (hd t ht).deltaDifferentiableAt, fun h ↦ ?_⟩
-  apply ((isRdContinuous_const (T.kappaScale 1 h) c).smul (hf.2 h)).congr
-  intro t ht
-  exact ((hd t (T.kappaN_one ▸ ht)).deltaDeriv_eq (T.kappaN_one ▸ ht)).symm
+  refine ⟨fun t ht ↦ (hd t ht).deltaDifferentiableAt, fun t ht ↦ ?_⟩
+  apply ((hf.2 t ht).const_smul c).congr_kappa ht
+  intro s hs
+  exact ((hd s hs).deltaDeriv_eq hs).symm
+
+/-- Products of continuously delta-differentiable functions are continuously
+delta-differentiable on the original time scale. -/
+theorem IsCrdDelta.mul {𝕂 : Type*} [NontriviallyNormedField 𝕂] [NormedAlgebra ℝ 𝕂]
+    {f g : ℝ → 𝕂} (hf : T.IsCrdDelta f) (hg : T.IsCrdDelta g) :
+    T.IsCrdDelta (fun t ↦ f t * g t) := by
+  have hd : ∀ t ∈ T.kappa, T.HasDeltaDerivAt (fun t ↦ f t * g t)
+      (T.deltaDeriv f t * g t + f (T.σ t) * T.deltaDeriv g t) t :=
+    fun t ht ↦ (hf.1 t ht).hasDeltaDerivAt.mul (hg.1 t ht).hasDeltaDerivAt ht.1
+  refine ⟨fun t ht ↦ (hd t ht).deltaDifferentiableAt, fun t ht ↦ ?_⟩
+  have hσf : T.IsRdContinuous (fun s ↦ f (T.σ s)) := hf.isRdContinuous.sigmaComp
+  apply (((hf.2 t ht).mul (hg.isRdContinuous.isRdContinuousAt ht.1)).add
+    ((hσf.isRdContinuousAt ht.1).mul (hg.2 t ht))).congr_kappa ht
+  intro s hs
+  exact ((hd s hs).deltaDeriv_eq hs).symm
+
+/-- Transfer to the first truncation when its forward jump agrees on its derivative domain. -/
+theorem IsCrdDelta.kappaScale {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {f : ℝ → E} (hf : T.IsCrdDelta f) (hκ : (kappaN T 1).Nonempty)
+    (hσ : ∀ t ∈ kappaN T 2, T.σ t ∈ T.kappa) :
+    (T.kappaScale 1 hκ).IsCrdDelta f := by
+  let S := T.kappaScale 1 hκ
+  have hdiff : ∀ t ∈ S.kappa, S.HasDeltaDerivAt f (T.deltaDeriv f t) t := by
+    intro t ht
+    have ht2 : t ∈ kappaN T 2 := by simpa [S] using ht
+    have ht1 : t ∈ kappaN T 1 := T.kappaN_succ_subset 1 ht2
+    have htκ : t ∈ T.kappa := T.kappaN_one ▸ ht1
+    exact (T.hasDeltaDerivAt_kappaScale_iff hκ ht1 (T.kappaN_one ▸ hσ t ht2)).mpr
+      (hf.1 t htκ).hasDeltaDerivAt
+  refine ⟨fun t ht ↦ (hdiff t ht).deltaDifferentiableAt, fun t ht ↦ ?_⟩
+  have hrd : S.IsRdContinuous (T.deltaDeriv f) :=
+    hf.isRdContinuous_deltaDeriv.kappaScale hκ hσ
+  apply (hrd.isRdContinuousAt (S.kappa_subset ht)).congr_kappa ht
+  intro s hs
+  exact ((hdiff s hs).deltaDeriv_eq hs).symm
 
 theorem IsCrdDelta2.congr {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {f g : ℝ → E} (hf : T.IsCrdDelta2 f) (heq : ∀ t ∈ T, f t = g t) :
@@ -784,10 +842,10 @@ theorem IsCrdDelta.const_mul {A : Type*} [NormedRing A] [NormedAlgebra ℝ A]
   have hd : ∀ t ∈ T.kappa,
       T.HasDeltaDerivAt (fun t ↦ c * f t) (c * T.deltaDeriv f t) t :=
     fun t ht ↦ hasDeltaDerivAt_const_mul_algebra (hf.1 t ht).hasDeltaDerivAt c
-  refine ⟨fun t ht ↦ (hd t ht).deltaDifferentiableAt, fun h ↦ ?_⟩
-  apply ((hf.2 h).const_mul c).congr
-  intro t ht
-  exact ((hd t (T.kappaN_one ▸ ht)).deltaDeriv_eq (T.kappaN_one ▸ ht)).symm
+  refine ⟨fun t ht ↦ (hd t ht).deltaDifferentiableAt, fun t ht ↦ ?_⟩
+  apply ((hf.2 t ht).const_mul c).congr_kappa ht
+  intro s hs
+  exact ((hd s hs).deltaDeriv_eq hs).symm
 
 theorem IsCrdDelta2.const_mul {A : Type*} [NormedRing A] [NormedAlgebra ℝ A]
     {f : ℝ → A} (hf : T.IsCrdDelta2 f) (c : A) :

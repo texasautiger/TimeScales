@@ -21,6 +21,8 @@ TimeScale.restrictIcc
 TimeScale.coe_restrictIcc
 TimeScale.IsCrdDelta
 TimeScale.IsCrdDelta2
+TimeScale.IsCrdDelta.mul
+TimeScale.IsCrdDelta.kappaScale
 TimeScale.variationOfConstantsBackward
 TimeScale.variationOfConstantsBackward_eq
 TimeScale.variationOfConstantsBackwardReal
