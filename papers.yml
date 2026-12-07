@@ -16,14 +16,14 @@ papers:
     status: verified
     paper_url: "https://ejde.math.txstate.edu/Volumes/2026/04/abstr.html"
     repo_url: "https://github.com/drspoulsen/ergodic-plane-lean"
-    commit: "bb9527c5f022392151310f775b71db824e111b9f"
+    commit: "50f0462ceac2c3786bf8b94a51a9d88a1f61c0d8"
     blueprint_url: "https://dylanpoulsen.com/ergodic-plane-lean/blueprint/"
     docs_url: "https://dylanpoulsen.com/ergodic-plane-lean/docs/"
     doi: "10.5281/zenodo.PENDING"
     code_license: "Apache-2.0"
     text_license: "CC-BY-4.0"
     lean_version: "v4.36.0"
-    timescales_version: "0.2.0"
+    timescales_version: "0.4.0"
     summary: >
       Complete Lean 4 formalization of the ergodic complex plane, Noshiro–Warschawski
       analytic univalence, branch-cut extension and saddle-point structure, stability
@@ -32,7 +32,7 @@ papers:
       $z = \operatorname{Re}_{\mathbb{T}}(z) \boxplus_{\mathbb{T}} \icirc\,\operatorname{Im}_{\mathbb{T}}(z)$.
     notes: >
       All main theorems of the paper verified cleanly with 0 sorrys and standard axioms
-      only (6,000 lines across 6 Lean modules, upgraded to TimeScales v0.2.0 and reusing
+      only (6,000 lines across 6 Lean modules, upgraded to TimeScales v0.4.0 and reusing
       TimeScales.HilgerPlane directly). Formalization also surfaced and resolved
       a minor modular-arithmetic oversight in the self-contained motivational aside
       Proposition 4.2: the period average of $\xi_{\mu(t)}(z \oplus_{\mu(t)} w)$ equals
@@ -65,14 +65,14 @@ papers:
     status: verified
     paper_url: "https://online.watsci.org/abstract_pdf/2018v25/v25n3a-pdf/2.pdf"
     repo_url: "https://github.com/drspoulsen/ues-geometry-lean"
-    commit: "40c67c072ba40c8847239ac5c108c31ab8201b10"
+    commit: "197e765ec4314aa639e1bbdda328cbd085fd5df2"
     blueprint_url: "https://dylanpoulsen.com/ues-geometry-lean/blueprint/"
     docs_url: "https://dylanpoulsen.com/ues-geometry-lean/docs/"
     doi: "10.5281/zenodo.PENDING"
     code_license: "Apache-2.0"
     text_license: "CC-BY-4.0"
     lean_version: "v4.36.0"
-    timescales_version: "0.2.0"
+    timescales_version: "0.4.0"
     summary: >
       Complete Lean 4 formalization of the osculating Hilger circle $H_{\delta(\mathbb{T})}$
       at the origin for the regions of exponential stability $S(\mathbb{T})$ and uniform
@@ -86,7 +86,7 @@ papers:
       mean-stationary non-periodic Thue–Morse scale ($\delta = 5/3$, $K = 4/3$).
     notes: >
       All main theorems and all five examples/counterexamples verified cleanly with 0 sorrys
-      and standard axioms only (3,789 lines across 9 Lean modules, built on TimeScales v0.2.0).
+      and standard axioms only (3,789 lines across 9 Lean modules, upgraded to TimeScales v0.4.0).
       Formalization clarified three subtle points: (1) whenever $\delta(\mathbb{T}) > 0$,
       there exists $t \in \mathbb{T}$ with $\mu(t) > \delta/2$, so $z = -1/\mu(t) \in H_\delta$
       is non-regressive (e.g. $z = -1 \in H_1$ on $\mathbb{Z}$); Theorems 5.1 and 5.3 are
