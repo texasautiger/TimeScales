@@ -8,6 +8,17 @@ Places where the Lean statements deliberately differ from, or had to be reconstr
 the text of Bohner & Peterson, *Dynamic Equations on Time Scales* (2001), Chapter 3.
 Each entry names the Lean declaration that carries the decision.
 
+`TimeScale.IsCrdDelta` bundles delta differentiability on `T.kappa` with
+pointwise rd-continuity of its derivative relative to `T` at points of `T.kappa`.
+`TimeScale.IsCrdDelta2` repeats that condition for the first derivative on the
+first truncated time scale. The latter is not closed under products in general:
+on `T = [0, 1] ∪ [2, 3]`, the identity satisfies `IsCrdDelta2`, but the delta
+derivative of its square jumps at `1` and is not delta differentiable there.
+
+When checking a suspected literature erratum, prefer a counterexample satisfying all
+the theorem's hypotheses simultaneously; a counterexample to one conclusion in isolation
+may fail another standing hypothesis.
+
 ## Corrections and reconstructions (agreed with John M. Davis, 2026-12-03)
 
 1. **Rebuilt formulas.** The text extract of the book used for the scaffold lost several
