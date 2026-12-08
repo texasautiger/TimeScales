@@ -81,6 +81,7 @@ public import TimeScales.Systems.Asymptotic.Levinson
 public import TimeScales.Systems.Asymptotic.Transform
 public import TimeScales.Systems.Higher.Basic
 public import TimeScales.Systems.Higher.Wronskian
+public import TimeScales.Systems.Higher.DetExamples
 public import TimeScales.Systems.Higher.Cauchy
 public import TimeScales.Systems.Higher.GeneralizedZeros
 public import TimeScales.Systems.Higher.Rolle
@@ -90,5 +91,6 @@ public import TimeScales.Systems.Higher.Examples
 public import TimeScales.Systems.Higher.Exercises
 public import TimeScales.Systems.Higher.AbelExamples
 public import TimeScales.Systems.Asymptotic.DichotomyExamples
+public import TimeScales.Systems.Asymptotic.QDifference
 public import TimeScales.Systems.Asymptotic.HartmanWintner
 public import TimeScales.Systems.Matrix.Spectrum
