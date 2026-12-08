@@ -905,6 +905,13 @@ pre {
   align-items: center;
 }
 
+.footer-stewardship {
+  margin-block-start: 0.9rem;
+  padding-block-start: 0.9rem;
+  border-block-start: 1px solid var(--border);
+  font-size: 0.84rem;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

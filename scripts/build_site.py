@@ -19,6 +19,8 @@ import yaml
 
 ORG = "timescales-lean"
 REPO = "TimeScales"
+SITE_BASE_URL = "https://timescales.org"
+WAYBACK_URL = "https://web.archive.org/web/*/timescales.org"
 GITHUB_REPO_URL = f"https://github.com/{ORG}/{REPO}"
 RAW_BASE_URL = f"https://raw.githubusercontent.com/{ORG}/{REPO}/main"
 ISSUE_SUBMIT_URL = f"{GITHUB_REPO_URL}/issues/new?template=submit-paper.yml"
@@ -188,6 +190,12 @@ def render_layout(
         curr = ' aria-current="page"' if href == current_page else ""
         nav_links.append(f'<li><a href="{esc(href)}"{curr}>{esc(label)}</a></li>')
     nav_html = "\n          ".join(nav_links)
+    canonical_url = (
+        f"{SITE_BASE_URL}/"
+        if current_page == "index.html"
+        else f"{SITE_BASE_URL}/{current_page}"
+    )
+    full_title = f"{title} — Archive of Formalized Time Scales (AFTS)"
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -196,7 +204,12 @@ def render_layout(
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <meta name="description" content="{esc(description)}">
-  <title>{esc(title)} — Archive of Formalized Time Scales (AFTS)</title>
+  <link rel="canonical" href="{esc(canonical_url)}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{esc(full_title)}">
+  <meta property="og:description" content="{esc(description)}">
+  <meta property="og:url" content="{esc(canonical_url)}">
+  <title>{esc(full_title)}</title>
   <link rel="stylesheet" href="assets/css/style.css">
   <link
     rel="stylesheet"
@@ -248,14 +261,21 @@ def render_layout(
   </main>
 
   <footer class="site-footer">
-    <div class="container footer-inner">
-      <div>
-        <strong>Archive of Formalized Time Scales (AFTS)</strong> · Built on Lean 4 &amp; Mathlib ·
-        <a href="{esc(GITHUB_REPO_URL)}">GitHub ({esc(ORG)}/{esc(REPO)})</a>
+    <div class="container">
+      <div class="footer-inner">
+        <div>
+          <strong>Archive of Formalized Time Scales (AFTS)</strong> · Built on Lean 4 &amp; Mathlib ·
+          <a href="{esc(GITHUB_REPO_URL)}">GitHub ({esc(ORG)}/{esc(REPO)})</a>
+        </div>
+        <div>
+          Code: <code>Apache-2.0</code> · Blueprints: <code>CC-BY-4.0</code> ·
+          <a href="policies.html">Verification Scope &amp; Zero-Embargo Policy</a>
+        </div>
       </div>
-      <div>
-        Code: <code>Apache-2.0</code> · Blueprints: <code>CC-BY-4.0</code> ·
-        <a href="policies.html">Verification Scope &amp; Zero-Embargo Policy</a>
+      <div class="footer-stewardship">
+        <code>timescales.org</code> was originally established in 2003 and stewarded for over two decades
+        by Robert J. Marks II and the Baylor University Time Scales Research Group
+        (<a href="{esc(WAYBACK_URL)}" target="_blank" rel="noopener">historical Wayback Machine archive ↗</a>).
       </div>
     </div>
   </footer>
@@ -772,6 +792,17 @@ def build_policies() -> str:
     is strictly opt-in. Our daily workflow only queries public GitHub repositories whose owners have
     explicitly added the topic <code>timescales-lean</code>. Removing that topic from your GitHub
     repository removes your project from the feed automatically on the next daily sync.
+  </p>
+</section>
+
+<section class="callout" id="domain-stewardship" aria-labelledby="h-stewardship">
+  <h2 id="h-stewardship" style="margin-block-start: 0.2rem;">4. Domain Stewardship &amp; History</h2>
+  <p>
+    The <code>timescales.org</code> domain was originally registered in December 2003 and stewarded for
+    over two decades by <strong>Robert J. Marks II</strong> and the <strong>Baylor University Time Scales
+    Research Group</strong> before being generously transferred to host the Archive of Formalized Time Scales
+    (AFTS). Historical snapshots of the original Baylor Time Scales portal remain accessible via the
+    <a href="{esc(WAYBACK_URL)}" target="_blank" rel="noopener">Internet Archive Wayback Machine ↗</a>.
   </p>
 </section>
 """

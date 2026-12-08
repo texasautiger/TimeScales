@@ -5,9 +5,9 @@ A canonical, versioned Lean 4 / Mathlib formalization of Martin Bohner and Allan
 covering **Chapters 1–5** (plus Gronwall's inequality) with zero `sorry`s and standard axioms
 only — paired with the **Archive of Formalized Time Scales (AFTS)** community portal.
 
-- **Web Portal:** `https://timescales-lean.github.io/TimeScales/`
-- **Interactive Blueprint:** `https://timescales-lean.github.io/TimeScales/blueprint/`
-- **Searchable API Docs:** `https://timescales-lean.github.io/TimeScales/docs/`
+- **Web Portal:** `https://timescales.org/`
+- **Interactive Blueprint:** `https://timescales.org/blueprint/`
+- **Searchable API Docs:** `https://timescales.org/docs/`
 - **Flagship Tier-2 Formalized Paper (`AFTS-2026-001`):** [`drspoulsen/ergodic-plane-lean`](https://github.com/drspoulsen/ergodic-plane-lean)
 
 ## Two-Tier Ecosystem
