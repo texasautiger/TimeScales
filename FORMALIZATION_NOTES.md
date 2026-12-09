@@ -1372,3 +1372,133 @@ Lean sources: `TimeScales/Symplectic/`. Throughout, `𝒥 = (0 I; -I 0)` is `Tim
     case of (7.11)); Exercise 7.31 (the formula in (7.12) was lost in our copy).
     Example 7.19 is the case `n = 1` of Example 7.20
     (`TimeScale.Symplectic.isSymplecticSys_saSystem_unit`).
+
+## Chapter 8: Extensions
+
+Lean sources: `TimeScales/Extensions/`.
+
+98. **Alpha derivatives on arbitrary sets.** Section 8.3 works with a generalized time scale
+    `(T, α)` (Definition 8.25, `TimeScale.Alpha.GenTimeScale`). No result of §8.3 uses that `T` is
+    closed or that `α` maps `T` into `T`, so `TimeScale.Alpha.HasAlphaDerivAt` takes any `T : Set ℝ`
+    and `α : ℝ → ℝ`. This is what makes Theorem 8.37 work as stated (note 99). Definition 8.26
+    asks for the derivative only at points of `T^α` and builds uniqueness into "the" derivative;
+    Lean defines `HasAlphaDerivAt` at every point and proves uniqueness on `T^α`
+    (`TimeScale.Alpha.alphaInterior`) as Lemma 8.30 (`TimeScale.Alpha.HasAlphaDerivAt.unique`).
+    Off `T^α` every vector is a derivative (Remark 8.29,
+    `TimeScale.Alpha.hasAlphaDerivAt_of_not_mem_alphaInterior`).
+
+99. **Theorem 8.37.** The induced pair `(g(T), α̃)` need not be a time scale: `g(T)` can fail to be
+    closed (for example `g = arctan` on `T = ℝ`). Since §8.3 never uses closedness, Lean states the
+    result for sets (`TimeScale.Alpha.HasAlphaDerivAt.of_leftInverse`): if `f ∘ g = id` on `T`,
+    `g` maps `T` into `T₂`, `g ∘ α = α̃ ∘ g`, and both derivatives exist, then `g^α(t) ≠ 0` and
+    `f^α̃(g(t)) = 1/g^α(t)`. Strict monotonicity is only needed to define `f`, so it is not a
+    hypothesis. The chain rule (Theorem 8.35, `TimeScale.Alpha.HasAlphaDerivAt.comp`) is stated
+    the same way.
+
+100. **Nabla calculus by duality.** The nabla derivative is the alpha derivative with `α = ρ`
+    (`TimeScale.HasNablaDerivAt`), as in the book. Most nabla results are transported from
+    Chapter 1 through the dual time scale `T* = -T` (`TimeScale.dual`), on which `σ*(x) = -ρ(-x)`
+    and `(T*)^κ = -T_κ` (`TimeScale.hasNablaDerivAt_iff_dual`, `TimeScale.mem_kappa_dual`). The
+    nabla integral is defined by `∫_a^b f(t)∇t := ∫_{-b}^{-a} f(-x)Δx` on `T*`
+    (`TimeScale.nablaIntegral`); Definition 8.42 (via a nabla antiderivative) is recovered as
+    `TimeScale.nablaIntegral_eq_sub_of_hasNablaDerivAt`. `T_κ` is `TimeScale.kappaSub` and
+    `T^κ_κ` is `TimeScale.kappaStar`.
+
+101. **Ld-continuity (Definition 8.43).** As for rd-continuity in this repository, Lean asks for
+    continuity at every point with `ρ(t) = t` (including a right-dense minimum of `T`) and for a
+    finite right-sided limit at right-dense points (`TimeScale.IsLdContinuous`). This is exactly
+    rd-continuity of `x ↦ f(-x)` on `T*` (`TimeScale.isLdContinuous_iff_dual`).
+
+102. **Theorem 8.49.** Part (i) is `TimeScale.hasNablaDerivAt_of_hasDeltaDerivAt_of_continuousOn`
+    (`f^Δ` continuous on `T^κ`) with the pointwise core `TimeScale.hasNablaDerivAt_of_hasDeltaDerivAt`;
+    part (ii) is its dual. At left-dense points the proof uses the mean value inequality
+    (Theorem 1.14).
+
+103. **Theorem 8.50 (mixed Leibniz rules).** Part (i) is Theorem 1.117
+    (`TimeScale.hasDeltaDerivAt_deltaIntegral_param`). For parts (ii)–(iv) the book assumes
+    `f`, `f^Δ`, `f^∇` continuous; as in our Theorem 1.117, Lean instead assumes the uniform
+    difference-quotient estimate for `r` between `a` and `t`, local boundedness of `f` near
+    `(t, t)`, and continuity of `f` at `(t, t)` when `t` is dense on the relevant side
+    (`TimeScale.hasNablaDerivAt_deltaIntegral_param`, `TimeScale.hasNablaDerivAt_nablaIntegral_param`,
+    `TimeScale.hasDeltaDerivAt_nablaIntegral_param`). The common core is a Leibniz rule for
+    alpha derivatives (`TimeScale.Alpha.hasAlphaDerivAt_deltaIntegral_fixed`,
+    `TimeScale.Alpha.hasAlphaDerivAt_deltaIntegral_diag`).
+
+104. **Definition 8.51 and Theorem 8.53.** `TimeScale.Nabla.IsCauchyFunction` records the defining
+    properties of the Cauchy function but not the word "the": uniqueness of solutions of (8.11)
+    is not proved. Theorem 8.53 (`TimeScale.Nabla.variation_of_constants`) additionally assumes
+    `k(s, s) = 0` for all `s ∈ T` (the definition gives it only on `T^κ_κ`, but the derivative
+    of `x` at `t` uses `k(t, t)`), `p ≠ 0` on `T`, and the hypotheses of Theorem 8.50 for the
+    integrands `k(t, s)h(s)` and `p(t)k^Δ(t, s)h(s)`.
+
+105. **Example 8.54.** The initial value problem was garbled in our copy. We read it as
+    `(x^Δ)^∇ = t`, `x(0) = x^Δ(0) = 0` on `ℤ`, with solution `x(t) = (t + 1)t(t - 1)/3!`
+    (`TimeScale.Nabla.example_8_54`).
+
+106. **Exercises and Theorem 8.48 (ii) in §8.3–8.4.** Exercise 8.28 is
+    `TimeScale.Alpha.exercise_8_28` (on `ℝ`, `α = id` gives the usual derivative and `α = (· + 1)`
+    the forward difference). Exercise 8.55 is `TimeScale.Nabla.exercise_8_55`: on `ℤ` the solution
+    is `x(n) = (n + 1) n (n - 1) / 6`. Theorem 8.48 (ii) is
+    `TimeScale.nablaIntegral_eq_finsum_of_isolated`, with the delta analogue
+    `TimeScale.deltaIntegral_eq_finsum_of_isolated`. Lean asks for every point of `[a, b] ∩ T` to
+    be isolated, which gives a finite sum (`TimeScale.finite_inter_Icc_of_isolated`), and writes it
+    as a `finsum`. Exercises 8.38 and 8.56 are routine and not formalized.
+
+107. **Measure chains (Axioms 8.1–8.3).** `TimeScale.MeasureChain` is a class on a conditionally
+    complete linear order `𝕋` carrying its order topology, which is the topology behind
+    "neighborhood" in Definition 8.4 and "continuous" in Axiom 8.3 (iii). The jump operators are
+    `TimeScale.MeasureChain.sigma` and `TimeScale.MeasureChain.rho`, and `𝕋^κ`
+    (`TimeScale.MeasureChain.kappa`) removes a maximum that is not left-dense, as in the
+    repository's `TimeScale.kappa`. With the book's reading (remove `(ρ(max), max]`), a one-point
+    chain would have `𝕋^κ = 𝕋`, and Theorem 8.5 (i) would fail there.
+
+108. **Example 8.7.** Lean proves that every time scale is a measure chain: the subtype is
+    conditionally complete because `T` is closed
+    (`TimeScale.MeasureChain.instConditionallyCompleteLinearOrder`), and its subspace topology is
+    its order topology (`TimeScale.MeasureChain.instOrderTopology`). It also proves that the jump
+    operator and the derivative agree with those of Chapter 1
+    (`TimeScale.MeasureChain.coe_sigma_timeScale`,
+    `TimeScale.MeasureChain.hasChainDerivAt_timeScale_iff`).
+
+109. **Theorem 8.9.** The product rule is stated for functions with values in a normed
+    `ℝ`-algebra, and the quotient rule for a normed field, instead of a general continuous
+    bilinear map and "algebraically invertible" `g`.
+
+110. **Induction, Corollary 8.11 and Theorem 8.12 on measure chains.**
+    `TimeScale.MeasureChain.induction` is the induction principle (Theorem 1.7) on a measure
+    chain. `TimeScale.MeasureChain.norm_sub_le_of_hasChainDerivAt` is the mean value inequality of
+    Corollary 8.11 for functions differentiable on `[a, b)` and continuous at `b`. Lean does not
+    allow a countable exceptional set (pre-differentiability), as in Chapter 1 of this repository.
+    Theorem 8.12 is `uniformCauchySeqOn_of_hasChainDerivAt` (part (i), as uniform Cauchy
+    convergence on `[c, d]`) and `hasChainDerivAt_of_tendstoUniformlyOn` (part (ii), on an
+    order-connected set `U` at points `t` with `U ∈ 𝓝 t` and `σ(t) ∈ U`), again for differentiable
+    rather than pre-differentiable functions. Not formalized: Example 8.8 (Pospíšil's
+    lexicographic chain, which needs an order topology on the lexicographic sum),
+    Exercise 8.10, and Theorem 8.13 (antiderivatives of regulated functions, which needs
+    pre-differentiability).
+
+111. **Theorem 8.16** (`TimeScale.Nonlinear.exists_unique_solution`). Lean states it for a time
+    scale `S` with `|t - t₀| ≤ α` on `S`. In applications `S` is `T ∩ [c, d]`
+    (`TimeScale.restrictIcc`) for points `c ≤ t₀ ≤ d` of `T`. The hypotheses are asked on
+    `S × U_b`, and the book's `α = min{a, b/M, (1 - c)/L}` becomes the strict conditions
+    `αM < b` and `αL < 1`. With equality, the closed interval `[t₀ - α, t₀ + α]` can leave
+    `I_a`, and the iterates can reach the boundary of the open ball `U_b`, where `f` is not
+    assumed to be defined. Uniqueness is among solutions with values in `U_b`, as in the
+    book's fixed-point argument. Banach spaces are assumed separable (`SecondCountableTopology`)
+    because the Δ-integral of Chapter 1 is a Bochner integral. The last claim of Theorem 8.16
+    (for right-scattered `t₀` the solution extends to `σ(t₀)`) is the identity
+    `x(σ(t₀)) = x₀ + μ(t₀) f(t₀, x₀)` (`TimeScale.HasDeltaDerivAt.apply_sigma`) and is not stated
+    separately.
+
+112. **Theorem 8.18** is formalized as the statement that regressivity at `ρ(t₀)` determines a
+    solution's value there (`TimeScale.Nonlinear.eq_of_hasDeltaDerivAt_of_isRegressiveFnAt`,
+    `TimeScale.Nonlinear.existsUnique_backward`).
+
+113. **Theorem 8.20.** Lean proves the uniqueness part: two solutions on a time scale that agree
+    at one point agree everywhere, forward under the local Lipschitz condition and backward also
+    under regressivity (`TimeScale.Nonlinear.eqOn_of_isSolution`; the backward half is Exercise
+    8.21). A solution on an interval `J` is a solution on the time scale `J ∩ T`, so this covers
+    solutions on intervals. The proof uses the induction principle and the mean value
+    inequality, so it needs no rd-continuity. The existence of a maximal solution with an open
+    maximal interval (Definition 8.19), Corollary 8.22, Theorem 8.24, and Exercises 8.23 and 8.25
+    are not formalized.
