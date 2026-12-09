@@ -251,6 +251,123 @@ theorem HasNablaDerivAt.div (hf : T.HasNablaDerivAt f f' t) (hg : T.HasNablaDeri
 
 end Field
 
+/-! ### Theorem 8.49: delta and nabla derivatives -/
+
+section DeltaNabla
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+variable {T : TimeScale} {f : ℝ → E} {t : ℝ}
+
+/-- Every function is continuous within `T` at a point that is neither left-dense nor
+right-dense. -/
+theorem continuousWithinAt_of_not_isLeftDense_of_not_isRightDense {α : Type*}
+    [TopologicalSpace α] (ht : t ∈ T) (hl : ¬T.IsLeftDense t) (hr : ¬T.IsRightDense t)
+    (f : ℝ → α) : ContinuousWithinAt f (T : Set ℝ) t := by
+  have : ∀ᶠ s in 𝓝[(T : Set ℝ)] t, f s = f t :=
+    ((T.eventually_le_of_not_isRightDense ht hr).and
+      (T.eventually_ge_of_not_isLeftDense ht hl)).mono fun s h ↦ by
+        rw [le_antisymm h.1 h.2]
+  exact tendsto_nhds_of_eventually_eq this
+
+theorem hasDeltaDerivAt_smul_const (T : TimeScale) (c : E) (r : ℝ) :
+    T.HasDeltaDerivAt (fun s : ℝ ↦ s • c) c r := by
+  intro ε hε
+  filter_upwards with s
+  rw [← sub_smul, sub_self, norm_zero]
+  positivity
+
+/-- **Theorem 8.49 (i)**: if `f` is delta differentiable on `T^κ`, then `f` is nabla
+differentiable at every `t ∈ T_κ` with `σ(ρ(t)) = t`, and `f^∇(t) = f^Δ(ρ(t))` (8.9). -/
+theorem hasNablaDerivAt_of_hasDeltaDerivAt {f' : ℝ → E}
+    (hf : ∀ s ∈ T.kappa, T.HasDeltaDerivAt f (f' s) s) (ht : t ∈ T.kappaSub)
+    (hσρ : T.σ (T.ρ t) = t) : T.HasNablaDerivAt f (f' (T.ρ t)) t := by
+  by_cases hρ : T.ρ t = t
+  · have hσ : T.σ t = t := by rwa [hρ] at hσρ
+    have htk : t ∈ T.kappa := by
+      rcases T.isLeftScattered_or_isLeftDense_or_isLeast ht.1 with hls | hld | hmin
+      · exact absurd hρ hls.rho_lt.ne
+      · exact T.mem_kappa_of_isLeftDense hld
+      · have hrd : T.IsRightDense t := by
+          by_contra h; exact ht.2 ⟨hmin, h⟩
+        exact T.mem_kappa_of_isRightDense hrd
+    rw [hρ, hasNablaDerivAt_iff_hasDerivWithinAt hρ]
+    exact (T.hasDeltaDerivAt_iff_hasDerivWithinAt hσ).mp (hf t htk)
+  · have hls : T.IsLeftScattered t := ⟨ht.1, lt_of_le_of_ne (T.rho_le t) hρ⟩
+    have hrs := T.isRightScattered_rho_of_isLeftScattered hls
+    have e := (hf _ (T.mem_kappa_of_isRightScattered hrs)).eq_inv_mu_smul_sub hrs
+    have hcont : ContinuousWithinAt f (T : Set ℝ) t := by
+      by_cases htk : t ∈ T.kappa
+      · exact (hf t htk).continuousWithinAt ht.1
+      · exact continuousWithinAt_of_not_isLeftDense_of_not_isRightDense ht.1
+          (fun h ↦ hρ h.rho_eq) (fun h ↦ htk (T.mem_kappa_of_isRightDense h)) f
+    rw [e, μ, hσρ]
+    exact hasNablaDerivAt_of_isLeftScattered hls hcont
+
+/-- **Theorem 8.49 (i)**, second part: if moreover `f^Δ` is continuous on `T^κ`, then `f` is
+nabla differentiable at every `t ∈ T_κ` with `f^∇(t) = f^Δ(ρ(t))`. -/
+theorem hasNablaDerivAt_of_hasDeltaDerivAt_of_continuousOn {f' : ℝ → E}
+    (hf : ∀ s ∈ T.kappa, T.HasDeltaDerivAt f (f' s) s) (hc : ContinuousOn f' T.kappa)
+    (ht : t ∈ T.kappaSub) : T.HasNablaDerivAt f (f' (T.ρ t)) t := by
+  by_cases hσρ : T.σ (T.ρ t) = t
+  · exact hasNablaDerivAt_of_hasDeltaDerivAt hf ht hσρ
+  have hρ : T.ρ t = t := by
+    by_contra h
+    exact hσρ (T.sigma_rho_of_isLeftScattered ⟨ht.1, lt_of_le_of_ne (T.rho_le t) h⟩)
+  rw [hρ] at hσρ ⊢
+  have hrs : T.IsRightScattered t := ⟨ht.1, lt_of_le_of_ne (T.le_sigma t) (Ne.symm hσρ)⟩
+  have htk : t ∈ T.kappa := T.mem_kappa_of_isRightScattered hrs
+  rw [hasNablaDerivAt_iff_hasDerivWithinAt hρ, hasDerivWithinAt_iff_isLittleO,
+    Asymptotics.isLittleO_iff]
+  intro ε hε
+  have hct := hc t htk
+  rw [Metric.continuousWithinAt_iff] at hct
+  obtain ⟨δ, hδ, hball⟩ := hct ε hε
+  have hle := T.eventually_le_of_not_isRightDense ht.1 (fun h ↦ hσρ h.sigma_eq)
+  filter_upwards [hle, self_mem_nhdsWithin,
+    nhdsWithin_le_nhds (Metric.ball_mem_nhds t hδ)] with s hst hsT hsball
+  rw [Metric.mem_ball, Real.dist_eq, abs_of_nonpos (by linarith)] at hsball
+  have hmvi := T.norm_sub_le_of_hasDeltaDerivAt (f := fun r ↦ f r - r • f' t) (M := ε) hsT
+    ht.1 hst (fun r hr hsr hrt ↦ ⟨f' r - f' t,
+      (hf r (T.mem_kappa_of_lt hr ht.1 hrt)).sub (T.hasDeltaDerivAt_smul_const (f' t) r), by
+        rw [← dist_eq_norm]
+        refine (hball (T.mem_kappa_of_lt hr ht.1 hrt) ?_).le
+        rw [Real.dist_eq, abs_of_neg (by linarith)]
+        linarith⟩)
+    (fun _ ↦ ((hf t htk).continuousWithinAt ht.1).sub
+      (continuous_id.smul continuous_const).continuousWithinAt)
+  calc ‖f s - f t - (s - t) • f' t‖ = ‖(f t - t • f' t) - (f s - s • f' t)‖ := by
+        rw [← norm_neg]; congr 1; rw [sub_smul]; abel
+    _ ≤ ε * (t - s) := hmvi
+    _ = ε * ‖s - t‖ := by rw [Real.norm_eq_abs, abs_of_nonpos (by linarith)]; ring
+
+/-- **Theorem 8.49 (ii)**: if `f` is nabla differentiable on `T_κ`, then `f` is delta
+differentiable at every `t ∈ T^κ` with `ρ(σ(t)) = t`, and `f^Δ(t) = f^∇(σ(t))` (8.10). -/
+theorem hasDeltaDerivAt_of_hasNablaDerivAt {f' : ℝ → E}
+    (hf : ∀ s ∈ T.kappaSub, T.HasNablaDerivAt f (f' s) s) (ht : t ∈ T.kappa)
+    (hρσ : T.ρ (T.σ t) = t) : T.HasDeltaDerivAt f (f' (T.σ t)) t := by
+  rw [hasDeltaDerivAt_iff_dual]
+  have h := hasNablaDerivAt_of_hasDeltaDerivAt (T := T.dual) (f := fun x ↦ f (-x))
+    (f' := fun x ↦ -f' (-x)) (t := -t)
+    (fun x hx ↦ by simpa using (hf (-x) ((mem_kappa_dual T).mp hx)).dual)
+    ((mem_kappaSub_dual T).mpr (by simpa using ht)) (by simp [rho_dual, sigma_dual, hρσ])
+  simpa [rho_dual] using h
+
+/-- **Theorem 8.49 (ii)**, second part: if moreover `f^∇` is continuous on `T_κ`, then `f` is
+delta differentiable at every `t ∈ T^κ` with `f^Δ(t) = f^∇(σ(t))`. -/
+theorem hasDeltaDerivAt_of_hasNablaDerivAt_of_continuousOn {f' : ℝ → E}
+    (hf : ∀ s ∈ T.kappaSub, T.HasNablaDerivAt f (f' s) s) (hc : ContinuousOn f' T.kappaSub)
+    (ht : t ∈ T.kappa) : T.HasDeltaDerivAt f (f' (T.σ t)) t := by
+  rw [hasDeltaDerivAt_iff_dual]
+  have hc' : ContinuousOn (fun x ↦ -f' (-x)) T.dual.kappa :=
+    (hc.comp continuous_neg.continuousOn fun x hx ↦ (mem_kappa_dual T).mp hx).neg
+  have h := hasNablaDerivAt_of_hasDeltaDerivAt_of_continuousOn (T := T.dual)
+    (f := fun x ↦ f (-x)) (f' := fun x ↦ -f' (-x)) (t := -t)
+    (fun x hx ↦ by simpa using (hf (-x) ((mem_kappa_dual T).mp hx)).dual) hc'
+    ((mem_kappaSub_dual T).mpr (by simpa using ht))
+  simpa [rho_dual] using h
+
+end DeltaNabla
+
 /-! ### ld-continuity (Definition 8.43) -/
 
 section LdContinuous
