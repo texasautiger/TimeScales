@@ -53,10 +53,13 @@ def HasNablaDerivAt (T : TimeScale) (f : ℝ → E) (f' : E) (t : ℝ) : Prop :=
 def NablaDifferentiableAt (T : TimeScale) (f : ℝ → E) (t : ℝ) : Prop :=
   ∃ f', T.HasNablaDerivAt f f' t
 
-/-- The nabla derivative `f^∇(t)` (returns `0` if `f` is not nabla differentiable at `t`). -/
+/-- The nabla derivative `f^∇(t)`, defined through the dual time scale as
+`f^∇(t) = -(u ↦ f(-u))^Δ(-t)` on `-T` (it is `0` if `f` is not nabla differentiable at `t`).
+By `TimeScale.HasNablaDerivAt.nablaDeriv_eq` it is *the* nabla derivative at every point of
+`T_κ`. Defining it through the dual makes `nablaDeriv` and `deltaDeriv` correspond exactly,
+which is used to transport the second order theory. -/
 noncomputable def nablaDeriv (T : TimeScale) (f : ℝ → E) (t : ℝ) : E :=
-  open scoped Classical in
-  if h : T.NablaDifferentiableAt f t then h.choose else 0
+  -T.dual.deltaDeriv (fun u ↦ f (-u)) (-t)
 
 /-- **Duality**: nabla differentiability on `T` is delta differentiability on `-T`. -/
 theorem hasNablaDerivAt_iff_dual :
@@ -165,10 +168,19 @@ theorem HasNablaDerivAt.unique (h1 : T.HasNablaDerivAt f f' t) (h2 : T.HasNablaD
     (ht : t ∈ T.kappaNabla) : f' = g' :=
   neg_inj.mp (h1.dual.unique h2.dual ((T.neg_mem_kappa_dual_iff).mpr ht))
 
+theorem NablaDifferentiableAt.dual (h : T.NablaDifferentiableAt f t) :
+    T.dual.DeltaDifferentiableAt (fun u ↦ f (-u)) (-t) :=
+  let ⟨_, h⟩ := h; ⟨_, h.dual⟩
+
 theorem NablaDifferentiableAt.hasNablaDerivAt (h : T.NablaDifferentiableAt f t) :
-    T.HasNablaDerivAt f (T.nablaDeriv f t) t := by
-  simp only [nablaDeriv, h, ↓reduceDIte]
-  exact h.choose_spec
+    T.HasNablaDerivAt f (T.nablaDeriv f t) t :=
+  HasNablaDerivAt.of_dual h.dual.hasDeltaDerivAt
+
+theorem nablaDeriv_of_not_nablaDifferentiableAt (h : ¬T.NablaDifferentiableAt f t) :
+    T.nablaDeriv f t = 0 := by
+  have : ¬T.dual.DeltaDifferentiableAt (fun u ↦ f (-u)) (-t) := fun ⟨g, hg⟩ ↦
+    h ⟨-g, HasNablaDerivAt.of_dual hg⟩
+  simp [nablaDeriv, deltaDeriv, this]
 
 theorem HasNablaDerivAt.nablaDeriv_eq (h : T.HasNablaDerivAt f f' t) (ht : t ∈ T.kappaNabla) :
     T.nablaDeriv f t = f' :=
