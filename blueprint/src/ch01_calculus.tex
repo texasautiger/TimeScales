@@ -204,6 +204,82 @@ on $\T$ (resp.\ $[a,b]_{\T}$). On $h\Z$, the delta integral is $h$ times the cor
 finite sum.
 \end{theorem}
 
+\subsection*{Pre-differentiability and pre-antiderivatives}
+
+\begin{definition}[Pre-differentiable functions (Definition~1.62)]
+\label{def:pre_diff}
+\uses{def:classification, thm:delta_deriv_char}
+\lean{TimeScale.HasPreDeltaDeriv, TimeScale.IsPreDifferentiable,
+  TimeScale.HasPreDeltaDeriv.mem_of_isRightScattered, TimeScale.hasPreDeltaDeriv_kappa,
+  TimeScale.HasPreDeltaDeriv.add, TimeScale.HasPreDeltaDeriv.sub}
+\leanok
+A continuous $f : \T \to E$ is \emph{pre-differentiable with region of differentiation $D$} if
+$D \subseteq \Tk$, $\Tk \setminus D$ is countable and contains no right-scattered point, and $f$
+is $\ddelta$-differentiable at every $t \in D$.
+\end{definition}
+
+\begin{theorem}[Mean value theorem (Theorem~1.67, Corollary~1.68)]
+\label{thm:pre_mvt}
+\uses{def:pre_diff, thm:induction, thm:mvi}
+\lean{TimeScale.exists_weight_of_countable, TimeScale.norm_sub_le_of_countable,
+  TimeScale.HasPreDeltaDeriv.norm_sub_le, TimeScale.HasPreDeltaDeriv.norm_sub_le_mul,
+  TimeScale.HasPreDeltaDeriv.eq_of_zero, TimeScale.HasPreDeltaDeriv.sub_eq_of_eq}
+\leanok
+If $f$ and $g$ are pre-differentiable with $D$ and $\|f^\ddelta(t)\| \le g^\ddelta(t)$ for all
+$t \in D$, then $\|f(s) - f(r)\| \le g(s) - g(r)$ for all $r \le s$ in $\T$. Consequently
+$\|f(s) - f(r)\| \le M (s - r)$ when $\|f^\ddelta\| \le M$ on $D \cap [r, s)$, $f$ is constant when
+$f^\ddelta = 0$ on $D$, and two pre-differentiable functions with equal derivatives on the
+intersection of their regions differ by a constant.
+\end{theorem}
+\begin{proof}
+\leanok
+Induction (Theorem~1.7) on
+$\|f(t) - f(r)\| \le g(t) - g(r) + \varepsilon\,(t - r + \varphi(t))$, where $\varphi$ is a bounded
+nondecreasing function that jumps by a positive amount just after each exceptional point; it
+replaces the sum $\sum_{t_n < t} 2^{-n}$ of the book. At an exceptional right-dense point the jump
+of $\varphi$ absorbs the error from continuity alone. The statement is proved locally on
+$[r, s]$, so that it applies to functions that are only pre-differentiable on an interval.
+\end{proof}
+
+\begin{theorem}[Regulated functions are continuous off a countable set and integrable]
+\label{thm:regulated_countable}
+\uses{def:rd_cont, thm:rd_bounded, def:delta_integral}
+\lean{TimeScale.IsRegulated.countable_not_continuousWithinAt,
+  TimeScale.IsRegulated.measurable_indicator, TimeScale.IsRegulated.integrableOn_Ico}
+\leanok
+A regulated function is continuous within $\T$ at all but countably many points of $\T$. It is
+therefore Borel measurable on $\T$ and $\mub$-integrable on every $[a, b)$ with $a, b \in \T$.
+\end{theorem}
+\begin{proof}
+\leanok
+For each $n$ the points of $\T$ where $f$ is not $1/(n+1)$-continuous are isolated on the right
+within that set, because $f$ has a right limit at every point; such a set is countable.
+\end{proof}
+
+\begin{theorem}[Existence of pre-antiderivatives and the Cauchy integral (Theorem~1.70, Definition~1.71)]
+\label{thm:pre_antiderivative}
+\uses{thm:pre_mvt, thm:regulated_countable, thm:ftc}
+\lean{TimeScale.deltaIntegral_add_adjacent_of_forall_integrableOn,
+  TimeScale.hasDeltaDerivAt_deltaIntegral_of_integrableOn, TimeScale.IsPreAntiderivative,
+  TimeScale.hasPreDeltaDeriv_deltaIntegral, TimeScale.IsRegulated.exists_isPreAntiderivative,
+  TimeScale.IsPreAntiderivative.sub_eq_deltaIntegral, TimeScale.IsPreAntiderivative.sub_eq,
+  TimeScale.IsPreAntiderivative.hasDeltaDerivAt}
+\leanok
+For a regulated $f$ and $t_0 \in \T$, $F(t) = \int_{t_0}^t f(\tau)\,\ddelta\tau$ is
+pre-differentiable, with $D$ the points of $\Tk$ that are right-scattered or points of continuity
+of $f$, and $F^\ddelta = f$ on $D$. Every pre-antiderivative $F$ of $f$ satisfies
+$F(s) - F(r) = \int_r^s f(t)\,\ddelta t$, so the Cauchy integral of Definition~1.71 is the
+$\ddelta$-integral. A pre-antiderivative of an rd-continuous function is an antiderivative
+(Theorem~1.74).
+\end{theorem}
+\begin{proof}
+\leanok
+The book proves Theorem~1.70 by the transfinite construction of Theorem~8.13. Here the
+pre-antiderivative is the Lebesgue $\ddelta$-integral: it is differentiable with derivative
+$f(t)$ at right-scattered points and at points of continuity, which cover $\Tk$ up to a countable
+set of right-dense points. The Cauchy integral formula follows from Corollary~1.68\,(iii).
+\end{proof}
+
 \section{Higher Derivatives, Leibniz Formula, and Taylor's Formula (\S 1.6)}
 
 \begin{definition}[Higher delta derivatives and truncated time scales (Definition~1.27)]

@@ -73,6 +73,12 @@ BP_MODULES = [
         "ch01_calculus",
     ),
     (
+        "TimeScales/PreDifferentiable.lean",
+        "§1.4 (Def. 1.62, Thms. 1.67, 1.70, Cor. 1.68, Def. 1.71), Thm. 8.13",
+        "Pre-differentiable functions, mean value theorem with a countable exceptional set, discontinuities and integrability of regulated functions, pre-antiderivatives, Cauchy integral, unique pre-antiderivative with an initial value",
+        "ch01_calculus",
+    ),
+    (
         "TimeScales/ChainRule.lean",
         "§1.5 (Thms. 1.87, 1.90, 1.93, 1.97–1.98; Ex. 1.92)",
         "Mean-value and Pötzsche chain rules, jump commutation, change of time scale, inverse derivative, and Δ-integral substitution",

@@ -83,6 +83,31 @@ import TimeScales
 #print axioms TimeScale.hIntegers_deltaIntegral_eq_sum
 #print axioms TimeScale.monotoneOn_of_deltaDeriv_nonneg
 
+-- Chapter 1.4 (Def. 1.62, Thms. 1.67, 1.70, Cor. 1.68, Def. 1.71, Thm. 8.13): pre-differentiability
+#print axioms TimeScale.HasPreDeltaDeriv.mem_of_isRightScattered
+#print axioms TimeScale.hasPreDeltaDeriv_kappa
+#print axioms TimeScale.HasPreDeltaDeriv.add
+#print axioms TimeScale.HasPreDeltaDeriv.sub
+#print axioms TimeScale.exists_weight_of_countable
+#print axioms TimeScale.norm_sub_le_of_countable
+#print axioms TimeScale.HasPreDeltaDeriv.norm_sub_le
+#print axioms TimeScale.HasPreDeltaDeriv.norm_sub_le_mul
+#print axioms TimeScale.HasPreDeltaDeriv.eq_of_zero
+#print axioms TimeScale.HasPreDeltaDeriv.sub_eq_of_eq
+#print axioms TimeScale.IsRegulated.countable_not_continuousWithinAt
+#print axioms TimeScale.IsRegulated.measurable_indicator
+#print axioms TimeScale.IsRegulated.integrableOn_Ico
+#print axioms TimeScale.deltaIntegral_add_adjacent_of_forall_integrableOn
+#print axioms TimeScale.hasDeltaDerivAt_deltaIntegral_of_integrableOn
+#print axioms TimeScale.hasPreDeltaDeriv_deltaIntegral
+#print axioms TimeScale.IsRegulated.exists_isPreAntiderivative
+#print axioms TimeScale.IsPreAntiderivative.sub_eq_deltaIntegral
+#print axioms TimeScale.IsPreAntiderivative.sub_eq
+#print axioms TimeScale.IsPreAntiderivative.hasDeltaDerivAt
+#print axioms TimeScale.exists_preAntiderivative_eq
+#print axioms TimeScale.IsPreAntiderivative.eqOn
+#print axioms TimeScale.existsUnique_preAntiderivative
+
 -- Chapter 1.5: Chain Rules and Substitution
 #print axioms TimeScale.exists_hasDeltaDerivAt_comp
 #print axioms TimeScale.hasDeltaDerivAt_comp

@@ -381,9 +381,12 @@ theorem deltaIntegral_const_mul {𝕂 : Type*} [RCLike 𝕂] (c : 𝕂) (f : ℝ
   · exact integral_const_mul c f
   · rw [integral_const_mul, mul_neg]
 
-/-- **Additivity on adjacent intervals** (Theorem 1.77(iv)):
-`∫_a^b f(t) Δt + ∫_b^c f(t) Δt = ∫_a^c f(t) Δt` for all `a, b, c ∈ T` and `f ∈ C_rd`. -/
-theorem deltaIntegral_add_adjacent (hf : T.IsRdContinuous f)
+omit [SecondCountableTopology E] [MeasurableSpace E] [BorelSpace E] in
+/-- **Additivity on adjacent intervals** for any `f` that is `μ_Δ`-integrable on every `[x, y)`
+with endpoints in `T` (for example a regulated function, see
+`TimeScale.IsRegulated.integrableOn_Ico`). -/
+theorem deltaIntegral_add_adjacent_of_forall_integrableOn
+    (hf : ∀ x y : ℝ, x ∈ T → y ∈ T → IntegrableOn f (Ico x y) T.deltaMeasure)
     {a b c : ℝ} (ha : a ∈ T) (hb : b ∈ T) (hc : c ∈ T) :
     T.deltaIntegral f a b + T.deltaIntegral f b c = T.deltaIntegral f a c := by
   have hmono : ∀ x y z : ℝ, x ∈ T → y ∈ T → z ∈ T → x ≤ y → y ≤ z →
@@ -394,7 +397,7 @@ theorem deltaIntegral_add_adjacent (hf : T.IsRdContinuous f)
     rw [T.deltaIntegral_of_le f hxy, T.deltaIntegral_of_le f hyz,
       T.deltaIntegral_of_le f (hxy.trans hyz),
       ← setIntegral_union hdisj measurableSet_Ico
-        (hf.integrableOn_Ico hx hy) (hf.integrableOn_Ico hy hz),
+        (hf x y hx hy) (hf y z hy hz),
       Ico_union_Ico_eq_Ico hxy hyz]
   rcases le_total a b with hab | hba
   · rcases le_total b c with hbc | hcb
@@ -430,6 +433,32 @@ theorem deltaIntegral_add_adjacent (hf : T.IsRdContinuous f)
         rw [T.deltaIntegral_symm f b a, T.deltaIntegral_symm f c b, T.deltaIntegral_symm f c a,
           ← h]
         abel
+
+
+/-- **Additivity on adjacent intervals** (Theorem 1.77(iv)):
+`∫_a^b f(t) Δt + ∫_b^c f(t) Δt = ∫_a^c f(t) Δt` for all `a, b, c ∈ T` and `f ∈ C_rd`. -/
+theorem deltaIntegral_add_adjacent (hf : T.IsRdContinuous f)
+    {a b c : ℝ} (ha : a ∈ T) (hb : b ∈ T) (hc : c ∈ T) :
+    T.deltaIntegral f a b + T.deltaIntegral f b c = T.deltaIntegral f a c :=
+  T.deltaIntegral_add_adjacent_of_forall_integrableOn
+    (fun _ _ hx hy ↦ hf.integrableOn_Ico hx hy) ha hb hc
+
+omit [SecondCountableTopology E] [MeasurableSpace E] [BorelSpace E] in
+/-- Linearity (difference) of the `Δ`-integral for functions that are `μ_Δ`-integrable on
+`[min a b, max a b)`. -/
+theorem deltaIntegral_sub_of_integrableOn {a b : ℝ}
+    (hf : IntegrableOn f (Ico (min a b) (max a b)) T.deltaMeasure)
+    (hg : IntegrableOn g (Ico (min a b) (max a b)) T.deltaMeasure) :
+    T.deltaIntegral (fun t ↦ f t - g t) a b = T.deltaIntegral f a b - T.deltaIntegral g a b := by
+  rcases le_total a b with hab | hba
+  · rw [min_eq_left hab, max_eq_right hab] at hf hg
+    rw [T.deltaIntegral_of_le _ hab, T.deltaIntegral_of_le _ hab, T.deltaIntegral_of_le _ hab]
+    exact integral_sub hf hg
+  · rw [min_eq_right hba, max_eq_left hba] at hf hg
+    rw [T.deltaIntegral_symm _ b a, T.deltaIntegral_symm f b a, T.deltaIntegral_symm g b a,
+      T.deltaIntegral_of_le _ hba, T.deltaIntegral_of_le _ hba, T.deltaIntegral_of_le _ hba,
+      integral_sub hf hg]
+    abel
 
 omit [SecondCountableTopology E] [MeasurableSpace E] [BorelSpace E] in
 /-- Uniform norm bound for the `Δ`-integral: if `‖f t‖ ≤ M` on `T ∩ Ico a b` (`a ≤ b` in `T`),
@@ -472,16 +501,21 @@ theorem deltaIntegral_mono {f g : ℝ → ℝ} (hf : T.IsRdContinuous f) (hg : T
 
 /-! ### Fundamental Theorem of Calculus on Time Scales (Theorem 1.74) -/
 
-/-- **Theorem 1.74 (Fundamental Theorem of Calculus, Part I — Existence of Antiderivatives)**:
-For any rd-continuous function `f : ℝ → E` and any basepoint `t₀ ∈ T`, the indefinite
-`Δ`-integral `F(t) = ∫_{t₀}^t f(s) Δs` satisfies `F^Δ(t) = f(t)` at every point `t ∈ T`. -/
-theorem hasDeltaDerivAt_deltaIntegral [CompleteSpace E] (hf : T.IsRdContinuous f)
-    {t₀ t : ℝ} (ht₀ : t₀ ∈ T) (ht : t ∈ T) :
+omit [SecondCountableTopology E] [MeasurableSpace E] [BorelSpace E] in
+/-- **Fundamental Theorem of Calculus, Part I, pointwise form.** Let `f` be `μ_Δ`-integrable on
+every `[x, y)` with endpoints in `T` and bounded on `T ∩ [t - 1, t + 1]`. If `f` is continuous
+within `T` at `t` whenever `σ(t) = t`, then `F(s) = ∫_{t₀}^s f(τ) Δτ` has `F^Δ(t) = f(t)`.
+This is the step used both for rd-continuous `f` (Theorem 1.74) and for regulated `f`
+(the pre-antiderivative of Theorem 1.70, `TimeScale.hasPreDeltaDeriv_deltaIntegral`). -/
+theorem hasDeltaDerivAt_deltaIntegral_of_integrableOn [CompleteSpace E]
+    (hint : ∀ x y : ℝ, x ∈ T → y ∈ T → IntegrableOn f (Ico x y) T.deltaMeasure)
+    {t₀ t : ℝ} (ht₀ : t₀ ∈ T) (ht : t ∈ T)
+    (hbdd : ∃ M : ℝ, 0 ≤ M ∧ ∀ s ∈ (T : Set ℝ) ∩ Icc (t - 1) (t + 1), ‖f s‖ ≤ M)
+    (hcont : T.σ t = t → ContinuousWithinAt f (T : Set ℝ) t) :
     T.HasDeltaDerivAt (fun s ↦ T.deltaIntegral f t₀ s) (f t) t := by
   rcases T.sigma_eq_self_or_isRightScattered ht with hσ | hrs
   · -- Case 1: `σ(t) = t`, so `f` is continuous within `T` at `t`.
-    have hcont : ContinuousWithinAt f (T : Set ℝ) t :=
-      hf.continuousWithinAt_of_sigma_eq t ht hσ
+    have hcont : ContinuousWithinAt f (T : Set ℝ) t := hcont hσ
     intro ε hε
     rw [Metric.continuousWithinAt_iff] at hcont
     obtain ⟨δ, hδ, hball⟩ := hcont ε hε
@@ -490,10 +524,13 @@ theorem hasDeltaDerivAt_deltaIntegral [CompleteSpace E] (hf : T.IsRdContinuous f
     rw [hσ]
     have hsub : T.deltaIntegral f t₀ t - T.deltaIntegral f t₀ s - (t - s) • f t =
         T.deltaIntegral (fun u ↦ f u - f t) s t := by
-      have hadj := T.deltaIntegral_add_adjacent hf ht₀ hsT ht
+      have hadj := T.deltaIntegral_add_adjacent_of_forall_integrableOn hint ht₀ hsT ht
       have hdiff : T.deltaIntegral f t₀ t - T.deltaIntegral f t₀ s = T.deltaIntegral f s t :=
         sub_eq_of_eq_add' hadj.symm
-      rw [hdiff, T.deltaIntegral_sub hf (isRdContinuous_const T (f t)) hsT ht,
+      have hmin : min s t ∈ T := by rcases min_choice s t with h | h <;> rw [h] <;> assumption
+      have hmax : max s t ∈ T := by rcases max_choice s t with h | h <;> rw [h] <;> assumption
+      rw [hdiff, T.deltaIntegral_sub_of_integrableOn (hint _ _ hmin hmax)
+        (integrableOn_const (T.deltaMeasure_Ico_lt_top hmin hmax).ne),
         T.deltaIntegral_const hsT ht (f t)]
     rw [hsub]
     rcases le_total s t with hst | hts
@@ -515,7 +552,7 @@ theorem hasDeltaDerivAt_deltaIntegral [CompleteSpace E] (hf : T.IsRdContinuous f
     rw [T.hasDeltaDerivAt_iff_of_isRightScattered hrs]
     refine ⟨?_, ?_⟩
     · -- Local Lipschitz continuity of `s ↦ ∫_{t₀}^s f Δτ` at `t` within `T`.
-      obtain ⟨M, hM, hbound⟩ := hf.exists_norm_le_on_Icc (t - 1) (t + 1)
+      obtain ⟨M, hM, hbound⟩ := hbdd
       rw [Metric.continuousWithinAt_iff]
       intro ε hε
       refine ⟨min 1 (ε / (M + 1)), lt_min one_pos (div_pos hε (by positivity)),
@@ -527,7 +564,7 @@ theorem hasDeltaDerivAt_deltaIntegral [CompleteSpace E] (hf : T.IsRdContinuous f
         rw [← Real.dist_eq]
         exact lt_of_lt_of_le hsdist (min_le_right _ _)
       have hdiff : T.deltaIntegral f t₀ s - T.deltaIntegral f t₀ t = T.deltaIntegral f t s :=
-        sub_eq_of_eq_add' (T.deltaIntegral_add_adjacent hf ht₀ ht hsT).symm
+        sub_eq_of_eq_add' (T.deltaIntegral_add_adjacent_of_forall_integrableOn hint ht₀ ht hsT).symm
       rw [dist_eq_norm, hdiff]
       have hlip : ‖T.deltaIntegral f t s‖ ≤ M * |s - t| := by
         rcases le_total t s with hts | hst
@@ -546,8 +583,19 @@ theorem hasDeltaDerivAt_deltaIntegral [CompleteSpace E] (hf : T.IsRdContinuous f
     · -- Difference quotient value at right-scattered `t`.
       have hdiff : T.deltaIntegral f t₀ (T.σ t) - T.deltaIntegral f t₀ t =
           T.deltaIntegral f t (T.σ t) :=
-        sub_eq_of_eq_add' (T.deltaIntegral_add_adjacent hf ht₀ ht (T.sigma_mem ht)).symm
+        sub_eq_of_eq_add'
+          (T.deltaIntegral_add_adjacent_of_forall_integrableOn hint ht₀ ht (T.sigma_mem ht)).symm
       rw [hdiff, T.deltaIntegral_sigma f ht, smul_smul, inv_mul_cancel₀ hrs.mu_pos.ne', one_smul]
+
+/-- **Theorem 1.74 (Fundamental Theorem of Calculus, Part I — Existence of Antiderivatives)**:
+For any rd-continuous function `f : ℝ → E` and any basepoint `t₀ ∈ T`, the indefinite
+`Δ`-integral `F(t) = ∫_{t₀}^t f(s) Δs` satisfies `F^Δ(t) = f(t)` at every point `t ∈ T`. -/
+theorem hasDeltaDerivAt_deltaIntegral [CompleteSpace E] (hf : T.IsRdContinuous f)
+    {t₀ t : ℝ} (ht₀ : t₀ ∈ T) (ht : t ∈ T) :
+    T.HasDeltaDerivAt (fun s ↦ T.deltaIntegral f t₀ s) (f t) t :=
+  T.hasDeltaDerivAt_deltaIntegral_of_integrableOn (fun _ _ hx hy ↦ hf.integrableOn_Ico hx hy)
+    ht₀ ht (hf.exists_norm_le_on_Icc (t - 1) (t + 1))
+    (fun hσ ↦ hf.continuousWithinAt_of_sigma_eq t ht hσ)
 
 /-- **Fundamental Theorem of Calculus, Part II (Cauchy Integral Formula)**:
 if `F : ℝ → E` has `Δ`-derivative `f` on `T^κ` and `f` is rd-continuous on `T`, then

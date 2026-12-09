@@ -30,6 +30,7 @@ only — paired with the **Archive of Formalized Time Scales (AFTS)** community 
 | `TimeScales/Examples.lean` | §1.3 | Concrete instances: `ℝ`, `[a, b]`, `ℤ`, `hℤ` (`h > 0`), `q^ℕ₀`, and `q^ℤ ∪ {0}` (`q > 1`) |
 | `TimeScales/RdContinuous.lean` | §1.4 (Thms. 1.60, 1.65) | Regulated and rd-continuous functions (`C_rd`), rd-continuity of `σ` and `μ`, algebraic closure, boundedness on `[a, b] ∩ T`, Borel measurability |
 | `TimeScales/DeltaIntegral.lean` | §1.4 (Thms. 1.74–1.77) | Lebesgue `Δ`-measure `μ_Δ`, `μ_Δ([a, b)) = b - a`, signed `Δ`-integral, FTC Parts I & II, integration by parts, specializations to `ℝ` and `ℤ` |
+| `TimeScales/PreDifferentiable.lean` | §1.4 (Def. 1.62, Thms. 1.67, 1.70, Cor. 1.68, Def. 1.71), Thm. 8.13 | Pre-differentiable functions with a countable exceptional set, mean value theorem, countably many discontinuities and integrability of regulated functions, pre-antiderivatives and the Cauchy integral, unique pre-antiderivative with an initial value |
 | `TimeScales/Limits.lean` | §1.7 (Thms. 1.115, 1.119–1.120) | Intermediate Value Theorem and L'Hôpital rules at finite left-dense points and `+∞` |
 | `TimeScales/Leibniz.lean` | §1.7 (Thm. 1.117, Ex. 1.118) | Differentiating `∫_a^t f(t, r) Δr` and `∫_t^b f(t, r) Δr` in `t` (time scale Leibniz rule), with the printed hypotheses and a weaker form |
 | `TimeScales/Regressive.lean` | §2.1–2.2 (Thms. 2.26, 2.46) | Regressive functions `ℛ`, circle operations `⊕` / `⊖`, bundled `AddCommGroup (Regressive T 𝕂)`, positively regressive subgroup `ℛ^+` |

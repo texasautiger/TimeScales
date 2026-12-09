@@ -132,6 +132,32 @@ may fail another standing hypothesis.
     positivity `g > 0` in Theorem 1.119 (for `g' < 0`) is deduced automatically from `g → 0`
     and `g' < 0` rather than assumed separately.
 
+13. **Pre-differentiability (Definition 1.62 through Theorem 1.74).**
+    `TimeScales/PreDifferentiable.lean`. `TimeScale.HasPreDeltaDeriv T f f' D` is Definition 1.62
+    with the derivative named: `f'` is the derivative on `D`, and its values off `D` are
+    irrelevant. The mean value theorem (Theorem 1.67) is `TimeScale.norm_sub_le_of_countable`, in a
+    local form that only asks for the hypotheses on `[r, s]`, and `TimeScale.HasPreDeltaDeriv.norm_sub_le`
+    as printed. The proof follows the book's induction, but the weight `∑_{t_n < t} 2^{-n}` is
+    replaced by any bounded nondecreasing `φ` that jumps after each exceptional point
+    (`TimeScale.exists_weight_of_countable`). Corollary 1.68 (i) is stated with a bound `M` on
+    `D ∩ [r, s)` instead of a supremum over `U^κ ∩ D`, which is equivalent. In (iii) the two
+    functions may have different regions of differentiation. Theorem 1.70 is not proved by the
+    construction of Theorem 8.13: the pre-antiderivative is the Lebesgue `Δ`-integral
+    (`TimeScale.hasPreDeltaDeriv_deltaIntegral`). This needs two facts the book does not state:
+    a regulated function is continuous within `T` off a countable set
+    (`TimeScale.IsRegulated.countable_not_continuousWithinAt`) and is `μ_Δ`-integrable on every
+    `[a, b)` (`TimeScale.IsRegulated.integrableOn_Ico`, for values in a second-countable Banach
+    space). The region of differentiation is `TimeScale.regulatedDiffSet`, the right-scattered
+    points of `T^κ` and the points of continuity of `f`. Definition 1.71 is
+    `TimeScale.IsPreAntiderivative`; the Cauchy integral `F(s) - F(r)` equals
+    `TimeScale.deltaIntegral f r s` for every pre-antiderivative
+    (`TimeScale.IsPreAntiderivative.sub_eq_deltaIntegral`). The proof of Theorem 1.74 in the book
+    (a pre-antiderivative of an rd-continuous function is an antiderivative) is
+    `TimeScale.IsPreAntiderivative.hasDeltaDerivAt`; Theorem 1.74 itself was already proved
+    directly (`TimeScale.hasDeltaDerivAt_deltaIntegral`), which now goes through the more general
+    `TimeScale.hasDeltaDerivAt_deltaIntegral_of_integrableOn`. Not formalized: Example 1.63 and
+    Exercise 1.64 (routine examples).
+
 ## Other formalization choices
 
 - **Theorem 3.45** is stated in `TimeScales/SecondOrder/NonconstantCoeff.lean` (not with §3.4) because it is
@@ -1472,8 +1498,8 @@ Lean sources: `TimeScales/Extensions/`.
     Theorem 8.12 is `uniformCauchySeqOn_of_hasChainDerivAt` (part (i), as uniform Cauchy
     convergence on `[c, d]`) and `hasChainDerivAt_of_tendstoUniformlyOn` (part (ii), on an
     order-connected set `U` at points `t` with `U ∈ 𝓝 t` and `σ(t) ∈ U`), again for differentiable
-    rather than pre-differentiable functions. Not formalized: Exercise 8.10 and Theorem 8.13
-    (antiderivatives of regulated functions, which needs pre-differentiability).
+    rather than pre-differentiable functions. Not formalized: Exercise 8.10. Theorem 8.13 is
+    formalized on a time scale (note 118).
 
 111. **Theorem 8.16** (`TimeScale.Nonlinear.exists_unique_solution`). Lean states it for a time
     scale `S` with `|t - t₀| ≤ α` on `S`. In applications `S` is `T ∩ [c, d]`
@@ -1543,6 +1569,15 @@ Lean sources: `TimeScales/Extensions/`.
     and `σ` and `μ` follow (`sigma_embed`, `mu_embed`). Lean asks `a_k → ∞`, so that the image is
     closed. If `a_k` converges, the image misses its supremum and the lexicographic chain is
     still conditionally complete, but it is no longer a time scale.
+
+118. **Theorem 8.13 on a time scale.** `TimeScale.existsUnique_preAntiderivative` (with
+    `TimeScale.exists_preAntiderivative_eq` and `TimeScale.IsPreAntiderivative.eqOn`). The book
+    states the theorem on a measure chain and proves it by a transfinite construction of
+    approximate pre-antiderivatives. The repository has no integral on a general measure chain,
+    so Lean states it on a time scale, for regulated `f : ℝ → X` with `X` a second-countable
+    Banach space. Existence is `F(t) = x₀ + ∫_{t₀}^t f(τ) Δτ` (Theorem 1.70, note 13 of the
+    Chapter 1 notes). Uniqueness holds on `T` for any two pre-antiderivatives, even with different
+    regions of differentiation (Corollary 1.68 (iii)).
 
 ## Nabla dynamic equations — Formalization notes
 

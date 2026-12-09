@@ -99,6 +99,22 @@ the order. Mean value inequality: induction on $\|f(t) - f(a)\| \le (M + \vareps
 Theorem 8.12: the mean value inequality applied to $F_m - F_n$.
 \end{proof}
 
+\begin{theorem}[Theorem 8.13 on a time scale]
+\label{thm:8_13}
+\lean{TimeScale.exists_preAntiderivative_eq, TimeScale.IsPreAntiderivative.eqOn,
+  TimeScale.existsUnique_preAntiderivative}
+\uses{thm:pre_antiderivative, thm:pre_mvt}
+\leanok
+For a regulated $f$, $t_0 \in \T$ and $x_0 \in X$ there is exactly one pre-differentiable $F$ with
+$F^\ddelta = f$ on its region of differentiation and $F(t_0) = x_0$.
+\end{theorem}
+\begin{proof}
+\leanok
+Existence: $F(t) = x_0 + \int_{t_0}^t f(\tau)\,\ddelta\tau$ (Theorem~1.70). Uniqueness: two such
+functions are pre-differentiable on the intersection of their regions with the same derivative,
+so their difference is constant (Corollary~1.68).
+\end{proof}
+
 \begin{theorem}[Example 8.7]
 \label{thm:8_7}
 \lean{TimeScale.MeasureChain.instConditionallyCompleteLinearOrder,
