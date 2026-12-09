@@ -346,4 +346,171 @@ theorem example_8_17 :
     push_cast at this
     norm_num [hx0] at this
 
+section Global
+
+variable {T : TimeScale} {f : ℝ → X → X} {x y : ℝ → X}
+
+/-- The local Lipschitz condition of **Theorem 8.20**: every `(t, z) ∈ T × X` has a neighborhood
+`I_a(t) × U_b(z)` on which `f` is Lipschitz in its second argument. -/
+def IsLocallyLipschitzFn (T : TimeScale) (f : ℝ → X → X) : Prop :=
+  ∀ t ∈ T, ∀ z : X, ∃ a > 0, ∃ b > 0, ∃ L ≥ 0, ∀ s ∈ T, |s - t| < a →
+    ∀ u ∈ ball z b, ∀ v ∈ ball z b, ‖f s u - f s v‖ ≤ L * ‖u - v‖
+
+omit [NormedSpace ℝ X] in
+/-- If a bound can always be halved on `P`, the bounded quantity vanishes there. -/
+theorem le_zero_of_halving {P : Set ℝ} {N : ℝ → ℝ} {C : ℝ} (hC : ∀ s ∈ P, N s ≤ C)
+    (hstep : ∀ B, (∀ r ∈ P, N r ≤ B) → ∀ s ∈ P, N s ≤ B / 2) : ∀ s ∈ P, N s ≤ 0 := by
+  have key : ∀ n : ℕ, ∀ s ∈ P, N s ≤ C * (1 / 2) ^ n := by
+    intro n
+    induction n with
+    | zero => simpa using hC
+    | succ n ih =>
+      intro s hs
+      calc N s ≤ C * (1 / 2) ^ n / 2 := hstep _ ih s hs
+        _ = C * (1 / 2) ^ (n + 1) := by ring
+  intro s hs
+  have hlim : Tendsto (fun n : ℕ ↦ C * (1 / 2 : ℝ) ^ n) atTop (𝓝 0) := by
+    simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num : (0 : ℝ) ≤ 1 / 2)
+      (by norm_num)).const_mul C
+  exact ge_of_tendsto' hlim fun n ↦ key n s hs
+
+/-- Near a point where two solutions agree, both stay in a ball on which `f` is `L`-Lipschitz,
+over a time window of length `δ` with `Lδ ≤ 1/2`. -/
+theorem exists_local_lipschitz_bound (hf : IsLocallyLipschitzFn T f) (hx : IsSolution T f x)
+    (hy : IsSolution T f y) {t : ℝ} (ht : t ∈ T) (hxy : x t = y t) :
+    ∃ δ > 0, ∃ L ≥ 0, L * δ ≤ 1 / 2 ∧ ∃ C, ∀ r ∈ T, |r - t| < δ →
+      ‖x r - y r‖ ≤ C ∧ ‖f r (x r) - f r (y r)‖ ≤ L * ‖x r - y r‖ := by
+  obtain ⟨a, ha, b, hb, L, hL0, hL⟩ := hf t ht (x t)
+  obtain ⟨δx, hδx, hx'⟩ :=
+    Metric.continuousWithinAt_iff.mp (T.continuousOn_of_hasDeltaDerivAt hx t ht) b hb
+  obtain ⟨δy, hδy, hy'⟩ :=
+    Metric.continuousWithinAt_iff.mp (T.continuousOn_of_hasDeltaDerivAt hy t ht) b hb
+  refine ⟨min (min a δx) (min δy (1 / (2 * (L + 1)))), by positivity, L, hL0, ?_, 2 * b,
+    fun r hr hrt ↦ ?_⟩
+  · have h1 : min (min a δx) (min δy (1 / (2 * (L + 1)))) ≤ 1 / (2 * (L + 1)) :=
+      (min_le_right _ _).trans (min_le_right _ _)
+    calc L * _ ≤ L * (1 / (2 * (L + 1))) := mul_le_mul_of_nonneg_left h1 hL0
+      _ ≤ 1 / 2 := by
+        rw [mul_one_div, div_le_div_iff₀ (by positivity) (by norm_num)]; linarith
+  · have hra : |r - t| < a := hrt.trans_le ((min_le_left _ _).trans (min_le_left _ _))
+    have hrx : dist r t < δx := by
+      rw [Real.dist_eq]; exact hrt.trans_le ((min_le_left _ _).trans (min_le_right _ _))
+    have hry : dist r t < δy := by
+      rw [Real.dist_eq]; exact hrt.trans_le ((min_le_right _ _).trans (min_le_left _ _))
+    have hxr : x r ∈ ball (x t) b := hx' hr hrx
+    have hyr : y r ∈ ball (x t) b := by rw [hxy]; exact hy' hr hry
+    refine ⟨?_, hL r hr hra _ hxr _ hyr⟩
+    rw [mem_ball_iff_norm] at hxr hyr
+    calc ‖x r - y r‖ = ‖(x r - x t) - (y r - x t)‖ := by congr 1; abel
+      _ ≤ ‖x r - x t‖ + ‖y r - x t‖ := norm_sub_le _ _
+      _ ≤ 2 * b := by linarith
+
+/-- **Theorem 8.20 (uniqueness, forward in time)**: if `f` is locally Lipschitz, two solutions of
+`x^Δ = f(t, x)` on `T` that agree at `t₀` agree for all `t ≥ t₀`. -/
+theorem eq_of_isSolution_of_le (hf : IsLocallyLipschitzFn T f) (hx : IsSolution T f x)
+    (hy : IsSolution T f y) {t₀ : ℝ} (ht₀ : t₀ ∈ T) (h0 : x t₀ = y t₀) :
+    ∀ t ∈ T, t₀ ≤ t → x t = y t := by
+  have hxc := T.continuousOn_of_hasDeltaDerivAt hx
+  have hyc := T.continuousOn_of_hasDeltaDerivAt hy
+  refine T.induction ht₀ h0 ?_ ?_ ?_
+  · intro t ht _ hrs hxy
+    have hk := T.mem_kappa_of_isRightScattered hrs
+    rw [(hx t hk).apply_sigma ht, (hy t hk).apply_sigma ht, hxy]
+  · intro t ht _ _ hxy
+    obtain ⟨δ, hδ, L, hL0, hLδ, C, hloc⟩ := exists_local_lipschitz_bound hf hx hy ht hxy
+    refine ⟨δ, hδ, fun s hs hts hsδ ↦ ?_⟩
+    let P : Set ℝ := {r | r ∈ T ∧ t ≤ r ∧ r < t + δ}
+    have hP : ∀ r ∈ P, |r - t| < δ := fun r hr ↦ by
+      rw [abs_of_nonneg (sub_nonneg.2 hr.2.1)]; linarith [hr.2.2]
+    have hz := le_zero_of_halving (P := P) (N := fun r ↦ ‖x r - y r‖) (C := C)
+      (fun r hr ↦ (hloc r hr.1 (hP r hr)).1) (fun B hB r hr ↦ ?_) s ⟨hs, hts.le, hsδ⟩
+    · exact sub_eq_zero.mp (norm_le_zero_iff.mp hz)
+    · have hB0 : 0 ≤ B := (norm_nonneg _).trans (hB t ⟨ht, le_rfl, by linarith⟩)
+      have hmvi := T.norm_sub_le_of_hasDeltaDerivAt (f := fun r ↦ x r - y r) (M := L * B) ht
+        hr.1 hr.2.1 (fun u hu htu hur ↦ ⟨_,
+          (hx u (T.mem_kappa_of_lt hu hr.1 hur)).sub (hy u (T.mem_kappa_of_lt hu hr.1 hur)),
+          (hloc u hu (hP u ⟨hu, htu, hur.trans hr.2.2⟩)).2.trans
+            (mul_le_mul_of_nonneg_left (hB u ⟨hu, htu, hur.trans hr.2.2⟩) hL0)⟩)
+        (fun _ ↦ (hxc r hr.1).sub (hyc r hr.1))
+      simp only [hxy, sub_self, sub_zero] at hmvi
+      have hrt : r - t ≤ δ := by linarith [hr.2.2]
+      calc ‖x r - y r‖ ≤ L * B * (r - t) := hmvi
+        _ ≤ L * B * δ := mul_le_mul_of_nonneg_left hrt (mul_nonneg hL0 hB0)
+        _ = (L * δ) * B := by ring
+        _ ≤ 1 / 2 * B := mul_le_mul_of_nonneg_right hLδ hB0
+        _ = B / 2 := by ring
+  · intro t ht ht₀t hld hprev
+    have := (T.isLeftDense_iff_nhdsWithin_Iio_neBot ht).mp hld
+    have h1 : Tendsto x (𝓝[(T : Set ℝ) ∩ Iio t] t) (𝓝 (x t)) :=
+      (hxc t ht).mono inter_subset_left
+    have h2 : Tendsto y (𝓝[(T : Set ℝ) ∩ Iio t] t) (𝓝 (y t)) :=
+      (hyc t ht).mono inter_subset_left
+    have heq : x =ᶠ[𝓝[(T : Set ℝ) ∩ Iio t] t] y := by
+      filter_upwards [mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds ht₀t), self_mem_nhdsWithin]
+        with s hs hsT
+      exact hprev s hsT.1 (le_of_lt hs) hsT.2
+    exact tendsto_nhds_unique (Tendsto.congr' heq h1) h2
+
+/-- **Theorem 8.20 (uniqueness, backward in time; Exercise 8.21)**: if `f` is locally Lipschitz
+and regressive on `T^κ`, two solutions that agree at `t₀` agree for all `t ≤ t₀`. -/
+theorem eq_of_isSolution_of_ge (hf : IsLocallyLipschitzFn T f) (hreg : IsRegressiveFn T f)
+    (hx : IsSolution T f x) (hy : IsSolution T f y) {t₀ : ℝ} (ht₀ : t₀ ∈ T)
+    (h0 : x t₀ = y t₀) : ∀ t ∈ T, t ≤ t₀ → x t = y t := by
+  have hxc := T.continuousOn_of_hasDeltaDerivAt hx
+  have hyc := T.continuousOn_of_hasDeltaDerivAt hy
+  refine T.induction_left ht₀ h0 ?_ ?_ ?_
+  · intro t ht _ hls hxy
+    have hρ := T.sigma_rho_of_isLeftScattered hls
+    have hρT : T.ρ t ∈ T := T.rho_mem ht
+    have hk : T.ρ t ∈ T.kappa := T.mem_kappa_of_lt hρT ht hls.rho_lt
+    exact eq_of_hasDeltaDerivAt_of_isRegressiveFnAt (hreg _ hk) hρT (hx _ hk) (hy _ hk)
+      (by rw [hρ]; exact hxy)
+  · intro t ht _ _ hxy
+    obtain ⟨δ, hδ, L, hL0, hLδ, C, hloc⟩ := exists_local_lipschitz_bound hf hx hy ht hxy
+    refine ⟨δ, hδ, fun s hs hst hsδ ↦ ?_⟩
+    let P : Set ℝ := {r | r ∈ T ∧ t - δ < r ∧ r ≤ t}
+    have hP : ∀ r ∈ P, |r - t| < δ := fun r hr ↦ by
+      rw [abs_of_nonpos (sub_nonpos.2 hr.2.2)]; linarith [hr.2.1]
+    have hz := le_zero_of_halving (P := P) (N := fun r ↦ ‖x r - y r‖) (C := C)
+      (fun r hr ↦ (hloc r hr.1 (hP r hr)).1) (fun B hB r hr ↦ ?_) s ⟨hs, hst, hsδ.le⟩
+    · exact sub_eq_zero.mp (norm_le_zero_iff.mp hz)
+    · have hB0 : 0 ≤ B := (norm_nonneg _).trans (hB t ⟨ht, by linarith, le_rfl⟩)
+      have hmvi := T.norm_sub_le_of_hasDeltaDerivAt (f := fun r ↦ x r - y r) (M := L * B) hr.1
+        ht hr.2.2 (fun u hu hru hut ↦ ⟨_,
+          (hx u (T.mem_kappa_of_lt hu ht hut)).sub (hy u (T.mem_kappa_of_lt hu ht hut)),
+          (hloc u hu (hP u ⟨hu, by linarith [hr.2.1], hut.le⟩)).2.trans
+            (mul_le_mul_of_nonneg_left (hB u ⟨hu, by linarith [hr.2.1], hut.le⟩) hL0)⟩)
+        (fun _ ↦ (hxc t ht).sub (hyc t ht))
+      simp only [hxy, sub_self, zero_sub, norm_neg] at hmvi
+      have hrt : t - r ≤ δ := by linarith [hr.2.1]
+      calc ‖x r - y r‖ ≤ L * B * (t - r) := hmvi
+        _ ≤ L * B * δ := mul_le_mul_of_nonneg_left hrt (mul_nonneg hL0 hB0)
+        _ = (L * δ) * B := by ring
+        _ ≤ 1 / 2 * B := mul_le_mul_of_nonneg_right hLδ hB0
+        _ = B / 2 := by ring
+  · intro t ht htt₀ hrd hnext
+    have := (T.isRightDense_iff_nhdsWithin_Ioi_neBot ht).mp hrd
+    have h1 : Tendsto x (𝓝[(T : Set ℝ) ∩ Ioi t] t) (𝓝 (x t)) :=
+      (hxc t ht).mono inter_subset_left
+    have h2 : Tendsto y (𝓝[(T : Set ℝ) ∩ Ioi t] t) (𝓝 (y t)) :=
+      (hyc t ht).mono inter_subset_left
+    have heq : x =ᶠ[𝓝[(T : Set ℝ) ∩ Ioi t] t] y := by
+      filter_upwards [mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds htt₀), self_mem_nhdsWithin]
+        with s hs hsT
+      exact hnext s hsT.1 hsT.2 (le_of_lt hs)
+    exact tendsto_nhds_unique (Tendsto.congr' heq h1) h2
+
+/-- **Theorem 8.20 (uniqueness)**: if `f` is locally Lipschitz and regressive on `T^κ`, two
+solutions of `x^Δ = f(t, x)` on `T` that agree at one point agree on all of `T`. Applied to the
+time scale `J ∩ T` of an interval `J`, this is the uniqueness of solutions on intervals used to
+define the maximal solution. -/
+theorem eqOn_of_isSolution (hf : IsLocallyLipschitzFn T f) (hreg : IsRegressiveFn T f)
+    (hx : IsSolution T f x) (hy : IsSolution T f y) {t₀ : ℝ} (ht₀ : t₀ ∈ T)
+    (h0 : x t₀ = y t₀) : ∀ t ∈ T, x t = y t := fun t ht ↦ by
+  rcases le_total t₀ t with h | h
+  · exact eq_of_isSolution_of_le hf hx hy ht₀ h0 t ht h
+  · exact eq_of_isSolution_of_ge hf hreg hx hy ht₀ h0 t ht h
+
+end Global
+
 end TimeScale.Nonlinear
