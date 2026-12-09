@@ -1256,6 +1256,114 @@ Every line must report only [propext, Classical.choice, Quot.sound].
 #print axioms TimeScale.Systems.eventually_multiple_eigenvalue_near
 #print axioms TimeScale.Systems.eigenspace_eq_maxGenEigenspace_of_rootMultiplicity_le_one
 
+-- Chapter 6: Dynamic inequalities
+-- Comparison
+#print axioms TimeScale.Inequalities.deltaIntegral_mul_deltaExpReal_sigma
+#print axioms TimeScale.Inequalities.comparison
+#print axioms TimeScale.Inequalities.bernoulli
+#print axioms TimeScale.Inequalities.bernoulli_reals
+#print axioms TimeScale.Inequalities.bernoulli_integers
+#print axioms TimeScale.Inequalities.gronwall_zero
+#print axioms TimeScale.Inequalities.gronwall_affine
+#print axioms TimeScale.Inequalities.comparison_nonlinear
+#print axioms TimeScale.Inequalities.bihari
+-- Holder
+#print axioms TimeScale.Inequalities.young
+#print axioms TimeScale.Inequalities.isFiniteMeasure_restrict_Ico
+#print axioms TimeScale.Inequalities.memLp_restrict_Ico
+#print axioms TimeScale.IsRdContinuous.abs_rpow
+#print axioms TimeScale.IsRdContinuous.abs
+#print axioms TimeScale.Inequalities.deltaIntegral_nonneg
+#print axioms TimeScale.Inequalities.holder
+#print axioms TimeScale.Inequalities.cauchySchwarz_sq
+#print axioms TimeScale.Inequalities.cauchySchwarz
+#print axioms TimeScale.Inequalities.minkowski
+-- Jensen
+#print axioms ConvexOn.exists_affine_le_of_isOpen
+#print axioms TimeScale.Inequalities.deltaIntegral_pos
+#print axioms TimeScale.Inequalities.mean_mem
+#print axioms TimeScale.Inequalities.jensen
+#print axioms TimeScale.Inequalities.jensen_log
+#print axioms TimeScale.Inequalities.isRdContinuous_integers
+#print axioms TimeScale.Inequalities.amgm_integers
+-- Opial
+#print axioms TimeScale.Inequalities.hasDeltaDerivAt_sq
+#print axioms TimeScale.Inequalities.sub_eq_deltaIntegral
+#print axioms TimeScale.Inequalities.abs_sub_le_deltaIntegral
+#print axioms TimeScale.Inequalities.deltaIntegral_abs_sq_le
+#print axioms TimeScale.Inequalities.opial_left
+#print axioms TimeScale.Inequalities.opial_right
+#print axioms TimeScale.Inequalities.opial
+#print axioms TimeScale.Inequalities.deltaIntegral_add_sigma
+#print axioms TimeScale.Inequalities.opial_eq_of_linear
+#print axioms TimeScale.Inequalities.opialConst
+#print axioms TimeScale.Inequalities.opialConst_le
+#print axioms TimeScale.Inequalities.exists_opialConst
+#print axioms TimeScale.Inequalities.opial_general
+#print axioms TimeScale.Inequalities.opial_two_point
+#print axioms TimeScale.Inequalities.hasDeltaDerivAt_pow_succ
+#print axioms TimeScale.IsRdContinuous.pow
+#print axioms TimeScale.Inequalities.isRdContinuous_finset_sum
+#print axioms TimeScale.Inequalities.deltaIntegral_abs_pow_le
+#print axioms TimeScale.Inequalities.opial_pow
+#print axioms TimeScale.Inequalities.opial_weighted
+-- Wirtinger
+#print axioms TimeScale.Inequalities.wirtingerConst
+#print axioms TimeScale.Inequalities.wirtinger_pointwise
+#print axioms TimeScale.Inequalities.wirtinger
+-- Lyapunov
+#print axioms TimeScale.Inequalities.IsSLSolution
+#print axioms TimeScale.Inequalities.lyapunovFunctional
+#print axioms TimeScale.Inequalities.IsSLSolution.continuousOn
+#print axioms TimeScale.Inequalities.IsSLSolution.isRdContinuous_deriv
+#print axioms TimeScale.Inequalities.lyapunovFunctional_sub
+#print axioms TimeScale.Inequalities.sq_sub_div_le_deltaIntegral
+#print axioms TimeScale.Inequalities.exists_lyapunov_point
+#print axioms TimeScale.Inequalities.lyapunov_point_max
+#print axioms TimeScale.Inequalities.lyapunovFunctional_eq_zero
+#print axioms TimeScale.Inequalities.lyapunov
+#print axioms TimeScale.Inequalities.lyapunov_four_div
+-- UpperLower
+#print axioms TimeScale.Inequalities.IsC2rd
+#print axioms TimeScale.Inequalities.IsBVPSolution
+#print axioms TimeScale.Inequalities.IsLowerSolution
+#print axioms TimeScale.Inequalities.IsUpperSolution
+#print axioms TimeScale.Inequalities.IsBVPSolution.isLowerSolution
+#print axioms TimeScale.Inequalities.IsBVPSolution.isUpperSolution
+#print axioms TimeScale.Inequalities.bvp_unique
+#print axioms TimeScale.Inequalities.bvp_unique_cubic
+#print axioms TimeScale.Inequalities.comparison_Icc
+#print axioms TimeScale.Inequalities.gronwall_discrete
+#print axioms TimeScale.Inequalities.amgm_geometric
+#print axioms TimeScale.Inequalities.opial_reals
+#print axioms TimeScale.Inequalities.opial_integers
+#print axioms TimeScale.Inequalities.opial_hIntegers
+#print axioms TimeScale.Inequalities.opial_qNumbers
+#print axioms TimeScale.Inequalities.qNumbers_deltaIntegral_eq_sum
+#print axioms TimeScale.Inequalities.isRdContinuous_qNumbers
+#print axioms TimeScale.Inequalities.isRdContinuous_hIntegers
+#print axioms TimeScale.Inequalities.le_id_of_opial_ivp
+#print axioms TimeScale.Inequalities.opial_higher
+#print axioms TimeScale.Inequalities.opial_higher_two
+#print axioms TimeScale.Inequalities.wirtinger_pointwise_bound
+#print axioms TimeScale.Inequalities.le_wirtingerConst_mul
+#print axioms TimeScale.Inequalities.wirtinger_inv
+#print axioms TimeScale.Inequalities.wirtinger_piecewise
+#print axioms TimeScale.Inequalities.wirtinger_inv_piecewise
+#print axioms TimeScale.Inequalities.eulerCoeff
+#print axioms TimeScale.Inequalities.selfAdjointHyp_eulerCoeff
+#print axioms TimeScale.Inequalities.posDefOn_eulerCoeff
+#print axioms TimeScale.Inequalities.genZero_subsingleton_of_wirtinger
+#print axioms TimeScale.Inequalities.not_isOscillatory_of_wirtinger
+#print axioms TimeScale.Inequalities.lyapunov_integers
+#print axioms TimeScale.Inequalities.deltaIntegral_eq_sum_pieces
+#print axioms TimeScale.Inequalities.sq_sub_le_mul_deltaIntegral
+#print axioms TimeScale.Inequalities.sq_sub_le_mul_deltaIntegral_of_piecewise
+#print axioms TimeScale.Inequalities.IsPiecewiseC1rd.continuousOn
+#print axioms TimeScale.Inequalities.chain_le
+#print axioms TimeScale.Inequalities.deltaIntegral_nonneg_of_forall
+#print axioms TimeScale.Inequalities.quadFunctional_one_eq
+#print axioms TimeScale.Inequalities.disconjugate_of_deltaIntegral_lt
 -- Chapter 7: Linear symplectic dynamic systems
 #print axioms TimeScale.Symplectic.Jmat
 #print axioms TimeScale.Symplectic.Mmat
