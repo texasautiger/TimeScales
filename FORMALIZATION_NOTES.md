@@ -1494,11 +1494,42 @@ Lean sources: `TimeScales/Extensions/`.
     solution's value there (`TimeScale.Nonlinear.eq_of_hasDeltaDerivAt_of_isRegressiveFnAt`,
     `TimeScale.Nonlinear.existsUnique_backward`).
 
-113. **Theorem 8.20.** Lean proves the uniqueness part: two solutions on a time scale that agree
-    at one point agree everywhere, forward under the local Lipschitz condition and backward also
-    under regressivity (`TimeScale.Nonlinear.eqOn_of_isSolution`; the backward half is Exercise
-    8.21). A solution on an interval `J` is a solution on the time scale `J ∩ T`, so this covers
-    solutions on intervals. The proof uses the induction principle and the mean value
-    inequality, so it needs no rd-continuity. The existence of a maximal solution with an open
-    maximal interval (Definition 8.19), Corollary 8.22, Theorem 8.24, and Exercises 8.23 and 8.25
-    are not formalized.
+113. **Theorem 8.20 (uniqueness).** Two solutions on a time scale that agree at one point agree
+    everywhere, forward under the local Lipschitz condition and backward also under
+    regressivity (`TimeScale.Nonlinear.eqOn_of_isSolution`; the backward half is Exercise
+    8.21). The proof uses the induction principle and the mean value inequality, so it needs no
+    rd-continuity. `TimeScale.Nonlinear.eq_of_isSolutionOn` extends it to solutions on two
+    intervals that share a point.
+
+114. **Solutions on intervals and maximal solutions (Definition 8.19, Theorem 8.20).**
+    `TimeScale.Nonlinear.IsSolutionOn T f J x` says that `x` is a solution on the time scale
+    `[c, d] ∩ T` for every `[c, d] ⊆ J` with `c, d ∈ T`. This is the book's notion read with the
+    jump operators of `[c, d] ∩ T`, so the equation is asked at the right endpoint `d` as a left
+    derivative when `d` is left-dense. `TimeScale.Nonlinear.IsMaximalSolution` is Definition 8.19,
+    with `J ⊆ I_max` read as `J ∩ T ⊆ I_max`. `TimeScale.Nonlinear.exists_isMaximalSolution`
+    proves existence from the uniqueness hypotheses alone (local Lipschitz and regressive): the
+    maximal interval is the union of all intervals that carry a solution. The book's proof
+    extends a local solution "until it is not possible to extend it further". Openness
+    (`IsMaximalSolution.isOpen`) uses Theorem 8.16 at right-dense and left-dense points, and
+    `IsMaximalSolution.sigma_mem` and `IsMaximalSolution.rho_mem` show that the maximal
+    interval contains `σ(t)` and `ρ(t)` (the latter by regressivity, Theorem 8.18).
+
+115. **Rd-continuity hypothesis for Theorem 8.20.** Lean asks `IsLocallyRdContinuousFn`:
+    `t ↦ f(t, x(t))` is rd-continuous on every `[c, d] ∩ T` for every continuous `x`. The book
+    asks rd-continuity on `T` only. The difference is at a left-dense, right-scattered point
+    `d`. It is right-dense in `[c, d] ∩ T`, so rd-continuity there asks left continuity at `d`,
+    and without it a solution on `T` restricted to `[c, d]` need not solve the equation at `d`.
+    Continuous `f` satisfy the hypothesis (`isLocallyRdContinuousFn_of_continuousOn`). Lean also
+    asks local boundedness (`IsLocallyBoundedFn`), which the book's statement includes ("such
+    that `f` is bounded on `I_a × U_b`").
+
+116. **Corollary 8.22 and Theorem 8.24 (forward halves).**
+    `TimeScale.Nonlinear.IsMaximalSolution.forward_window`: if `‖f‖ ≤ M` on
+    `[t₀, t₀ + α] × U_b(x₀)` with `αM < b`, the maximal solution exists on `[t₀, t₀ + α]` and
+    stays in the ball (strict `αM < b` so that it stays in the open ball). No condition `αL < 1`
+    is needed. `TimeScale.Nonlinear.IsMaximalSolution.forall_ge_mem` is Theorem 8.24 for
+    `t ≥ t₀`, with `p, q` continuous (positivity is not used). The backward halves (Exercise
+    8.25 and Corollary 8.22 for `t ≤ t₀`) are not formalized. Backward, a jump
+    `x(ρ(t)) = (id + μ f)⁻¹ x(t)` given by regressivity need not stay in the ball `U_b` when `X`
+    is infinite-dimensional, so the backward half of Corollary 8.22 needs more than the stated
+    hypotheses. Exercise 8.23 is Corollary 8.22.

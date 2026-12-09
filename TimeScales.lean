@@ -119,4 +119,5 @@ public import TimeScales.Extensions.NablaIntegral
 public import TimeScales.Extensions.NablaLeibniz
 public import TimeScales.Extensions.NablaCauchy
 public import TimeScales.Extensions.Nonlinear
+public import TimeScales.Extensions.MaximalSolution
 public import TimeScales.Extensions.MeasureChain

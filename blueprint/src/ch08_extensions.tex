@@ -167,6 +167,58 @@ $x^\sigma = x + \mu f(t, x)$ (regressivity); at dense points the mean value ineq
 window of length $\delta$ with $L\delta \le 1/2$ halves the bound on $|x - y|$ repeatedly.
 \end{proof}
 
+\begin{definition}[Definition 8.19]
+\label{def:8_19}
+\lean{TimeScale.Nonlinear.IsSolutionOn, TimeScale.Nonlinear.IsMaximalSolution,
+  TimeScale.Nonlinear.IsLocallyRdContinuousFn, TimeScale.Nonlinear.IsLocallyBoundedFn}
+\uses{def:8_14}
+\leanok
+$x$ solves $x^\ddelta = f(t, x)$ on an interval $J$ if it is a solution on $[c, d] \cap \T$
+for all $c, d \in J \cap \T$. A solution $x$ on $I_{\max}$ with $x(t_0) = x_0$ is maximal if
+every solution $y$ on an interval $J \ni t_0$ with $y(t_0) = x_0$ has $J \cap \T \subseteq
+I_{\max}$ and $y = x$ on $J \cap \T$.
+\end{definition}
+
+\begin{lemma}[Gluing and restriction]
+\label{lem:8_glue}
+\lean{TimeScale.Nonlinear.IsSolution.glue, TimeScale.Nonlinear.IsSolution.restrict,
+  TimeScale.Nonlinear.IsSolutionOn.union, TimeScale.Nonlinear.eq_of_isSolutionOn}
+\uses{def:8_19, thm:8_20, thm:mvi}
+\leanok
+Solutions on $[c, m]$ and $[m, d]$ glue to a solution on $[c, d]$, and solutions on $[c, d]$
+restrict to closed subintervals. Solutions on two intervals that agree at a common point agree
+on the intersection.
+\end{lemma}
+\begin{proof}
+\leanok
+Gluing: at $m$ split the neighborhood filter; at a right-scattered $m$ use continuity from the
+left and $x^\sigma = x + \mu x^\ddelta$. Restriction: at a left-dense right endpoint the left
+derivative is $f(d, x(d))$ by the mean value inequality and left continuity of $f(t, x(t))$.
+\end{proof}
+
+\begin{theorem}[Theorem 8.20 (maximal solution), Corollary 8.22, Theorem 8.24]
+\label{thm:8_20_max}
+\lean{TimeScale.Nonlinear.exists_isMaximalSolution, TimeScale.Nonlinear.IsMaximalSolution.unique,
+  TimeScale.Nonlinear.IsMaximalSolution.isOpen, TimeScale.Nonlinear.IsMaximalSolution.sigma_mem,
+  TimeScale.Nonlinear.IsMaximalSolution.rho_mem,
+  TimeScale.Nonlinear.IsMaximalSolution.forward_window,
+  TimeScale.Nonlinear.IsMaximalSolution.forall_ge_mem}
+\uses{def:8_19, lem:8_glue, thm:8_16, thm:8_18, thm:induction}
+\leanok
+Under the hypotheses of Theorem 8.20 the IVP has exactly one maximal solution, and its
+interval is open and contains $\sigma(t)$ and $\rho(t)$ with every $t$. If $|f| \le M$ on
+$[t_0, t_0 + \alpha] \times U_b(x_0)$ with $\alpha M < b$, the maximal solution exists on
+$[t_0, t_0 + \alpha]$. If $|f(t, x)| \le p(t)|x| + q(t)$ with $p, q$ continuous, it exists on
+$[t_0, \infty) \cap \T$.
+\end{theorem}
+\begin{proof}
+\leanok
+The maximal interval is the union of all intervals carrying a solution; by uniqueness the
+solutions agree. Openness by Theorem 8.16 at dense points. Corollary 8.22 by induction, with a
+Cauchy argument at left-dense points. Theorem 8.24 applies Corollary 8.22 from a point $r$
+close to a left-dense $t$ with a window chosen from the linear growth bound.
+\end{proof}
+
 \section{Alpha derivatives (\S 8.3)}
 
 Throughout this section $\T \subseteq \R$ is an arbitrary set and $\alpha : \R \to \R$ an

@@ -1646,3 +1646,15 @@ Every line must report only [propext, Classical.choice, Quot.sound].
 #print axioms TimeScale.MeasureChain.norm_sub_le_of_ordConnected
 #print axioms TimeScale.MeasureChain.uniformCauchySeqOn_of_hasChainDerivAt
 #print axioms TimeScale.MeasureChain.hasChainDerivAt_of_tendstoUniformlyOn
+#print axioms TimeScale.Nonlinear.IsSolution.glue
+#print axioms TimeScale.Nonlinear.IsSolution.restrict
+#print axioms TimeScale.Nonlinear.IsSolutionOn.union
+#print axioms TimeScale.Nonlinear.eq_of_isSolutionOn
+#print axioms TimeScale.Nonlinear.exists_isMaximalSolution
+#print axioms TimeScale.Nonlinear.IsMaximalSolution.unique
+#print axioms TimeScale.Nonlinear.IsMaximalSolution.isOpen
+#print axioms TimeScale.Nonlinear.IsMaximalSolution.sigma_mem
+#print axioms TimeScale.Nonlinear.IsMaximalSolution.rho_mem
+#print axioms TimeScale.Nonlinear.IsMaximalSolution.forward_window
+#print axioms TimeScale.Nonlinear.IsMaximalSolution.forall_ge_mem
+#print axioms TimeScale.Nonlinear.isLocallyRdContinuousFn_of_continuousOn

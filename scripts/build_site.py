@@ -159,7 +159,7 @@ BP_MODULES = [
     (
         "TimeScales/Extensions/Nabla.lean",
         "§8.1–8.4",
-        "Measure chains, nonlinear existence and uniqueness, alpha derivatives, nabla derivative and integral via the dual time scale, mixed Leibniz rules, Cauchy functions and variation of constants",
+        "Measure chains, nonlinear existence and uniqueness, maximal solutions, alpha derivatives, nabla derivative and integral via the dual time scale, mixed Leibniz rules, Cauchy functions and variation of constants",
         "ch08_extensions",
     ),
 ]
