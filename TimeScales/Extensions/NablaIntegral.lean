@@ -233,4 +233,92 @@ theorem hIntegers_nablaIntegral_eq_sum {h : ℝ} (hh : 0 < h) (f : ℝ → E) {m
     ← sum_Ico_neg_eq_sum_Ioc (fun k : ℤ ↦ f (h * k))]
   simp
 
+/-! ### Time scales of isolated points (Theorem 8.48 (ii)) -/
+
+omit [CompleteSpace E] [SecondCountableTopology E] [MeasurableSpace E] [BorelSpace E] in
+/-- A bounded piece `T ∩ [a, b]` of a time scale whose points are all isolated is finite. -/
+theorem finite_inter_Icc_of_isolated (T : TimeScale) {a b : ℝ}
+    (hiso : ∀ t ∈ T, a ≤ t → t ≤ b → ∃ ε > 0, ∀ s ∈ T, |s - t| < ε → s = t) :
+    ((T : Set ℝ) ∩ Icc a b).Finite := by
+  by_contra hinf
+  obtain ⟨x, ⟨hxT, hxab⟩, hacc⟩ := Set.Infinite.exists_accPt_of_subset_isCompact hinf
+    (isCompact_Icc.inter_left T.isClosed) subset_rfl
+  obtain ⟨ε, hε, hball⟩ := hiso x hxT hxab.1 hxab.2
+  rw [accPt_iff_frequently] at hacc
+  obtain ⟨y, ⟨hne, hyS⟩, hyb⟩ := (hacc.and_eventually (Metric.ball_mem_nhds x hε)).exists
+  rw [Real.dist_eq] at hyb
+  exact hne (hball y hyS.1 hyb)
+
+/-- **Theorem 1.79 (ii)**, delta form of Theorem 8.48 (ii): if every point of `T ∩ [a, b]` is
+isolated, then `∫_a^b f(t) Δt = ∑_{t ∈ [a, b)} μ(t) f(t)`. -/
+theorem deltaIntegral_eq_finsum_of_isolated (T : TimeScale) {f : ℝ → E}
+    (hf : T.IsRdContinuous f) {a b : ℝ} (ha : a ∈ T) (hb : b ∈ T) (hab : a ≤ b)
+    (hiso : ∀ t ∈ T, a ≤ t → t ≤ b → ∃ ε > 0, ∀ s ∈ T, |s - t| < ε → s = t) :
+    T.deltaIntegral f a b = ∑ᶠ t ∈ (T : Set ℝ) ∩ Ico a b, T.μ t • f t := by
+  have hfin := T.finite_inter_Icc_of_isolated hiso
+  suffices key : ∀ n : ℕ, ∀ c ∈ T, a ≤ c → c ≤ b → ((T : Set ℝ) ∩ Ico c b).ncard = n →
+      T.deltaIntegral f c b = ∑ᶠ t ∈ (T : Set ℝ) ∩ Ico c b, T.μ t • f t from
+    key _ a ha le_rfl hab rfl
+  intro n
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+  intro c hc hac hcb hn
+  rcases hcb.eq_or_lt with rfl | hcb'
+  · simp
+  have hrs : T.IsRightScattered c := by
+    rcases T.sigma_eq_self_or_isRightScattered hc with hσ | hrs
+    · exfalso
+      obtain ⟨ε, hε, hball⟩ := hiso c hc hac hcb
+      obtain ⟨s, hs, hcs, hsε⟩ := (T.isRightDense_iff hc).mp ⟨hc, hσ, b, hb, hcb'⟩ ε hε
+      have := hball s hs (by rw [abs_of_pos (sub_pos.2 hcs)]; linarith)
+      linarith
+    · exact hrs
+  have hσT := T.sigma_mem hc
+  have hset : (T : Set ℝ) ∩ Ico c b = insert c ((T : Set ℝ) ∩ Ico (T.σ c) b) := by
+    ext t
+    simp only [mem_inter_iff, mem_Ico, mem_insert_iff]
+    constructor
+    · rintro ⟨htT, hct, htb⟩
+      rcases hct.eq_or_lt with rfl | hct'
+      · left; rfl
+      · right; exact ⟨htT, not_lt.mp fun h ↦ T.not_mem_of_lt_of_lt_sigma hct' h htT, htb⟩
+    · rintro (rfl | ⟨htT, hσt, htb⟩)
+      · exact ⟨hc, le_rfl, hcb'⟩
+      · exact ⟨htT, hrs.lt_sigma.le.trans hσt, htb⟩
+  have hnot : c ∉ (T : Set ℝ) ∩ Ico (T.σ c) b := fun h ↦ (not_le.mpr hrs.lt_sigma) h.2.1
+  have hfin' : ((T : Set ℝ) ∩ Ico (T.σ c) b).Finite := hfin.subset fun t ht ↦
+    ⟨ht.1, hac.trans (hrs.lt_sigma.le.trans ht.2.1), ht.2.2.le⟩
+  have hcard : ((T : Set ℝ) ∩ Ico (T.σ c) b).ncard < n := by
+    rw [← hn, hset, Set.ncard_insert_of_notMem hnot hfin']; omega
+  rw [← T.deltaIntegral_add_adjacent hf hc hσT hb, T.deltaIntegral_sigma f hc,
+    ih _ hcard _ hσT (hac.trans hrs.lt_sigma.le) (T.sigma_le_of_lt hb hcb') rfl, hset,
+    finsum_mem_insert _ hnot hfin']
+
+/-- **Theorem 8.48 (ii)**: if every point of `T ∩ [a, b]` is isolated and `f` is ld-continuous,
+then `∫_a^b f(t) ∇t = ∑_{t ∈ (a, b]} ν(t) f(t)`. -/
+theorem nablaIntegral_eq_finsum_of_isolated (hf : T.IsLdContinuous f) {a b : ℝ} (ha : a ∈ T)
+    (hb : b ∈ T) (hab : a ≤ b)
+    (hiso : ∀ t ∈ T, a ≤ t → t ≤ b → ∃ ε > 0, ∀ s ∈ T, |s - t| < ε → s = t) :
+    T.nablaIntegral f a b = ∑ᶠ t ∈ (T : Set ℝ) ∩ Ioc a b, T.ν t • f t := by
+  have hiso' : ∀ x ∈ T.dual, -b ≤ x → x ≤ -a → ∃ ε > 0, ∀ s ∈ T.dual, |s - x| < ε → s = x := by
+    intro x hx hbx hxa
+    obtain ⟨ε, hε, hball⟩ := hiso (-x) ((mem_dual T).mp hx) (by linarith) (by linarith)
+    refine ⟨ε, hε, fun s hs hsx ↦ ?_⟩
+    have := hball (-s) ((mem_dual T).mp hs) (by rw [← abs_neg]; convert hsx using 2; ring)
+    linarith
+  rw [nablaIntegral, T.dual.deltaIntegral_eq_finsum_of_isolated hf.dual (by simpa using hb)
+    (by simpa using ha) (by linarith) hiso']
+  have himg : (T.dual : Set ℝ) ∩ Ico (-b) (-a) = (fun t ↦ -t) '' ((T : Set ℝ) ∩ Ioc a b) := by
+    ext x
+    simp only [mem_inter_iff, mem_Ico, mem_image, mem_Ioc, SetLike.mem_coe]
+    constructor
+    · rintro ⟨hx, hbx, hxa⟩
+      exact ⟨-x, ⟨(mem_dual T).mp hx, by linarith, by linarith⟩, neg_neg x⟩
+    · rintro ⟨t, ⟨ht, hat, htb⟩, rfl⟩
+      exact ⟨(mem_dual T).mpr (by simpa using ht), by linarith, by linarith⟩
+  rw [himg, finsum_mem_image neg_injective.injOn]
+  refine finsum_mem_congr rfl fun t _ ↦ ?_
+  rw [mu_dual]
+  simp
+
 end TimeScale
