@@ -46,6 +46,24 @@ As for Theorem 1.16, with $\sigma(t) - s$ replaced by $\nu(\sigma(t), s)$ and th
 property in place of $(\sigma(t) - t) + (t - s) = \sigma(t) - s$.
 \end{proof}
 
+\begin{theorem}[Example 8.8]
+\label{thm:8_8}
+\lean{TimeScale.Pospisil.example_8_8, TimeScale.Pospisil.timeScale,
+  TimeScale.Pospisil.lexLE_iff, TimeScale.Pospisil.nu_eq, TimeScale.Pospisil.sigma_embed,
+  TimeScale.Pospisil.mu_embed}
+\uses{thm:8_7}
+\leanok
+For $a_k$ increasing and unbounded and $d_k > 0$, the lexicographically ordered set
+$\{(k, \tau) : a_k \le \tau \le a_{k+1}\}$ with $\nu((k, \xi), (l, \eta)) = \xi - \eta +
+\sum_{i = l+1}^k d_i$ is a measure chain, with $\sigma(k, a_{k+1}) = (k + 1, a_{k+1})$ and
+$\mu(k, a_{k+1}) = d_{k+1}$.
+\end{theorem}
+\begin{proof}
+\leanok
+$(k, \tau) \mapsto \tau + d_1 + \dots + d_k$ is an order isomorphism onto a time scale that turns
+$\nu$ into $r - s$; apply Example 8.7.
+\end{proof}
+
 \begin{theorem}[Theorem 8.9]
 \label{thm:8_9}
 \lean{TimeScale.MeasureChain.HasChainDerivAt.add, TimeScale.MeasureChain.HasChainDerivAt.const_smul,

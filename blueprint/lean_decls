@@ -1394,3 +1394,9 @@ TimeScale.Nonlinear.IsMaximalSolution.forall_ge_mem
 TimeScale.Nonlinear.IsMaximalSolution.backward_window
 TimeScale.Nonlinear.IsMaximalSolution.forall_le_mem
 TimeScale.Nonlinear.IsMaximalSolution.forall_mem
+TimeScale.Pospisil.example_8_8
+TimeScale.Pospisil.timeScale
+TimeScale.Pospisil.lexLE_iff
+TimeScale.Pospisil.nu_eq
+TimeScale.Pospisil.sigma_embed
+TimeScale.Pospisil.mu_embed

@@ -121,3 +121,4 @@ public import TimeScales.Extensions.NablaCauchy
 public import TimeScales.Extensions.Nonlinear
 public import TimeScales.Extensions.MaximalSolution
 public import TimeScales.Extensions.MeasureChain
+public import TimeScales.Extensions.Pospisil

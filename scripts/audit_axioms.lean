@@ -1663,3 +1663,8 @@ Every line must report only [propext, Classical.choice, Quot.sound].
 #print axioms TimeScale.Nonlinear.IsMaximalSolution.forall_mem
 #print axioms TimeScale.Nonlinear.hasDeltaDerivAt_left_endpoint
 #print axioms TimeScale.Nonlinear.hasDeltaDerivAt_right_endpoint
+#print axioms TimeScale.Pospisil.example_8_8
+#print axioms TimeScale.Pospisil.lexLE_iff
+#print axioms TimeScale.Pospisil.nu_eq
+#print axioms TimeScale.Pospisil.sigma_embed
+#print axioms TimeScale.Pospisil.mu_embed

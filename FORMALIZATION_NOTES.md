@@ -1472,10 +1472,8 @@ Lean sources: `TimeScales/Extensions/`.
     Theorem 8.12 is `uniformCauchySeqOn_of_hasChainDerivAt` (part (i), as uniform Cauchy
     convergence on `[c, d]`) and `hasChainDerivAt_of_tendstoUniformlyOn` (part (ii), on an
     order-connected set `U` at points `t` with `U ∈ 𝓝 t` and `σ(t) ∈ U`), again for differentiable
-    rather than pre-differentiable functions. Not formalized: Example 8.8 (Pospíšil's
-    lexicographic chain, which needs an order topology on the lexicographic sum),
-    Exercise 8.10, and Theorem 8.13 (antiderivatives of regulated functions, which needs
-    pre-differentiability).
+    rather than pre-differentiable functions. Not formalized: Exercise 8.10 and Theorem 8.13
+    (antiderivatives of regulated functions, which needs pre-differentiability).
 
 111. **Theorem 8.16** (`TimeScale.Nonlinear.exists_unique_solution`). Lean states it for a time
     scale `S` with `|t - t₀| ≤ α` on `S`. In applications `S` is `T ∩ [c, d]`
@@ -1536,3 +1534,12 @@ Lean sources: `TimeScales/Extensions/`.
     (Exercise 8.25), for `p, q` continuous (positivity is not used). Backward, near a
     right-dense point the graininess is small, so the linear growth bound keeps the backward
     jumps in the ball and `backward_window` applies. Exercise 8.23 is Corollary 8.22.
+
+117. **Example 8.8 (Pospíšil's chain).** `TimeScale.Pospisil.example_8_8`. Lean does not build
+    an order topology on the lexicographic chain directly. It shows that
+    `(k, τ) ↦ τ + D_k`, `D_k = d_1 + ⋯ + d_k`, is an order isomorphism from the lexicographic
+    chain onto the time scale `⋃ₖ [a_k + D_k, a_{k+1} + D_k]` that turns the book's `ν` into
+    `ν(r, s) = r - s`. The chain is therefore the measure chain of that time scale (Example 8.7),
+    and `σ` and `μ` follow (`sigma_embed`, `mu_embed`). Lean asks `a_k → ∞`, so that the image is
+    closed. If `a_k` converges, the image misses its supremum and the lexicographic chain is
+    still conditionally complete, but it is no longer a time scale.
