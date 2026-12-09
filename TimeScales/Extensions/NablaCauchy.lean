@@ -248,6 +248,73 @@ theorem example_8_54 :
   · have := hd 0
     simpa using this
 
+private theorem sum_Ico_zero_eq_sum_range (g : ℤ → ℝ) (n : ℕ) :
+    ∑ k ∈ Finset.Ico (0 : ℤ) n, g k = ∑ i ∈ Finset.range n, g (i : ℤ) := by
+  refine Finset.sum_nbij' (fun k : ℤ ↦ k.toNat) (fun i : ℕ ↦ (i : ℤ)) ?_ ?_ ?_ ?_ ?_
+  · intro k hk; simp only [Finset.mem_Ico, Finset.mem_range] at hk ⊢; omega
+  · intro i hi; simp only [Finset.mem_Ico, Finset.mem_range] at hi ⊢; omega
+  · intro k hk; simp only [Finset.mem_Ico] at hk; omega
+  · intro i _; simp
+  · intro k hk; simp only [Finset.mem_Ico] at hk; congr 1; omega
+
+private theorem nablaIntegral_id_integers (i : ℕ) :
+    integers.nablaIntegral id 0 (i : ℝ) = (i : ℝ) * (i + 1) / 2 := by
+  have := integers_nablaIntegral_eq_sum (id : ℝ → ℝ) (m := 0) (n := i) (by positivity)
+  push_cast at this
+  rw [this, sum_Ioc_zero_eq_sum_range]
+  clear this
+  induction i with
+  | zero => simp
+  | succ i ih => rw [Finset.sum_range_succ, ih]; push_cast; simp only [id]; ring
+
+private theorem sum_range_half (n : ℕ) :
+    ∑ i ∈ Finset.range n, (i : ℝ) * (i + 1) / 2 = ((n : ℝ) + 1) * n * (n - 1) / 6 := by
+  induction n with
+  | zero => simp
+  | succ n ih => rw [Finset.sum_range_succ, ih]; push_cast; ring
+
+/-- **Exercise 8.55**: integrating `(x^Δ)^∇ = t` first with the nabla integral and then with the
+delta integral solves the initial value problem of Example 8.54: every solution with
+`x(0) = x^Δ(0) = 0` satisfies `x(t) = ∫_0^t (∫_0^s τ ∇τ) Δs = (t + 1) t (t - 1) / 3!` for
+`t ∈ ℕ`. -/
+theorem exercise_8_55 {x : ℝ → ℝ} (hx : IsSolution integers (fun _ ↦ 1) 0 id x) (hx0 : x 0 = 0)
+    (hxΔ0 : integers.deltaDeriv x 0 = 0) (n : ℕ) :
+    x n = integers.deltaIntegral (fun s ↦ integers.nablaIntegral id 0 s) 0 n ∧
+      x n = ((n : ℝ) + 1) * n * (n - 1) / 6 := by
+  have hmem : ∀ k : ℤ, (k : ℝ) ∈ integers := fun k ↦ intCast_mem_integers k
+  have hmem0 : (0 : ℝ) ∈ integers := by simpa using hmem 0
+  have hF : ∀ t ∈ integers.kappaSub,
+      integers.HasNablaDerivAt (integers.deltaDeriv x) (id t) t := by
+    intro t ht
+    have h := hx.2 t ⟨by rw [kappa_integers]; exact integers.kappaSub_subset ht, ht⟩
+    simpa using h
+  have hd : ∀ k : ℤ, integers.deltaDeriv x k = integers.nablaIntegral id 0 k := by
+    intro k
+    rw [nablaIntegral_eq_sub_of_hasNablaDerivAt (IsLdContinuous.of_continuous continuous_id) hF
+      hmem0 (hmem k), hxΔ0, sub_zero]
+  have hrd : integers.IsRdContinuous (integers.deltaDeriv x) :=
+    IsRdContinuous.of_continuousOn fun t ht ↦ by
+      obtain ⟨k, rfl⟩ := ht; exact continuousWithinAt_integers _ k
+  have hX : ∀ t ∈ integers.kappa, integers.HasDeltaDerivAt x (integers.deltaDeriv x t) t :=
+    fun t ht ↦ (hx.1 t ht).hasDeltaDerivAt
+  have h1 : x n = integers.deltaIntegral (integers.deltaDeriv x) 0 n := by
+    rw [integers.deltaIntegral_eq_sub_of_hasDeltaDerivAt hrd hX hmem0 (by exact_mod_cast hmem n),
+      hx0, sub_zero]
+  have e2 := integers_deltaIntegral_eq_sum (fun s ↦ integers.nablaIntegral id 0 s) (m := 0)
+    (n := n) (by positivity)
+  push_cast at e2
+  have h2 : integers.deltaIntegral (integers.deltaDeriv x) 0 n =
+      integers.deltaIntegral (fun s ↦ integers.nablaIntegral id 0 s) 0 n := by
+    have e1 := integers_deltaIntegral_eq_sum (integers.deltaDeriv x) (m := 0) (n := n)
+      (by positivity)
+    push_cast at e1
+    rw [e1, e2]
+    exact Finset.sum_congr rfl fun k _ ↦ hd k
+  refine ⟨h1.trans h2, ?_⟩
+  rw [h1, h2, e2, sum_Ico_zero_eq_sum_range (fun k : ℤ ↦ integers.nablaIntegral id 0 (k : ℝ))]
+  simp only [Int.cast_natCast, nablaIntegral_id_integers]
+  exact sum_range_half n
+
 end Nabla
 
 end TimeScale

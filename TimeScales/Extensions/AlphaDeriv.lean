@@ -511,4 +511,24 @@ theorem example_8_36 {t : ℝ} (ht : 1 ≤ t) :
   convert this using 1
   ext s; simp [one_div]
 
+/-! ### Exercise 8.28 -/
+
+/-- **Exercise 8.28**: on `T = ℝ`, the jump `α(t) = t` gives the ordinary derivative, while
+`α(t) = t + 1` gives the forward difference `f(t + 1) - f(t)` for continuous `f`; mixing both
+gives differential-difference operators. -/
+theorem exercise_8_28 {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {f : ℝ → E} {f' : E}
+    {t : ℝ} :
+    (HasAlphaDerivAt univ id f f' t ↔ HasDerivAt f f' t) ∧
+      (ContinuousAt f t → HasAlphaDerivAt univ (· + 1) f (f (t + 1) - f t) t) := by
+  refine ⟨?_, fun hf ↦ ?_⟩
+  · have e1 : ∀ s, f t - f s - (t - s) • f' = -(f s - f t - (s - t) • f') := fun s ↦ by
+      rw [show t - s = -(s - t) by ring, neg_smul]; abel
+    have e2 : ∀ s : ℝ, t - s = -(s - t) := fun s ↦ by ring
+    rw [hasAlphaDerivAt_iff_isLittleO, hasDerivAt_iff_isLittleO, nhdsWithin_univ]
+    simp only [id]
+    simp_rw [e1, e2, isLittleO_neg_left, isLittleO_neg_right]
+  · have := hasAlphaDerivAt_of_ne (T := univ) (α := (· + 1)) (t := t) (by simp)
+      hf.continuousWithinAt
+    simpa using this
+
 end TimeScale.Alpha
