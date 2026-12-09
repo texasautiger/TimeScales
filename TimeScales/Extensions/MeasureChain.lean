@@ -544,6 +544,108 @@ theorem norm_sub_le_of_hasChainDerivAt {a b : 𝕋} {M : ℝ} (hab : a ≤ b)
         exact (div_le_one (by linarith)).mpr (by linarith)
     _ = M * nu b a + ε := by ring
 
+/-- **Corollary 8.11** on an order-connected set: if `G` is differentiable on `U` with
+`‖G^Δ‖ ≤ C`, then `‖G(x) - G(y)‖ ≤ C |ν(x, y)|` for `x, y ∈ U`. -/
+theorem norm_sub_le_of_ordConnected {U : Set 𝕋} (hU : U.OrdConnected) {G G' : 𝕋 → X}
+    (hG : ∀ r ∈ U, HasChainDerivAt G (G' r) r) {C : ℝ} (hC : ∀ r ∈ U, ‖G' r‖ ≤ C) {x y : 𝕋}
+    (hx : x ∈ U) (hy : y ∈ U) : ‖G x - G y‖ ≤ C * |nu x y| := by
+  have aux : ∀ a b, a ∈ U → b ∈ U → a ≤ b → ‖G b - G a‖ ≤ C * nu b a := fun a b ha hb hab ↦
+    norm_sub_le_of_hasChainDerivAt hab
+      (fun t hat htb ↦ ⟨_, hG t (hU.out ha hb ⟨hat, htb.le⟩), hC t (hU.out ha hb ⟨hat, htb.le⟩)⟩)
+      (hG b hb).continuousAt
+  rcases le_total x y with hxy | hyx
+  · rw [norm_sub_rev, nu_swap, abs_neg, abs_of_nonneg (nu_nonneg_of_le hxy)]
+    exact aux x y hx hy hxy
+  · rw [abs_of_nonneg (nu_nonneg_of_le hyx)]
+    exact aux y x hy hx hyx
+
+/-- **Theorem 8.12 (i)**: if the derivatives `F_n^Δ` are uniformly Cauchy on a compact interval
+`[c, d]` and `F_n(t₀)` converges for some `t₀ ∈ [c, d]`, then `F_n` is uniformly Cauchy on
+`[c, d]`. -/
+theorem uniformCauchySeqOn_of_hasChainDerivAt {F F' : ℕ → 𝕋 → X} {c d t₀ : 𝕋}
+    (ht₀ : t₀ ∈ Icc c d) (hF : ∀ n, ∀ r ∈ Icc c d, HasChainDerivAt (F n) (F' n r) r)
+    (hF' : UniformCauchySeqOn F' atTop (Icc c d)) (h0 : CauchySeq fun n ↦ F n t₀) :
+    UniformCauchySeqOn F atTop (Icc c d) := by
+  rw [Metric.uniformCauchySeqOn_iff]
+  intro ε hε
+  have hcd : c ≤ d := ht₀.1.trans ht₀.2
+  have hνcd : 0 ≤ nu d c := nu_nonneg_of_le hcd
+  set W := nu d c + 1
+  have hW : 0 < W := by positivity
+  obtain ⟨N₁, hN₁⟩ := (Metric.uniformCauchySeqOn_iff.mp hF') (ε / 2 / W) (by positivity)
+  obtain ⟨N₂, hN₂⟩ := Metric.cauchySeq_iff.mp h0 (ε / 2) (half_pos hε)
+  refine ⟨max N₁ N₂, fun m hm n hn r hr ↦ ?_⟩
+  have hb : ‖(F m - F n) r - (F m - F n) t₀‖ ≤ ε / 2 / W * |nu r t₀| :=
+    norm_sub_le_of_ordConnected ordConnected_Icc (G' := F' m - F' n)
+      (fun r hr ↦ (hF m r hr).sub (hF n r hr))
+      (fun r hr ↦ by
+        simpa [dist_eq_norm] using (hN₁ m (le_of_max_le_left hm) n (le_of_max_le_left hn)
+          r hr).le) hr ht₀
+  have hν : |nu r t₀| ≤ nu d c := by
+    rcases le_total r t₀ with h | h
+    · rw [nu_swap, abs_neg, abs_of_nonneg (nu_nonneg_of_le h)]
+      have := nu_nonneg_of_le ht₀.2; have := nu_nonneg_of_le hr.1
+      linarith [cocycle d t₀ r, cocycle d r c]
+    · rw [abs_of_nonneg (nu_nonneg_of_le h)]
+      have := nu_nonneg_of_le hr.2; have := nu_nonneg_of_le ht₀.1
+      linarith [cocycle d r c, cocycle r t₀ c]
+  have h1 : ε / 2 / W * |nu r t₀| < ε / 2 := by
+    calc ε / 2 / W * |nu r t₀| ≤ ε / 2 / W * nu d c := by gcongr
+      _ < ε / 2 / W * W := by gcongr; linarith
+      _ = ε / 2 := by field_simp
+  have h2 : dist (F m t₀) (F n t₀) < ε / 2 := hN₂ m (le_of_max_le_right hm) n
+    (le_of_max_le_right hn)
+  rw [dist_eq_norm] at h2 ⊢
+  have hid : F m r - F n r = ((F m - F n) r - (F m - F n) t₀) + (F m t₀ - F n t₀) := by
+    simp only [Pi.sub_apply]; abel
+  rw [hid]
+  calc _ ≤ ‖(F m - F n) r - (F m - F n) t₀‖ + ‖F m t₀ - F n t₀‖ := norm_add_le _ _
+    _ < ε / 2 + ε / 2 := add_lt_add_of_le_of_lt (hb.trans h1.le) h2
+    _ = ε := add_halves ε
+
+/-- **Theorem 8.12 (ii)**: if `F_n → G` pointwise on an order-connected set `U` and the
+derivatives `F_n^Δ` converge uniformly on `U` to `G'`, then `G^Δ(t) = G'(t)` at every `t` with
+`U ∈ 𝓝 t` and `σ(t) ∈ U`. -/
+theorem hasChainDerivAt_of_tendstoUniformlyOn {U : Set 𝕋} (hU : U.OrdConnected)
+    {F F' : ℕ → 𝕋 → X} {G G' : 𝕋 → X} (hF : ∀ n, ∀ r ∈ U, HasChainDerivAt (F n) (F' n r) r)
+    (hF' : TendstoUniformlyOn F' G' atTop U)
+    (hFG : ∀ r ∈ U, Tendsto (fun n ↦ F n r) atTop (𝓝 (G r))) {t : 𝕋} (ht : U ∈ 𝓝 t)
+    (hσ : sigma t ∈ U) : HasChainDerivAt G (G' t) t := by
+  intro ε hε
+  set δ := ε / 4 with hδ
+  have hδpos : 0 < δ := by positivity
+  obtain ⟨N, hN⟩ := eventually_atTop.mp (Metric.tendstoUniformlyOn_iff.mp hF' δ hδpos)
+  have htU : t ∈ U := mem_of_mem_nhds ht
+  have hd : ∀ m ≥ N, ∀ r ∈ U, ‖F' m r - F' N r‖ ≤ 2 * δ := fun m hm r hr ↦ by
+    have h1 := hN m hm r hr; have h2 := hN N le_rfl r hr
+    rw [dist_eq_norm] at h1 h2
+    calc ‖F' m r - F' N r‖ = ‖(G' r - F' N r) - (G' r - F' m r)‖ := by congr 1; abel
+      _ ≤ ‖G' r - F' N r‖ + ‖G' r - F' m r‖ := norm_sub_le _ _
+      _ ≤ 2 * δ := by linarith
+  filter_upwards [ht, hF N t htU δ hδpos] with s hs hsN
+  set ν := nu (sigma t) s
+  have hm : ∀ m ≥ N, ‖(F m (sigma t) - F N (sigma t)) - (F m s - F N s)‖ ≤ 2 * δ * |ν| :=
+    fun m hm' ↦ by
+      simpa using norm_sub_le_of_ordConnected hU (G' := F' m - F' N)
+        (fun r hr ↦ (hF m r hr).sub (hF N r hr)) (fun r hr ↦ hd m hm' r hr) hσ hs
+  have hlim : ‖(G (sigma t) - F N (sigma t)) - (G s - F N s)‖ ≤ 2 * δ * |ν| := by
+    refine le_of_tendsto (f := fun m ↦ ‖(F m (sigma t) - F N (sigma t)) - (F m s - F N s)‖)
+      ?_ (eventually_atTop.mpr ⟨N, hm⟩)
+    exact ((((hFG _ hσ).sub tendsto_const_nhds).sub
+      ((hFG _ hs).sub tendsto_const_nhds))).norm
+  have h3 : ‖F' N t - G' t‖ ≤ δ := by
+    have := hN N le_rfl t htU; rw [dist_eq_norm, norm_sub_rev] at this; exact this.le
+  have hid : G (sigma t) - G s - ν • G' t = ((G (sigma t) - F N (sigma t)) - (G s - F N s)) +
+      (F N (sigma t) - F N s - ν • F' N t) + ν • (F' N t - G' t) := by
+    rw [smul_sub]; abel
+  rw [hid]
+  calc _ ≤ ‖(G (sigma t) - F N (sigma t)) - (G s - F N s)‖ +
+        ‖F N (sigma t) - F N s - ν • F' N t‖ + ‖ν • (F' N t - G' t)‖ := norm_add₃_le
+    _ ≤ 2 * δ * |ν| + δ * |ν| + |ν| * δ := by
+        rw [norm_smul, Real.norm_eq_abs]
+        gcongr
+    _ = ε * |ν| := by rw [hδ]; ring
+
 /-! ### Example 8.7 -/
 
 /-- **Example 8.7** (for `T = ℝ`): `ℝ` with `ν(r, s) = r - s` is a measure chain. -/
