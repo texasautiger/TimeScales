@@ -152,8 +152,8 @@ BP_MODULES = [
     ),
     (
         "TimeScales/Extensions/Nabla.lean",
-        "§8.3–8.4",
-        "Alpha derivatives, nabla derivative and integral via the dual time scale, mixed Leibniz rules, Cauchy functions and variation of constants",
+        "§8.1–8.4",
+        "Measure chains, nonlinear existence and uniqueness, alpha derivatives, nabla derivative and integral via the dual time scale, mixed Leibniz rules, Cauchy functions and variation of constants",
         "ch08_extensions",
     ),
 ]
@@ -355,7 +355,7 @@ def build_index(
   <h1>Time Scales Calculus, Verified from First Principles</h1>
   <p class="lead">
     The <strong>Archive of Formalized Time Scales (AFTS)</strong> pairs a canonical, versioned Lean 4
-    formalization of Bohner &amp; Peterson's <em>Dynamic Equations on Time Scales</em> (Chapters 1–5 and 7)
+    formalization of Bohner &amp; Peterson's <em>Dynamic Equations on Time Scales</em> (Chapters 1–5, 7 and 8)
     with a community overlay archive of machine-verified research papers, interactive dependency blueprints,
     and zero-install browser sandboxes.
   </p>
@@ -397,7 +397,7 @@ def build_index(
   <article class="card">
     <h3>Two-Tier Ecosystem Built for Researchers</h3>
     <p>
-      <strong>Tier 1 (<code>timescales-lean/TimeScales</code>)</strong> packages Chapters 1–5 and 7 of Bohner &amp; Peterson
+      <strong>Tier 1 (<code>timescales-lean/TimeScales</code>)</strong> packages Chapters 1–5, 7 and 8 of Bohner &amp; Peterson
       as a clean Lake dependency. <strong>Tier 2</strong> lets individual research papers live in their own
       author-owned repositories importing <code>TimeScales</code>, with interactive <code>leanblueprint</code>
       dependency graphs and automated CI verification — with zero copyright transfer and zero journal embargo.
@@ -407,7 +407,7 @@ def build_index(
 
 {featured_note}
 
-<h2 id="bp-table-heading">Bohner &amp; Peterson Cross-Reference (Chapters 1–5 and 7)</h2>
+<h2 id="bp-table-heading">Bohner &amp; Peterson Cross-Reference (Chapters 1–5, 7 and 8)</h2>
 <p class="lead">
   Every definition and theorem below is compiled with 0 <code>sorry</code>s and audited against
   <code>[propext, Classical.choice, Quot.sound]</code>. Open Chapter 6–8 targets appear as unproved

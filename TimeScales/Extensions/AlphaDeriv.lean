@@ -121,7 +121,8 @@ theorem example_8_27 :
   have hnacc : ∀ c : ℝ, (c = 3 ∨ c = -1) → ¬ AccPt c (𝓟 (T : Set ℝ)) := by
     intro c hc hacc
     rw [accPt_iff_nhds] at hacc
-    obtain ⟨x, ⟨hxU, hxT⟩, hxne⟩ := hacc (Metric.ball c (1 / 2)) (Metric.ball_mem_nhds _ (by norm_num))
+    obtain ⟨x, ⟨hxU, hxT⟩, hxne⟩ :=
+      hacc (Metric.ball c (1 / 2)) (Metric.ball_mem_nhds _ (by norm_num))
     exact hxne (hiso c hc x hxT (by simpa [Real.dist_eq] using hxU))
   have h3 : (3 : ℝ) ∈ T := by rw [hmem]; simp
   have hm1 : (-1 : ℝ) ∈ T := by rw [hmem]; simp

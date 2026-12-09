@@ -444,7 +444,8 @@ instance instOrderTopology : OrderTopology T := by
         have hAne : A.Nonempty := hex
         have hAbdd : BddAbove A := ⟨b, by
           intro c hc; exact not_lt.mp fun hbc ↦ (h c hc.1 hbc).not_gt hc.2⟩
-        have hpT : sSup A ∈ T := closure_minimal (show A ⊆ (T : Set ℝ) from fun _ hc ↦ hc.1) T.isClosed
+        have hpT : sSup A ∈ T := closure_minimal
+          (show A ⊆ (T : Set ℝ) from fun _ hc ↦ hc.1) T.isClosed
           (csSup_mem_closure hAne hAbdd)
         have hpb : sSup A ≤ b := csSup_le hAne fun c hc ↦
           not_lt.mp fun hbc ↦ (h c hc.1 hbc).not_gt hc.2
@@ -464,7 +465,8 @@ instance instOrderTopology : OrderTopology T := by
         have hAne : A.Nonempty := hex
         have hAbdd : BddBelow A := ⟨b, by
           intro c hc; exact not_lt.mp fun hcb ↦ (h c hc.1 hc.2).not_gt hcb⟩
-        have hqT : sInf A ∈ T := closure_minimal (show A ⊆ (T : Set ℝ) from fun _ hc ↦ hc.1) T.isClosed
+        have hqT : sInf A ∈ T := closure_minimal
+          (show A ⊆ (T : Set ℝ) from fun _ hc ↦ hc.1) T.isClosed
           (csInf_mem_closure hAne hAbdd)
         have hqb : b ≤ sInf A := le_csInf hAne fun c hc ↦
           not_lt.mp fun hcb ↦ (h c hc.1 hc.2).not_gt hcb

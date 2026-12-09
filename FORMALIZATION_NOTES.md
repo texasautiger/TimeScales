@@ -1244,3 +1244,53 @@ Lean sources: `TimeScales/Extensions/`.
 
 106. **Not formalized in §8.3–8.4.** Exercises 8.28, 8.38, 8.55 and 8.56; Theorem 8.48 (ii)
     (the nabla integral when all points are isolated), mirroring the delta case.
+
+107. **Measure chains (Axioms 8.1–8.3).** `TimeScale.MeasureChain` is a class on a conditionally
+    complete linear order `𝕋` carrying its order topology, which is the topology behind
+    "neighborhood" in Definition 8.4 and "continuous" in Axiom 8.3 (iii). The jump operators are
+    `TimeScale.MeasureChain.sigma` and `TimeScale.MeasureChain.rho`, and `𝕋^κ`
+    (`TimeScale.MeasureChain.kappa`) removes a maximum that is not left-dense, as in the
+    repository's `TimeScale.kappa`. With the book's reading (remove `(ρ(max), max]`), a one-point
+    chain would have `𝕋^κ = 𝕋`, and Theorem 8.5 (i) would fail there.
+
+108. **Example 8.7.** Lean proves that every time scale is a measure chain: the subtype is
+    conditionally complete because `T` is closed
+    (`TimeScale.MeasureChain.instConditionallyCompleteLinearOrder`), and its subspace topology is
+    its order topology (`TimeScale.MeasureChain.instOrderTopology`). It also proves that the jump
+    operator and the derivative agree with those of Chapter 1
+    (`TimeScale.MeasureChain.coe_sigma_timeScale`,
+    `TimeScale.MeasureChain.hasChainDerivAt_timeScale_iff`).
+
+109. **Theorem 8.9.** The product rule is stated for functions with values in a normed
+    `ℝ`-algebra, and the quotient rule for a normed field, instead of a general continuous
+    bilinear map and "algebraically invertible" `g`.
+
+110. **Not formalized in §8.1.** Example 8.8 (Pospíšil's lexicographic chain) and the
+    pre-differentiability results Exercise 8.10, Corollary 8.11, and Theorems 8.12 and 8.13.
+    Their time-scale versions are in Chapter 1.
+
+111. **Theorem 8.16** (`TimeScale.Nonlinear.exists_unique_solution`). Lean states it for a time
+    scale `S` with `|t - t₀| ≤ α` on `S`. In applications `S` is `T ∩ [c, d]`
+    (`TimeScale.restrictIcc`) for points `c ≤ t₀ ≤ d` of `T`. The hypotheses are asked on
+    `S × U_b`, and the book's `α = min{a, b/M, (1 - c)/L}` becomes the strict conditions
+    `αM < b` and `αL < 1`. With equality, the closed interval `[t₀ - α, t₀ + α]` can leave
+    `I_a`, and the iterates can reach the boundary of the open ball `U_b`, where `f` is not
+    assumed to be defined. Uniqueness is among solutions with values in `U_b`, as in the
+    book's fixed-point argument. Banach spaces are assumed separable (`SecondCountableTopology`)
+    because the Δ-integral of Chapter 1 is a Bochner integral. The last claim of Theorem 8.16
+    (for right-scattered `t₀` the solution extends to `σ(t₀)`) is the identity
+    `x(σ(t₀)) = x₀ + μ(t₀) f(t₀, x₀)` (`TimeScale.HasDeltaDerivAt.apply_sigma`) and is not stated
+    separately.
+
+112. **Theorem 8.18** is formalized as the statement that regressivity at `ρ(t₀)` determines a
+    solution's value there (`TimeScale.Nonlinear.eq_of_hasDeltaDerivAt_of_isRegressiveFnAt`,
+    `TimeScale.Nonlinear.existsUnique_backward`).
+
+113. **Theorem 8.20.** Lean proves the uniqueness part: two solutions on a time scale that agree
+    at one point agree everywhere, forward under the local Lipschitz condition and backward also
+    under regressivity (`TimeScale.Nonlinear.eqOn_of_isSolution`; the backward half is Exercise
+    8.21). A solution on an interval `J` is a solution on the time scale `J ∩ T`, so this covers
+    solutions on intervals. The proof uses the induction principle and the mean value
+    inequality, so it needs no rd-continuity. The existence of a maximal solution with an open
+    maximal interval (Definition 8.19), Corollary 8.22, Theorem 8.24, and Exercises 8.23 and 8.25
+    are not formalized.

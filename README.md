@@ -2,7 +2,7 @@
 
 A canonical, versioned Lean 4 / Mathlib formalization of Martin Bohner and Allan Peterson's
 *Dynamic Equations on Time Scales: An Introduction with Applications* (Birkhäuser, 2001),
-covering **Chapters 1–5 and 7** (plus Gronwall's inequality) with zero `sorry`s and standard axioms
+covering **Chapters 1–5, 7 and 8** (plus Gronwall's inequality) with zero `sorry`s and standard axioms
 only — paired with the **Archive of Formalized Time Scales (AFTS)** community portal.
 
 - **Web Portal:** `https://timescales.org/`
@@ -13,7 +13,7 @@ only — paired with the **Archive of Formalized Time Scales (AFTS)** community 
 ## Two-Tier Ecosystem
 
 1. **Tier 1 — Core Foundation (`TimeScales`, this repository):** Clean, versioned Lake package for
-   Bohner & Peterson Chapters 1–5 and 7, plus the AFTS registry (`papers.yml`), automated verification CI
+   Bohner & Peterson Chapters 1–5, 7 and 8, plus the AFTS registry (`papers.yml`), automated verification CI
    gate, opt-in community project scraper (`timescales-lean`), starter template (`template/`),
    browser sandboxes (`examples/live/`), and static portal (`site/`).
 2. **Tier 2 — Individual Formalized Papers:** Independent, author-owned repositories importing
@@ -41,7 +41,7 @@ only — paired with the **Archive of Formalized Time Scales (AFTS)** community 
 | `TimeScales/SelfAdjoint/` | §4.1–4.5 | Self-adjoint equations, oscillation, boundary value problems and Sturm–Liouville eigenvalues |
 | `TimeScales/Systems/` | §5.1–5.5 | Linear systems, matrix exponentials, self-adjoint systems, asymptotics, and higher-order equations |
 | `TimeScales/Symplectic/` | §7.1–7.3 | Symplectic and Hamiltonian matrices and systems, Wronskian identity, conjoined bases, Riccati equations, Moore–Penrose inverse, focal points, transformations, reduction of order, and trigonometric systems |
-| `TimeScales/Extensions/` | §8.3–8.4 | Alpha derivatives on generalized time scales; nabla derivative, ld-continuity and nabla integral via the dual time scale `-T`; mixed Leibniz rules; Cauchy functions and variation of constants for `[p x^Δ]^∇ + q x = h` |
+| `TimeScales/Extensions/` | §8.1–8.4 | Measure chains and their derivative (every time scale is a measure chain); local existence and uniqueness for `x^Δ = f(t, x)` by Picard iteration, regressivity and global uniqueness; alpha derivatives on generalized time scales; nabla derivative, ld-continuity and nabla integral via the dual time scale `-T`; mixed Leibniz rules; Cauchy functions and variation of constants for `[p x^Δ]^∇ + q x = h` |
 
 The Chapter 3–5 formalizations and blueprint prose were contributed by John M. Davis
 ([@texasautiger](https://github.com/texasautiger)), adapted from

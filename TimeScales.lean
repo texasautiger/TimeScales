@@ -106,3 +106,5 @@ public import TimeScales.Extensions.Nabla
 public import TimeScales.Extensions.NablaIntegral
 public import TimeScales.Extensions.NablaLeibniz
 public import TimeScales.Extensions.NablaCauchy
+public import TimeScales.Extensions.Nonlinear
+public import TimeScales.Extensions.MeasureChain

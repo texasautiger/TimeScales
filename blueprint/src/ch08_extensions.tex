@@ -2,7 +2,150 @@
 % with Applications", Birkhauser 2001, Chapter 8 (Extensions).
 % Lean sources: TimeScales/Extensions/.
 
-\chapter{Extensions (\S 8.3--8.4)}
+\chapter{Extensions (\S 8.1--8.4)}
+
+\section{Measure chains (\S 8.1)}
+
+\begin{definition}[Axioms 8.1--8.3]
+\label{def:8_1}
+\lean{TimeScale.MeasureChain, TimeScale.MeasureChain.sigma, TimeScale.MeasureChain.rho,
+  TimeScale.MeasureChain.mu, TimeScale.MeasureChain.kappa}
+\leanok
+A measure chain is a conditionally complete linearly ordered set $\T$ with a map
+$\nu : \T \times \T \to \R$ satisfying $\nu(r, s) + \nu(s, t) = \nu(r, t)$, $\nu(r, s) > 0$
+for $r > s$, and continuity. The jump operators are defined as for time scales, and
+$\mu(t) = \nu(\sigma(t), t)$.
+\end{definition}
+
+\begin{definition}[Definition 8.4]
+\label{def:8_4}
+\lean{TimeScale.MeasureChain.HasChainDerivAt}
+\uses{def:8_1, def:delta_deriv}
+\leanok
+$f : \T \to X$ has derivative $f^\ddelta(t)$ at $t$ if for every $\varepsilon > 0$ there is
+a neighborhood $U$ of $t$ with
+$|f(\sigma(t)) - f(s) - f^\ddelta(t)\nu(\sigma(t), s)| \le \varepsilon |\nu(\sigma(t), s)|$
+for all $s \in U$.
+\end{definition}
+
+\begin{theorem}[Theorem 8.5]
+\label{thm:8_5}
+\lean{TimeScale.MeasureChain.HasChainDerivAt.unique,
+  TimeScale.MeasureChain.hasChainDerivAt_of_not_mem_kappa,
+  TimeScale.MeasureChain.HasChainDerivAt.continuousAt, TimeScale.MeasureChain.hasChainDerivAt_nu,
+  TimeScale.MeasureChain.hasChainDerivAt_of_sigma_ne}
+\uses{def:8_4}
+\leanok
+The derivative is unique on $\T^\kappa$ and arbitrary off it; differentiable functions are
+continuous; $\nu(\cdot, t)^\ddelta = 1$; at right-scattered points of continuity
+$f^\ddelta(t) = (f(\sigma(t)) - f(t))/\mu(t)$.
+\end{theorem}
+\begin{proof}
+\leanok
+As for Theorem 1.16, with $\sigma(t) - s$ replaced by $\nu(\sigma(t), s)$ and the cocycle
+property in place of $(\sigma(t) - t) + (t - s) = \sigma(t) - s$.
+\end{proof}
+
+\begin{theorem}[Theorem 8.9]
+\label{thm:8_9}
+\lean{TimeScale.MeasureChain.HasChainDerivAt.add, TimeScale.MeasureChain.HasChainDerivAt.const_smul,
+  TimeScale.MeasureChain.HasChainDerivAt.mul, TimeScale.MeasureChain.HasChainDerivAt.mul',
+  TimeScale.MeasureChain.HasChainDerivAt.inv, TimeScale.MeasureChain.HasChainDerivAt.div}
+\uses{thm:8_5}
+\leanok
+Linearity, the product rule $(fg)^\ddelta = f^\sigma g^\ddelta + f^\ddelta g$ and the quotient
+rule $(f/g)^\ddelta = [f^\ddelta - (f/g) g^\ddelta]/g^\sigma$.
+\end{theorem}
+\begin{proof}
+\leanok
+As for Theorem 1.20.
+\end{proof}
+
+\begin{theorem}[Example 8.7]
+\label{thm:8_7}
+\lean{TimeScale.MeasureChain.instConditionallyCompleteLinearOrder,
+  TimeScale.MeasureChain.instOrderTopology, TimeScale.MeasureChain.instTimeScale,
+  TimeScale.MeasureChain.coe_sigma_timeScale, TimeScale.MeasureChain.hasChainDerivAt_timeScale_iff,
+  TimeScale.MeasureChain.hasChainDerivAt_real_iff}
+\uses{def:8_4, def:time_scale}
+\leanok
+A time scale with $\nu(r, s) = r - s$ is a measure chain (its subspace topology is its order
+topology), its jump operator is $\sigma$, and its derivative is the delta derivative.
+\end{theorem}
+\begin{proof}
+\leanok
+Closedness gives conditional completeness. For the topology, a gap of $\T$ below (above) a
+point is bounded by $\rho$ ($\sigma$) of that point, which lies in $\T$.
+\end{proof}
+
+\section{Nonlinear theory (\S 8.2)}
+
+\begin{definition}[Definition 8.14]
+\label{def:8_14}
+\lean{TimeScale.Nonlinear.IsRdContinuousFn, TimeScale.Nonlinear.IsRegressiveFnAt,
+  TimeScale.Nonlinear.IsRegressiveFn, TimeScale.Nonlinear.IsSolution}
+\uses{def:rd_cont, def:delta_deriv}
+\leanok
+$f : \T \times X \to X$ is rd-continuous if $t \mapsto f(t, x(t))$ is rd-continuous for every
+continuous $x$, and regressive at $t$ if $\mathrm{id} + \mu(t) f(t, \cdot)$ is invertible.
+\end{definition}
+
+\begin{lemma}[Exercise 8.15]
+\label{lem:8_15}
+\lean{TimeScale.Nonlinear.isRegressiveFnAt_of_lipschitz}
+\uses{def:8_14}
+\leanok
+If $f(t, \cdot)$ is Lipschitz with constant $L$ and $L\mu(t) < 1$, then $f$ is regressive at $t$.
+\end{lemma}
+\begin{proof}
+\leanok
+Injectivity from $|x - y| \le L\mu(t)|x - y|$; surjectivity from the contraction mapping
+theorem applied to $w \mapsto z - \mu(t) f(t, w)$.
+\end{proof}
+
+\begin{theorem}[Theorem 8.16]
+\label{thm:8_16}
+\lean{TimeScale.Nonlinear.exists_unique_solution, TimeScale.Nonlinear.eq_of_isSolution,
+  TimeScale.Nonlinear.picardIter}
+\uses{def:8_14, thm:ftc}
+\leanok
+If $f$ is rd-continuous, bounded by $M$ and $L$-Lipschitz on $[t_0 - \alpha, t_0 + \alpha]
+\times U_b(x_0)$ with $\alpha M < b$ and $\alpha L < 1$, then $x^\ddelta = f(t, x)$,
+$x(t_0) = x_0$, has exactly one solution with values in $U_b(x_0)$.
+\end{theorem}
+\begin{proof}
+\leanok
+The Picard iterates $P_{n+1}(t) = x_0 + \int_{t_0}^t f(s, P_n(s))\Delta s$ stay in the ball
+and converge uniformly with ratio $\alpha L$; the limit is continuous and solves the integral
+equation. Two solutions satisfy $|x - y| \le 2b(\alpha L)^n$ for every $n$.
+\end{proof}
+
+\begin{theorem}[Example 8.17, Theorem 8.18]
+\label{thm:8_18}
+\lean{TimeScale.Nonlinear.example_8_17, TimeScale.Nonlinear.eq_of_hasDeltaDerivAt_of_isRegressiveFnAt,
+  TimeScale.Nonlinear.existsUnique_backward}
+\uses{def:8_14}
+\leanok
+On $\Z$, $x^\ddelta = -x$ is Lipschitz but not regressive, and its solution with $x(0) = 1$
+cannot be continued to $t = -1$. If $f$ is regressive at $\rho(t_0)$, the value of a solution
+at $\rho(t_0)$ is $(\mathrm{id} + \mu f(\rho(t_0), \cdot))^{-1} x(t_0)$.
+\end{theorem}
+
+\begin{theorem}[Theorem 8.20 (uniqueness), Exercise 8.21]
+\label{thm:8_20}
+\lean{TimeScale.Nonlinear.IsLocallyLipschitzFn, TimeScale.Nonlinear.eq_of_isSolution_of_le,
+  TimeScale.Nonlinear.eq_of_isSolution_of_ge, TimeScale.Nonlinear.eqOn_of_isSolution}
+\uses{thm:8_18, thm:induction, thm:mvi}
+\leanok
+If $f$ is locally Lipschitz and regressive, two solutions of $x^\ddelta = f(t, x)$ that agree at
+one point agree everywhere.
+\end{theorem}
+\begin{proof}
+\leanok
+Induction principle forward and backward. At right-scattered (left-scattered) points use
+$x^\sigma = x + \mu f(t, x)$ (regressivity); at dense points the mean value inequality on a
+window of length $\delta$ with $L\delta \le 1/2$ halves the bound on $|x - y|$ repeatedly.
+\end{proof}
 
 \section{Alpha derivatives (\S 8.3)}
 
