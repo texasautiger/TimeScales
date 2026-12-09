@@ -31,8 +31,8 @@ and shows that it has a solution `y(t) = (q/t)(1 + o(1))` as `t → ∞` (5.84).
 
 We prove (5.84) directly from the recursion `y(qt) = (1 + y(t))/t` instead of through
 Theorems 5.81 and 5.76: `y(t) → 0`, so `(t/q) y(t) = 1 + y(t/q) → 1`. This is stronger than the
-book's statement, which only asserts that some solution behaves this way. See note 86 in
-`FORMALIZATION_NOTES.md`.
+book's statement, which only asserts that some solution behaves this way. See Chapter 5,
+note 86, in `FORMALIZATION_NOTES.md`.
 -/
 
 @[expose] public section
