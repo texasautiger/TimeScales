@@ -1102,3 +1102,72 @@ Throughout, `sup T = ∞` is the hypothesis `hT : ∀ t, ∃ s ∈ T, t < s`, as
     sorted `Matrix.IsHermitian.eigenvalues₀`. It agrees with `λ_max` and `λ_min` at the ends
     (`TimeScale.Systems.lamK_zero`, `TimeScale.Systems.lamK_last`). The proofs replace Courant–Fischer with one dimension
     count: fewer than `n` linear conditions on `v ∈ 𝕂ⁿ` have a nonzero solution.
+
+## Nabla dynamic equations — Formalization notes
+
+Source: D. R. Anderson, J. Bullock, L. Erbe, A. Peterson, H. Tran, "Nabla dynamic equations",
+Chapter 3 of M. Bohner and A. Peterson (eds.), *Advances in Dynamic Equations on Time Scales*
+(Birkhäuser, 2003). Lean sources: `TimeScales/Nabla/`. Numbers below are the chapter's.
+
+### Setting
+
+1. **Duality.** Everything is transferred from the delta theory through the dual time scale
+   `T.dual = -T` (`TimeScale.dual`), with `σ_dual(-t) = -ρ(t)`, `μ_dual(-t) = ν(t)`, and
+   `-t ∈ T.dual.kappa ↔ t ∈ T_κ` (`TimeScale.sigma_neg_dual`, `TimeScale.mu_neg_dual`,
+   `TimeScale.neg_mem_kappa_dual_iff`). `HasNablaDerivAt` is the chapter's Definition 1, and
+   `TimeScale.hasNablaDerivAt_iff_dual` proves that it is the dual delta derivative. The
+   function `TimeScale.nablaDeriv` is *defined* as `-(T.dual.deltaDeriv (f ∘ neg) (-t))`, so that
+   second derivatives match the dual ones exactly. The `∇`-integral, `ê_p`, `ĥ_k` and the matrix
+   exponential are defined through (or proved equal to) their dual counterparts
+   (`TimeScale.nablaIntegral`, `TimeScale.nablaExp_eq_dual`, `TimeScale.nablaTaylorMono_eq_dual`,
+   `TimeScale.Nabla.nablaMExp`). The nabla exponential itself is defined with the chapter's
+   formula `exp(∫ ξ̂_ν(p) ∇τ)` (`TimeScale.nablaExp`).
+2. **ld-continuity** (`TimeScale.IsLdContinuous`) asks for continuity at points with `ρ(t) = t`
+   and finite right limits at right-dense points, mirroring the library's rd-continuity; it is
+   equivalent to rd-continuity of `f ∘ neg` on the dual (`TimeScale.isLdContinuous_iff_dual`).
+3. **`T_{κ²}`.** Second derivatives are taken on `kappaNabla2 T = {t ∈ T_κ | ρ(t) ∈ T_κ}`
+   (`TimeScale.Nabla.kappaNabla2`), the dual of `TimeScale.kappa2`. Solutions of second order
+   equations (`TimeScale.Nabla.IsSolution`, `TimeScale.Nabla.IsSolutionRho`) are required to
+   satisfy the equation there, as in the delta chapter.
+
+### Corrections and strengthened hypotheses
+
+4. **Theorem 7 (ii)** `1 - νp = p²/(p ⊘_ν²)` needs `p ≠ 0` (`TimeScale.one_sub_nu_mul_eq_div_nuSq`).
+5. **Theorems 49 and 53.** The uniqueness part of Theorem 49 and Abel's theorem are stated with
+   `t₀ ∈ T_{κ²}` (the chapter writes `T_κ`), matching the delta versions they are transferred from
+   (`TimeScale.Nabla.IsSolution.eq_of_initial`, `TimeScale.Nabla.abel`).
+6. **Theorem 56** asks for "`p ∈ C¹_ld`"; only `p ∈ ℛ_ν` and `q ∈ C_ld` are used
+   (`TimeScale.Nabla.IsRegressiveRhoEq`, `TimeScale.Nabla.abel_rho`).
+7. **Theorem 59** is formalized for any two distinct roots `λ₁ ≠ λ₂` of `λ² + αλ + β = 0`
+   (given by `λ₁ + λ₂ = -α`, `λ₁λ₂ = β`). Then `√(α² - 4β)` in the printed formulas is
+   `λ₂ - λ₁` (`TimeScale.Nabla.constCoeff_wronskian`, `TimeScale.Nabla.constCoeff_ivp`).
+   Exercise 58 is formalized in the direction "regressive equation ⇒ roots in `ℛ_ν`"
+   (`TimeScale.Nabla.isNuRegressive_roots`).
+8. **Theorems 65 and 70** are formalized through the identity
+   `ê_p(t, t₀) ê_{q/(1-νp)}(t, t₀) = ê_{p+q}(t, t₀)` (`TimeScale.Nabla.nablaExp_mul_nablaExp_div`).
+   This rewrites `ê_p cosh_{q/(1-νp)}` and `ê_p sinh_{q/(1-νp)}` as `(ê_{p+q} ± ê_{p-q})/2`, whose
+   Wronskian is `TimeScale.Nabla.wronskian_expCosh_expSinh`.
+9. **Theorem 72** writes `t₀ ∈ T`. The Wronskian formula is stated at points of `T_κ`, where `W`
+   is defined (`TimeScale.Nabla.reductionOfOrder_wronskian`).
+10. **Theorem 74** assumes `x ∈ C²_ld`; the factorization only needs `x` twice nabla differentiable
+    and nonvanishing (`TimeScale.Nabla.riccati_factorization`). In Corollary 75 the proof writes
+    `ê_z(·, 0)`; we use any `t₀ ∈ T` (`TimeScale.Nabla.isSolutionRho_nablaExp_of_riccati`).
+11. **Theorem 20 (iv)**: the printed proof has index typos (for example `1 - ν(t_{i+1})p(t_{i+2})`).
+    That part is not formalized (see below).
+
+### Not formalized
+
+12. Existence parts of Theorem 49 and Theorem 82, which the chapter quotes without proof. The
+    uniqueness parts are formalized. The matrix exponential exists because the library's delta
+    matrix exponential does.
+13. Lemma 15, Theorem 16 (ii) and Theorem 20 (iv) (finer sign patterns of `ê_p`), and the
+    examples and computational exercises of §4 (Exercises 21, 23, 27, 28 and Examples 22, 24–26,
+    29), Example 33, Exercises 36, 38, 42 and 45.
+14. In §10, Theorem 93 and the matrix variation of constants formulas (Theorems 94 and 97).
+    Commutation (Theorem 95, Corollary 96) is proved directly from uniqueness, so it does not
+    need Theorem 94.
+15. In §11, the `n`-th order variation of constants formula (Theorem 103), Taylor's formula
+    (Theorem 104), Corollary 106, and Examples 99, 100 and 107. The polynomials `ĥ_k` with (53)–(55)
+    and `ĥ₁(t, s) = t - s` are formalized, and `ĥ_k(t, s) = (-1)^k h_k(-t, -s)` relates them to the
+    delta polynomials of `-T`, which are what the delta Taylor formula (`TimeScale.taylor_via_hPoly`)
+    uses.

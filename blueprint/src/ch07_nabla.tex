@@ -1,0 +1,349 @@
+% Blueprint for: D. R. Anderson, J. Bullock, L. Erbe, A. Peterson, H. Tran, "Nabla dynamic
+% equations", Chapter 3 of M. Bohner, A. Peterson (eds.), "Advances in Dynamic Equations on
+% Time Scales", Birkhauser 2003. Lean sources: TimeScales/Nabla/.
+% Add \leanok to a statement's proof once the Lean proof is sorry-free.
+
+\chapter{Nabla dynamic equations (Advances, Ch.~3)}
+
+Throughout, $\T$ is a time scale with backward jump $\rho$ and backward graininess
+$\nu(t) = t - \rho(t)$; $\T_\kappa$ removes a right-scattered minimum. Every result is
+obtained by duality from the delta theory: the \emph{dual time scale} $\T^* = -\T$ has
+$\sigma^*(u) = -\rho(-u)$ and $\mu^*(u) = \nu(-u)$, and the nabla derivative of $f$ at $t$
+is minus the delta derivative of $u \mapsto f(-u)$ at $-t$ on $\T^*$.
+
+\section{Nabla calculus (\S\S 2--3)}
+
+\begin{definition}[Dual time scale, $\nu$, $\T_\kappa$]
+\label{def:nabla_dual}
+\lean{TimeScale.dual, TimeScale.ν, TimeScale.kappaNabla, TimeScale.sigma_neg_dual,
+  TimeScale.mu_dual, TimeScale.neg_mem_kappa_dual_iff}
+\leanok
+\uses{def:jump_operators}
+$\T^* = -\T$ is a time scale with $\sigma^*(-t) = -\rho(t)$ and $\mu^*(-t) = \nu(t)$;
+$-t \in (\T^*)^\kappa$ iff $t \in \T_\kappa$.
+\end{definition}
+
+\begin{definition}[Definition 1, nabla derivative]
+\label{def:nabla_deriv}
+\lean{TimeScale.HasNablaDerivAt, TimeScale.nablaDeriv, TimeScale.hasNablaDerivAt_iff_dual}
+\leanok
+\uses{def:nabla_dual, def:delta_deriv}
+$f^\nabla(t)$ is the number such that for every $\varepsilon > 0$ there is a neighborhood $U$ of
+$t$ with $|f(\rho(t)) - f(s) - f^\nabla(t)(\rho(t) - s)| \le \varepsilon |\rho(t) - s|$
+for $s \in U \cap \T$. Equivalently, $u \mapsto f(-u)$ has delta derivative $-f^\nabla(t)$ at
+$-t$ on $\T^*$.
+\end{definition}
+
+\begin{theorem}[Theorem 2]
+\label{thm:nabla_2}
+\lean{TimeScale.HasNablaDerivAt.continuousWithinAt, TimeScale.hasNablaDerivAt_iff_of_isLeftScattered,
+  TimeScale.hasNablaDerivAt_iff_hasDerivWithinAt, TimeScale.HasNablaDerivAt.apply_rho,
+  TimeScale.HasNablaDerivAt.unique}
+\uses{def:nabla_deriv}
+Nabla differentiable functions are continuous; at left-scattered points
+$f^\nabla(t) = (f(t) - f(\rho(t)))/\nu(t)$; at left-dense points $f^\nabla$ is the one-sided
+limit of difference quotients; $f(\rho(t)) = f(t) - \nu(t) f^\nabla(t)$.
+\end{theorem}
+\begin{proof}
+\leanok
+Transfer of Theorem 1.16 through $\T^*$.
+\end{proof}
+
+\begin{theorem}[Theorem 3]
+\label{thm:nabla_3}
+\lean{TimeScale.HasNablaDerivAt.add, TimeScale.HasNablaDerivAt.const_smul, TimeScale.HasNablaDerivAt.mul,
+  TimeScale.HasNablaDerivAt.mul', TimeScale.HasNablaDerivAt.inv, TimeScale.HasNablaDerivAt.div}
+\uses{thm:nabla_2}
+Sum, product ($(fg)^\nabla = f^\nabla g + f^\rho g^\nabla = f g^\nabla + f^\nabla g^\rho$),
+reciprocal and quotient rules.
+\end{theorem}
+\begin{proof}
+\leanok
+Transfer of Theorem 1.20.
+\end{proof}
+
+\begin{definition}[Definition 4, ld-continuity]
+\label{def:ld_cont}
+\lean{TimeScale.IsLdContinuous, TimeScale.isLdContinuous_iff_dual}
+\leanok
+\uses{def:nabla_dual, def:rd_cont}
+$f$ is ld-continuous if it is continuous at left-dense points and has finite right-sided
+limits at right-dense points; equivalently $u \mapsto f(-u)$ is rd-continuous on $\T^*$.
+\end{definition}
+
+\begin{theorem}[Nabla integral and fundamental theorem]
+\label{thm:nabla_integral}
+\lean{TimeScale.nablaIntegral, TimeScale.hasNablaDerivAt_nablaIntegral,
+  TimeScale.nablaIntegral_eq_sub_of_hasNablaDerivAt, TimeScale.nablaIntegral_rho}
+\uses{def:ld_cont, def:delta_integral}
+For ld-continuous $f$, $F(t) = \int_{t_0}^t f(s)\nabla s$ satisfies $F^\nabla = f$, and
+$\int_a^b f \nabla s = F(b) - F(a)$ for any nabla antiderivative $F$.
+\end{theorem}
+\begin{proof}
+\leanok
+$\int_a^b f(s)\nabla s := \int_{-b}^{-a} f(-u)\Delta u$ on $\T^*$.
+\end{proof}
+
+\section{The nabla exponential function (\S 4)}
+
+\begin{definition}[Definition 6, $\nu$-regressivity]
+\label{def:nu_regressive}
+\lean{TimeScale.IsNuRegressive, TimeScale.nuCirclePlus, TimeScale.nuCircleMinus,
+  TimeScale.nuCircleSub, TimeScale.nuSq, TimeScale.isNuRegressive_iff_dual}
+\leanok
+\uses{def:ld_cont, def:regressive}
+$p \in \Reg_\nu$ if $p$ is ld-continuous and $1 - \nu p \ne 0$ on $\T_\kappa$;
+$p \cplus_\nu q = p + q - \nu p q$, $\cminus_\nu p = -p/(1 - \nu p)$.
+\end{definition}
+
+\begin{theorem}[Theorem 5, Theorem 7]
+\label{thm:nu_regressive_group}
+\lean{TimeScale.NuRegressive, TimeScale.one_sub_nu_smul_nuCirclePlus, TimeScale.nuCirclePlus_assoc,
+  TimeScale.nuSq_nuCircleMinus, TimeScale.one_sub_nu_mul_eq_div_nuSq, TimeScale.add_nuCircleMinus_eq,
+  TimeScale.nuCirclePlus_nuSq}
+\uses{def:nu_regressive}
+$(\Reg_\nu, \cplus_\nu)$ is an abelian group, with the identities of Theorem 7.
+\end{theorem}
+\begin{proof}
+\leanok
+$1 - \nu(p \cplus_\nu q) = (1 - \nu p)(1 - \nu q)$; the rest is algebra.
+\end{proof}
+
+\begin{definition}[Definitions 8--9, nabla exponential]
+\label{def:nabla_exp}
+\lean{TimeScale.nuCylinder, TimeScale.nablaExp, TimeScale.nablaExp_eq_dual, TimeScale.nablaExpReal}
+\leanok
+\uses{def:nu_regressive, thm:nabla_integral, def:delta_exp}
+$\hat e_p(t, s) = \exp\left(\int_s^t \hat\xi_{\nu(\tau)}(p(\tau))\nabla\tau\right)$ with
+$\hat\xi_h(z) = -\log(1 - hz)/h$; it equals $e_{-p(-\cdot)}(-t, -s)$ on $\T^*$.
+\end{definition}
+
+\begin{theorem}[Theorems 12--14]
+\label{thm:nabla_exp}
+\lean{TimeScale.hasNablaDerivAt_nablaExp, TimeScale.eq_mul_nablaExp_of_hasNablaDerivAt,
+  TimeScale.eq_nablaExp_of_hasNablaDerivAt, TimeScale.nablaExp_self, TimeScale.nablaExp_zero,
+  TimeScale.nablaExp_rho, TimeScale.nablaExp_nuCircleMinus, TimeScale.nablaExp_eq_nablaExp_nuCircleMinus_swap,
+  TimeScale.nablaExp_mul_nablaExp, TimeScale.nablaExp_nuCirclePlus, TimeScale.nablaExp_nuCircleSub,
+  TimeScale.hasNablaDerivAt_inv_nablaExp}
+\uses{def:nabla_exp}
+$\hat e_p(\cdot, t_0)$ is the unique solution of $y^\nabla = p(t) y$, $y(t_0) = 1$, and
+satisfies the algebraic identities (i)--(viii) of Theorem 14.
+\end{theorem}
+\begin{proof}
+\leanok
+Transfer of Theorems 2.33, 2.35 and 2.36.
+\end{proof}
+
+\begin{theorem}[Theorems 16 and 20, Exercise 18, Lemma 19]
+\label{thm:nabla_exp_sign}
+\lean{TimeScale.IsNuPosRegressive, TimeScale.isNuPosRegressive_of_nonpos, TimeScale.NuRegressive.posSubgroup,
+  TimeScale.nablaExpReal_pos, TimeScale.nablaExpReal_rho_mul_neg, TimeScale.nablaExpReal_changes_sign}
+\uses{thm:nabla_exp, thm:delta_exp_pos}
+For $p \in \Reg_\nu^+$ ($1 - \nu p > 0$) the real exponential is positive; if
+$1 - \nu(t)p(t) < 0$ then $\hat e_p(\rho(t), t_0)\hat e_p(t, t_0) < 0$.
+\end{theorem}
+\begin{proof}
+\leanok
+Transfer of Theorem 2.48 and the sign rule $\hat e_p(\rho(t)) = (1 - \nu p)\hat e_p(t)$.
+\end{proof}
+
+\section{First order linear equations (\S 5)}
+
+\begin{theorem}[Theorems 30, 34, 37, Corollary 35]
+\label{thm:nabla_first_order}
+\lean{TimeScale.Nabla.L₁, TimeScale.Nabla.L₁Adjoint, TimeScale.Nabla.ivp_homogeneous,
+  TimeScale.Nabla.lagrange_identity, TimeScale.Nabla.abel_first_order,
+  TimeScale.Nabla.ivp_adjoint_homogeneous}
+\uses{thm:nabla_exp}
+The IVPs $y^\nabla = p y$ and $x^\nabla = -p x^\rho$ are solved by $\hat e_p$ and
+$\hat e_{\cminus_\nu p}$; Lagrange's identity and Abel's formula for $L_1$.
+\end{theorem}
+\begin{proof}
+\leanok
+Uniqueness of $\hat e_p$ and the product rule.
+\end{proof}
+
+\begin{theorem}[Theorems 40 and 43, variation of constants]
+\label{thm:nabla_voc}
+\lean{TimeScale.Nabla.variationOfConstants, TimeScale.Nabla.hasNablaDerivAt_variationOfConstants,
+  TimeScale.Nabla.eq_variationOfConstants, TimeScale.Nabla.variationOfConstants_eq,
+  TimeScale.Nabla.variationOfConstantsAdjoint, TimeScale.Nabla.hasNablaDerivAt_variationOfConstantsAdjoint,
+  TimeScale.Nabla.eq_variationOfConstantsAdjoint, TimeScale.Nabla.variationOfConstantsAdjoint_eq}
+\uses{thm:nabla_first_order, thm:nabla_integral}
+$y^\nabla = p y + f$, $y(t_0) = y_0$ has the unique solution
+$y(t) = \hat e_p(t, t_0) y_0 + \int_{t_0}^t \hat e_p(t, \rho(\tau)) f(\tau)\nabla\tau$, and similarly
+for the adjoint equation $x^\nabla = -p x^\rho + f$.
+\end{theorem}
+\begin{proof}
+\leanok
+Differentiate the product formula; uniqueness from Theorem 13.
+\end{proof}
+
+\section{Second order linear equations (\S\S 6--9)}
+
+\begin{definition}[Definitions 48, 50, 54]
+\label{def:nabla_second_order}
+\lean{TimeScale.Nabla.kappaNabla2, TimeScale.Nabla.L2, TimeScale.Nabla.IsSolution,
+  TimeScale.Nabla.IsRegressiveEq, TimeScale.Nabla.wronskian, TimeScale.Nabla.IsFundamentalSystem,
+  TimeScale.Nabla.IsSolutionRho, TimeScale.Nabla.IsRegressiveRhoEq, TimeScale.Nabla.isSolution_iff_dual}
+\leanok
+\uses{def:nabla_deriv, def:regressive_eq}
+$L_2 y = y^{\nabla\nabla} + p y^\nabla + q y$, regressive if $1 + \nu p + \nu^2 q \ne 0$;
+$W(y_1, y_2) = y_1 y_2^\nabla - y_1^\nabla y_2$.
+\end{definition}
+
+\begin{theorem}[Theorems 46, 49 (uniqueness), 51]
+\label{thm:nabla_second_order_basic}
+\lean{TimeScale.Nabla.L2_linear_comb, TimeScale.Nabla.IsSolution.linear_comb,
+  TimeScale.Nabla.IsSolution.add_homogeneous, TimeScale.Nabla.IsSolution.eq_of_initial,
+  TimeScale.Nabla.IsFundamentalSystem.general_solution}
+\uses{def:nabla_second_order}
+Linearity, uniqueness of solutions of initial value problems, and the general solution in
+terms of a fundamental system.
+\end{theorem}
+\begin{proof}
+\leanok
+Transfer of Theorems 3.1, 3.5 and 3.7 through $\T^*$.
+\end{proof}
+
+\begin{theorem}[Lemma 52, Theorems 53, 55, 56, Corollary 57 (Abel)]
+\label{thm:nabla_abel}
+\lean{TimeScale.Nabla.wronskian_eq_rho, TimeScale.Nabla.hasNablaDerivAt_wronskian,
+  TimeScale.Nabla.hasNablaDerivAt_wronskian_of_isSolution, TimeScale.Nabla.abel,
+  TimeScale.Nabla.isSolutionRho_iff, TimeScale.Nabla.isSolution_iff_isSolutionRho,
+  TimeScale.Nabla.abel_rho, TimeScale.Nabla.wronskian_const}
+\uses{thm:nabla_second_order_basic, thm:abel, thm:abel_sigma}
+$W^\nabla = (-p - \nu q) W$, so $W(t) = \hat e_{-p-\nu q}(t, t_0) W(t_0)$; the equation
+$x^{\nabla\nabla} + p x^{\nabla\rho} + q x^\rho = 0$ is equivalent to an equation of the form $L_2$.
+\end{theorem}
+\begin{proof}
+\leanok
+Transfer of Lemma 3.9 and Theorems 3.10--3.13.
+\end{proof}
+
+\begin{theorem}[Theorem 59, Exercise 58]
+\label{thm:nabla_const_coeff}
+\lean{TimeScale.Nabla.isNuRegressive_roots, TimeScale.Nabla.constCoeff_wronskian,
+  TimeScale.Nabla.constCoeff_isFundamentalSystem, TimeScale.Nabla.constCoeff_general_solution,
+  TimeScale.Nabla.constCoeff_ivp}
+\uses{thm:nabla_abel, thm:nabla_exp}
+For distinct roots $\lambda_1, \lambda_2$ of $\lambda^2 + \alpha\lambda + \beta = 0$,
+$\hat e_{\lambda_1}$ and $\hat e_{\lambda_2}$ form a fundamental system of
+$y^{\nabla\nabla} + \alpha y^\nabla + \beta y = 0$, with
+$W = (\lambda_2 - \lambda_1)\hat e_{\lambda_1 \cplus_\nu \lambda_2}$.
+\end{theorem}
+\begin{proof}
+\leanok
+$\hat e_\lambda^{\nabla\nabla} = \lambda^2 \hat e_\lambda$; $1 + \nu\alpha + \nu^2\beta =
+(1 - \nu\lambda_1)(1 - \nu\lambda_2)$.
+\end{proof}
+
+\begin{theorem}[Definitions 60, 66, Lemmas 61, 67, Theorems 63, 65, 69, 70, Exercises 62, 64]
+\label{thm:nabla_hyperbolic}
+\lean{TimeScale.Nabla.nablaCosh, TimeScale.Nabla.nablaSinh, TimeScale.Nabla.hasNablaDerivAt_nablaCosh,
+  TimeScale.Nabla.hasNablaDerivAt_nablaSinh, TimeScale.Nabla.nablaCosh_sq_sub_nablaSinh_sq,
+  TimeScale.Nabla.wronskian_nablaCosh_nablaSinh, TimeScale.Nabla.nablaCosh_general_solution,
+  TimeScale.Nabla.nablaCosh_ivp, TimeScale.Nabla.nablaCos, TimeScale.Nabla.nablaSin,
+  TimeScale.Nabla.hasNablaDerivAt_nablaCos, TimeScale.Nabla.hasNablaDerivAt_nablaSin,
+  TimeScale.Nabla.nablaCos_sq_add_nablaSin_sq, TimeScale.Nabla.nablaCos_general_solution,
+  TimeScale.Nabla.nablaExp_mul_nablaExp_div, TimeScale.Nabla.wronskian_expCosh_expSinh}
+\uses{thm:nabla_const_coeff}
+Nabla hyperbolic and trigonometric functions, their derivatives, Pythagorean identities and
+Wronskians, and the general solutions they give.
+\end{theorem}
+\begin{proof}
+\leanok
+Linear combinations of nabla exponentials and Theorem 14.
+\end{proof}
+
+\begin{theorem}[Theorem 72, reduction of order]
+\label{thm:nabla_reduction_of_order}
+\lean{TimeScale.Nabla.reductionOfOrder, TimeScale.Nabla.reductionOfOrder_isSolution,
+  TimeScale.Nabla.reductionOfOrder_wronskian, TimeScale.Nabla.reductionOfOrder_general_solution}
+\uses{thm:nabla_const_coeff}
+For a double root $c$, $\hat e_c(t, t_0)$ and
+$\hat e_c(t, t_0)\int_{t_0}^t \frac{1}{1 - c\nu(\tau)}\nabla\tau$ form a fundamental system of
+$y^{\nabla\nabla} - 2c y^\nabla + c^2 y = 0$.
+\end{theorem}
+\begin{proof}
+\leanok
+Product rule and Theorem 51.
+\end{proof}
+
+\begin{theorem}[Theorem 74, Corollary 75, nabla Riccati equation]
+\label{thm:nabla_riccati}
+\lean{TimeScale.Nabla.riccati, TimeScale.Nabla.M2, TimeScale.Nabla.one_sub_nu_smul_logDeriv,
+  TimeScale.Nabla.riccati_factorization, TimeScale.Nabla.isSolutionRho_iff_riccati,
+  TimeScale.Nabla.isSolutionRho_nablaExp_of_riccati}
+\uses{thm:nabla_abel}
+If $x \ne 0$ is twice nabla differentiable and $z = x^\nabla/x$, then $1 - \nu z = x^\rho/x$ and
+$x^\rho R_1 z = M_2 x$, where $R_1 z = z^\nabla + q + p z^\rho + z^2/(1 - \nu z)$.
+\end{theorem}
+\begin{proof}
+\leanok
+Quotient rule for $z^\nabla$ and $x^\rho = x - \nu x^\nabla$.
+\end{proof}
+
+\section{$\nu$-regressive matrices (\S 10)}
+
+\begin{definition}[Definitions 76, 79, 83, 87, 90]
+\label{def:nabla_matrix}
+\lean{TimeScale.Nabla.HasMNablaDerivAt, TimeScale.Nabla.IsMNuRegressive, TimeScale.Nabla.mNuCirclePlus,
+  TimeScale.Nabla.mNuCircleMinus, TimeScale.Nabla.mNuCircleSub, TimeScale.Nabla.IsMNablaSolution,
+  TimeScale.Nabla.nablaMExp, TimeScale.Nabla.isMNuRegressive_iff_dual}
+\leanok
+\uses{def:nabla_deriv, def:5_5, def:5_18}
+Entrywise nabla derivatives, $\nu$-regressive matrix functions ($I - \nu A$ invertible on
+$\T_\kappa$), $A \cplus_\nu B = A + B - \nu AB$, $\cminus_\nu A = -(I - \nu A)^{-1}A$, and the
+nabla matrix exponential $\hat e_A(\cdot, t_0)$ solving $Y^\nabla = A(t)Y$, $Y(t_0) = I$.
+\end{definition}
+
+\begin{theorem}[Theorems 77--78, Exercises 80, 81, 84, 86, 88, 89, Lemma 85]
+\label{thm:nabla_matrix_algebra}
+\lean{TimeScale.Nabla.HasMNablaDerivAt.apply_rho, TimeScale.Nabla.HasMNablaDerivAt.add,
+  TimeScale.Nabla.HasMNablaDerivAt.const_smul, TimeScale.Nabla.HasMNablaDerivAt.mul,
+  TimeScale.Nabla.HasMNablaDerivAt.mul', TimeScale.Nabla.HasMNablaDerivAt.inv,
+  TimeScale.Nabla.HasMNablaDerivAt.conjTranspose, TimeScale.Nabla.isMNuRegressive_iff_eigenvalues,
+  TimeScale.Nabla.isMNuRegressive_fin_two_iff, TimeScale.Nabla.mNuCircleMinus_eq,
+  TimeScale.Nabla.one_sub_nu_smul_mNuCirclePlus, TimeScale.Nabla.IsMNuRegressive.mNuCirclePlus,
+  TimeScale.Nabla.IsMNuRegressive.mNuCircleMinus, TimeScale.Nabla.mNuCirclePlus_mNuCircleMinus,
+  TimeScale.Nabla.mNuCirclePlus_assoc, TimeScale.Nabla.IsMNuRegressive.conjTranspose,
+  TimeScale.Nabla.mNuCircleMinus_conjTranspose, TimeScale.Nabla.mNuCirclePlus_conjTranspose}
+\uses{def:nabla_matrix, thm:5_3}
+Matrix product and inverse rules, eigenvalue and $2 \times 2$ characterizations of
+$\nu$-regressivity, and the group $(\Reg_\nu, \cplus_\nu)$.
+\end{theorem}
+\begin{proof}
+\leanok
+Transfer of Theorems 5.2--5.3 and Exercises 5.6--5.17 through $\T^*$.
+\end{proof}
+
+\begin{theorem}[Theorems 82 (uniqueness), 91, 95, 98, Corollary 96]
+\label{thm:nabla_matrix_exp}
+\lean{TimeScale.Nabla.isMNablaSolution_nablaMExp, TimeScale.Nabla.eq_nablaMExp,
+  TimeScale.Nabla.eq_nablaMExp_mul, TimeScale.Nabla.nablaMExp_zero, TimeScale.Nabla.nablaMExp_self,
+  TimeScale.Nabla.nablaMExp_rho, TimeScale.Nabla.nablaMExp_inv_eq, TimeScale.Nabla.nablaMExp_swap,
+  TimeScale.Nabla.nablaMExp_mul_nablaMExp, TimeScale.Nabla.nablaMExp_mNuCirclePlus,
+  TimeScale.Nabla.nablaMExp_comm_of_hasMNablaDerivAt, TimeScale.Nabla.nablaMExp_comm_const,
+  TimeScale.Nabla.liouville}
+\uses{thm:nabla_matrix_algebra, thm:5_21}
+Properties (i)--(vi) of $\hat e_A$, commutation (Theorem 95), and Liouville's formula
+$\det X(t) = \hat e_{\operatorname{tr} A - \nu\det A}(t, t_0)\det X(t_0)$.
+\end{theorem}
+\begin{proof}
+\leanok
+Transfer of Theorems 5.21, 5.25, 5.28 and Corollary 5.26.
+\end{proof}
+
+\section{Generalized polynomials (\S 11)}
+
+\begin{definition}[Equations (53)--(55)]
+\label{def:nabla_taylor_mono}
+\lean{TimeScale.nablaTaylorMono, TimeScale.nablaTaylorMono_eq_dual,
+  TimeScale.hasNablaDerivAt_nablaTaylorMono, TimeScale.nablaTaylorMono_one}
+\leanok
+\uses{thm:nabla_integral, def:generalized_taylor_polynomials}
+$\hat h_0 \equiv 1$, $\hat h_{k+1}(t, s) = \int_s^t \hat h_k(\tau, s)\nabla\tau$; then
+$\hat h_{k+1}^\nabla = \hat h_k$, $\hat h_1(t, s) = t - s$ and
+$\hat h_k(t, s) = (-1)^k h_k^*(-t, -s)$.
+\end{definition}

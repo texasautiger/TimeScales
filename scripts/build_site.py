@@ -138,6 +138,12 @@ BP_MODULES = [
         "Self-adjoint equations, oscillation, boundary value problems and eigenvalues",
         "ch04_self_adjoint",
     ),
+    (
+        "TimeScales/Nabla/NablaDeriv.lean",
+        "Advances (2003) Ch. 3, §§2–11",
+        r"Nabla calculus by duality with $-\mathbb{T}$: ∇-derivative, ld-continuity, ∇-integral, ν-regressive group, nabla exponential, first and second order linear equations, Abel, hyperbolic/trigonometric functions, reduction of order, Riccati, ν-regressive matrices, nabla matrix exponential, Liouville, generalized polynomials",
+        "ch07_nabla",
+    ),
 ]
 
 SANDBOX_SPECS = [

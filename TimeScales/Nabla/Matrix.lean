@@ -301,9 +301,11 @@ theorem mNuCirclePlus_mNuCircleMinus {A : ℝ → Matrix n n 𝕂} (hA : IsMNuRe
 theorem isMNuRegressive_zero : IsMNuRegressive T (0 : ℝ → Matrix n n 𝕂) :=
   ⟨isLdContinuous_const T 0, fun _ _ ↦ by simp⟩
 
+omit [DecidableEq n] in
 theorem zero_mNuCirclePlus (A : ℝ → Matrix n n 𝕂) : mNuCirclePlus T 0 A = A := by
   funext t; simp [mNuCirclePlus]
 
+omit [DecidableEq n] in
 theorem mNuCirclePlus_zero (A : ℝ → Matrix n n 𝕂) : mNuCirclePlus T A 0 = A := by
   funext t; simp [mNuCirclePlus]
 

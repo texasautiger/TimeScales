@@ -40,6 +40,7 @@ only — paired with the **Archive of Formalized Time Scales (AFTS)** community 
 | `TimeScales/Laplace/` | §3.10 | Laplace transforms and convolution |
 | `TimeScales/SelfAdjoint/` | §4.1–4.5 | Self-adjoint equations, oscillation, boundary value problems and Sturm–Liouville eigenvalues |
 | `TimeScales/Systems/` | §5.1–5.5 | Linear systems, matrix exponentials, self-adjoint systems, asymptotics, and higher-order equations |
+| `TimeScales/Nabla/` | *Advances in Dynamic Equations on Time Scales* (2003), Ch. 3, §§2–11 | Nabla calculus via duality with `-T`: `∇`-derivative, ld-continuity, `∇`-integral, `ν`-regressive group, nabla exponential `ê_p`, first and second order linear equations, Abel's theorem, nabla hyperbolic/trigonometric functions, reduction of order, the nabla Riccati equation, `ν`-regressive matrices, nabla matrix exponential, Liouville's formula, generalized polynomials `ĥ_k` |
 
 The Chapter 3–5 formalizations and blueprint prose were contributed by John M. Davis
 ([@texasautiger](https://github.com/texasautiger)), adapted from

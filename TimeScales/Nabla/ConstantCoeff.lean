@@ -57,7 +57,8 @@ theorem isSolution_of_hasNablaDerivAt {p q f y y' y'' : ℝ → ℂ}
     (hy' : ∀ t ∈ T.kappaNabla, T.HasNablaDerivAt y' (y'' t) t)
     (hL : ∀ t ∈ kappaNabla2 T, y'' t + p t * y' t + q t * y t = f t) :
     IsSolution T p q f y := by
-  have hd : ∀ s ∈ T.kappaNabla, y' s = T.nablaDeriv y s := fun s hs ↦ ((hy s hs).nablaDeriv_eq hs).symm
+  have hd : ∀ s ∈ T.kappaNabla, y' s = T.nablaDeriv y s := fun s hs ↦
+    ((hy s hs).nablaDeriv_eq hs).symm
   have hdd : ∀ t ∈ kappaNabla2 T, T.HasNablaDerivAt (T.nablaDeriv y) (y'' t) t := fun t ht ↦
     (hy' t ht.1).congr_kappaNabla (neg_mem_kappa2_dual_iff.mpr ht) hd
   refine ⟨⟨fun t ht ↦ (hy t ht).nablaDifferentiableAt, fun t ht ↦ (hdd t ht).nablaDifferentiableAt⟩,
@@ -71,8 +72,8 @@ theorem wronskian_eq_of_hasNablaDerivAt {y₁ y₂ y₁' y₂' : ℝ → ℂ} {t
     wronskian T y₁ y₂ t = y₁ t * y₂' t - y₁' t * y₂ t := by
   rw [wronskian, h₁.nablaDeriv_eq ht, h₂.nablaDeriv_eq ht]
 
-theorem _root_.TimeScale.IsNuRegressive.const_nablaExp {c : ℂ} (hc : T.IsNuRegressive (fun _ ↦ c)) {t₀ t : ℝ}
-    (ht₀ : t₀ ∈ T) (ht : t ∈ T) :
+theorem _root_.TimeScale.IsNuRegressive.const_nablaExp {c : ℂ}
+    (hc : T.IsNuRegressive (fun _ ↦ c)) {t₀ t : ℝ} (ht₀ : t₀ ∈ T) (ht : t ∈ T) :
     T.HasNablaDerivAt (fun s ↦ T.nablaExp (fun _ ↦ c) s t₀)
       (c * T.nablaExp (fun _ ↦ c) t t₀) t :=
   T.hasNablaDerivAt_nablaExp hc ht₀ ht
@@ -330,7 +331,8 @@ variable {T} {p : ℝ → ℂ}
 
 /-- **Lemma 67 (iv)**: `ê_{ip} = cos_p + i sin_p`. -/
 theorem nablaCos_add_I_mul_nablaSin (p : ℝ → ℂ) (t t₀ : ℝ) :
-    nablaCos T p t t₀ + Complex.I * nablaSin T p t t₀ = T.nablaExp (fun s ↦ Complex.I * p s) t t₀ := by
+    nablaCos T p t t₀ + Complex.I * nablaSin T p t t₀ =
+      T.nablaExp (fun s ↦ Complex.I * p s) t t₀ := by
   rw [nablaCos, nablaSin]; field_simp; ring
 
 /-- **Lemma 67 (v)**: `ê_{-ip} = cos_p - i sin_p`. -/
@@ -506,7 +508,7 @@ theorem hasNablaDerivAt_reductionOfOrder {t₀ t : ℝ} (ht₀ : t₀ ∈ T) (ht
   rw [T.nablaExp_rho hc ht ht₀] at h
   convert h using 1
   · rfl
-  · show c * (T.nablaExp (fun _ ↦ c) t t₀ *
+  · change c * (T.nablaExp (fun _ ↦ c) t t₀ *
         T.nablaIntegral (fun s ↦ 1 / (1 - T.ν s • c)) t₀ t) + _ = _
     have hne := hc.one_sub_nu_smul_ne_zero ht
     field_simp
