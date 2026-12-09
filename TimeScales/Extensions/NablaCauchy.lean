@@ -195,6 +195,59 @@ theorem variation_of_constants {p q h : ℝ → ℝ} {k : ℝ → ℝ → ℝ} {
       fun s ↦ p (T.ρ t) • (T.deltaDeriv (fun t ↦ k t s) (T.ρ t) * h s) by ext; simp [mul_assoc],
       T.nablaIntegral_const_smul, smul_eq_mul]
 
+/-! ### Example 8.54 -/
+
+private theorem sum_Ioc_zero_eq_sum_range (g : ℤ → ℝ) (n : ℕ) :
+    ∑ k ∈ Finset.Ioc (0 : ℤ) n, g k = ∑ i ∈ Finset.range n, g ((i : ℤ) + 1) := by
+  refine Finset.sum_nbij' (fun k : ℤ ↦ (k - 1).toNat) (fun i : ℕ ↦ (i : ℤ) + 1) ?_ ?_ ?_ ?_ ?_
+  · intro k hk; simp only [Finset.mem_Ioc, Finset.mem_range] at hk ⊢; omega
+  · intro i hi; simp only [Finset.mem_Ioc, Finset.mem_range] at hi ⊢; omega
+  · intro k hk; simp only [Finset.mem_Ioc] at hk; omega
+  · intro i _; simp
+  · intro k hk; simp only [Finset.mem_Ioc] at hk; congr 1; omega
+
+private theorem sum_range_sub_mul (c : ℝ) (n : ℕ) :
+    ∑ i ∈ Finset.range n, (c - ((i : ℝ) + 1)) * ((i : ℝ) + 1) =
+      c * (n * (n + 1) / 2) - n * (n + 1) * (2 * n + 1) / 6 := by
+  induction n with
+  | zero => simp
+  | succ n ih => rw [Finset.sum_range_succ, ih]; push_cast; ring
+
+/-- **Example 8.54**: on `T = ℤ`, the variation of constants formula with the Cauchy function
+`k(t, s) = t - s` of `(x^Δ)^∇ = 0` gives `x(t) = ∫_0^t (t - s) s ∇s = (t + 1) t (t - 1) / 3!`,
+which solves `(x^Δ)^∇ = t`, `x(0) = x^Δ(0) = 0`. -/
+theorem example_8_54 :
+    (∀ n : ℕ, integers.nablaIntegral (fun s ↦ ((n : ℝ) - s) * s) 0 n =
+      ((n : ℝ) + 1) * n * (n - 1) / 6) ∧
+    IsSolution integers (fun _ ↦ 1) 0 id (fun t ↦ (t + 1) * t * (t - 1) / 6) ∧
+      (fun t : ℝ ↦ (t + 1) * t * (t - 1) / 6) 0 = 0 ∧
+      integers.deltaDeriv (fun t : ℝ ↦ (t + 1) * t * (t - 1) / 6) 0 = 0 := by
+  set x : ℝ → ℝ := fun t ↦ (t + 1) * t * (t - 1) / 6 with hx
+  have hd : ∀ n : ℤ, integers.deltaDeriv x n = ((n : ℝ) + 1) * n / 2 := by
+    intro n
+    rw [(hasDeltaDerivAt_integers x n).deltaDeriv_eq (by rw [kappa_integers]; simp)]
+    simp only [hx]; ring
+  refine ⟨fun n ↦ ?_, ⟨fun t ht ↦ ?_, fun t ht ↦ ?_⟩, by simp [hx], ?_⟩
+  · have := integers_nablaIntegral_eq_sum (fun s ↦ ((n : ℝ) - s) * s) (m := 0) (n := n)
+      (by positivity)
+    push_cast at this
+    rw [this, sum_Ioc_zero_eq_sum_range]
+    push_cast
+    rw [sum_range_sub_mul]
+    ring
+  · rw [kappa_integers] at ht
+    obtain ⟨n, rfl⟩ := ht
+    exact (hasDeltaDerivAt_integers x n).deltaDifferentiableAt
+  · obtain ⟨n, rfl⟩ := ht.1.1
+    have := hasNablaDerivAt_integers (fun s ↦ 1 * integers.deltaDeriv x s) n
+    convert this using 1
+    have e : ((n : ℝ) - 1) = ((n - 1 : ℤ) : ℝ) := by push_cast; ring
+    rw [e, hd, hd]
+    simp only [id, Pi.zero_apply, zero_mul, sub_zero, one_mul]
+    push_cast; ring
+  · have := hd 0
+    simpa using this
+
 end Nabla
 
 end TimeScale
