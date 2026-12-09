@@ -61,6 +61,26 @@ rule $(f/g)^\ddelta = [f^\ddelta - (f/g) g^\ddelta]/g^\sigma$.
 As for Theorem 1.20.
 \end{proof}
 
+\begin{theorem}[Induction principle, Corollary 8.11, Theorem 8.12]
+\label{thm:8_11}
+\lean{TimeScale.MeasureChain.induction, TimeScale.MeasureChain.norm_sub_le_of_hasChainDerivAt,
+  TimeScale.MeasureChain.norm_sub_le_of_ordConnected,
+  TimeScale.MeasureChain.uniformCauchySeqOn_of_hasChainDerivAt,
+  TimeScale.MeasureChain.hasChainDerivAt_of_tendstoUniformlyOn}
+\uses{thm:8_9}
+\leanok
+Induction on a measure chain (as Theorem 1.7). If $\|f^\ddelta\| \le M$ on $[a, b)$ and $f$ is
+continuous at $b$, then $\|f(b) - f(a)\| \le M \nu(b, a)$. If $F_n^\ddelta$ converge uniformly and
+$F_n$ converge at one point, then $F_n$ converge uniformly on compact intervals, and the limit
+is differentiable with derivative $\lim F_n^\ddelta$.
+\end{theorem}
+\begin{proof}
+\leanok
+Induction: the four cases of Theorem 1.7, with $\sigma$, $\rho$ and left density defined from
+the order. Mean value inequality: induction on $\|f(t) - f(a)\| \le (M + \varepsilon)\nu(t, a)$.
+Theorem 8.12: the mean value inequality applied to $F_m - F_n$.
+\end{proof}
+
 \begin{theorem}[Example 8.7]
 \label{thm:8_7}
 \lean{TimeScale.MeasureChain.instConditionallyCompleteLinearOrder,
@@ -203,7 +223,8 @@ As for Theorem 1.16.
 \lean{TimeScale.Alpha.HasAlphaDerivAt.add, TimeScale.Alpha.HasAlphaDerivAt.const_smul,
   TimeScale.Alpha.HasAlphaDerivAt.sub, TimeScale.Alpha.HasAlphaDerivAt.mul,
   TimeScale.Alpha.HasAlphaDerivAt.mul', TimeScale.Alpha.HasAlphaDerivAt.inv,
-  TimeScale.Alpha.HasAlphaDerivAt.div, TimeScale.Alpha.example_8_36}
+  TimeScale.Alpha.HasAlphaDerivAt.div, TimeScale.Alpha.example_8_36,
+  TimeScale.Alpha.exercise_8_28}
 \uses{lem:8_30, thm:8_31}
 \leanok
 Sum, product, reciprocal and quotient rules:
@@ -313,11 +334,13 @@ linearity, additivity and integration by parts hold.
 \label{thm:8_48}
 \lean{TimeScale.dual_reals, TimeScale.dual_integers, TimeScale.dual_hIntegers,
   TimeScale.reals_nablaIntegral_eq_intervalIntegral, TimeScale.integers_nablaIntegral_eq_sum,
-  TimeScale.hIntegers_nablaIntegral_eq_sum}
+  TimeScale.hIntegers_nablaIntegral_eq_sum, TimeScale.finite_inter_Icc_of_isolated,
+  TimeScale.deltaIntegral_eq_finsum_of_isolated, TimeScale.nablaIntegral_eq_finsum_of_isolated}
 \uses{def:8_45, ex:canonical_scales}
 \leanok
 On $\R$ the nabla integral is the Riemann integral; on $\Z$ it is
-$\sum_{t = a+1}^{b} f(t)$ and on $h\Z$ it is $\sum h f(t)$ over $t \in (a, b]$.
+$\sum_{t = a+1}^{b} f(t)$ and on $h\Z$ it is $\sum h f(t)$ over $t \in (a, b]$. (ii) If every
+point of $[a, b] \cap \T$ is isolated, then $\int_a^b f(t)\nabla t = \sum_{t \in (a, b]} \nu(t) f(t)$.
 \end{theorem}
 \begin{proof}
 \leanok
@@ -369,9 +392,10 @@ $s$, $k(\cdot, s)$ solves the homogeneous equation with $k(s, s) = 0$ and
 $k^\Delta(s, s) = 1/p(s)$.
 \end{definition}
 
-\begin{theorem}[Theorem 8.53, Example 8.54]
+\begin{theorem}[Theorem 8.53, Example 8.54, Exercise 8.55]
 \label{thm:8_53}
-\lean{TimeScale.Nabla.variation_of_constants, TimeScale.Nabla.example_8_54}
+\lean{TimeScale.Nabla.variation_of_constants, TimeScale.Nabla.example_8_54,
+  TimeScale.Nabla.exercise_8_55}
 \uses{def:8_51, thm:8_50}
 \leanok
 $x(t) = \int_a^t k(t, s) h(s)\nabla s$ solves $(p x^\Delta)^\nabla + q x = h$ with

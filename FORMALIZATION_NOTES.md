@@ -1421,8 +1421,14 @@ Lean sources: `TimeScales/Extensions/`.
     `(x^Δ)^∇ = t`, `x(0) = x^Δ(0) = 0` on `ℤ`, with solution `x(t) = (t + 1)t(t - 1)/3!`
     (`TimeScale.Nabla.example_8_54`).
 
-106. **Not formalized in §8.3–8.4.** Exercises 8.28, 8.38, 8.55 and 8.56; Theorem 8.48 (ii)
-    (the nabla integral when all points are isolated), mirroring the delta case.
+106. **Exercises and Theorem 8.48 (ii) in §8.3–8.4.** Exercise 8.28 is
+    `TimeScale.Alpha.exercise_8_28` (on `ℝ`, `α = id` gives the usual derivative and `α = (· + 1)`
+    the forward difference). Exercise 8.55 is `TimeScale.Nabla.exercise_8_55`: on `ℤ` the solution
+    is `x(n) = (n + 1) n (n - 1) / 6`. Theorem 8.48 (ii) is
+    `TimeScale.nablaIntegral_eq_finsum_of_isolated`, with the delta analogue
+    `TimeScale.deltaIntegral_eq_finsum_of_isolated`. Lean asks for every point of `[a, b] ∩ T` to
+    be isolated, which gives a finite sum (`TimeScale.finite_inter_Icc_of_isolated`), and writes it
+    as a `finsum`. Exercises 8.38 and 8.56 are routine and not formalized.
 
 107. **Measure chains (Axioms 8.1–8.3).** `TimeScale.MeasureChain` is a class on a conditionally
     complete linear order `𝕋` carrying its order topology, which is the topology behind
@@ -1444,9 +1450,18 @@ Lean sources: `TimeScales/Extensions/`.
     `ℝ`-algebra, and the quotient rule for a normed field, instead of a general continuous
     bilinear map and "algebraically invertible" `g`.
 
-110. **Not formalized in §8.1.** Example 8.8 (Pospíšil's lexicographic chain) and the
-    pre-differentiability results Exercise 8.10, Corollary 8.11, and Theorems 8.12 and 8.13.
-    Their time-scale versions are in Chapter 1.
+110. **Induction, Corollary 8.11 and Theorem 8.12 on measure chains.**
+    `TimeScale.MeasureChain.induction` is the induction principle (Theorem 1.7) on a measure
+    chain. `TimeScale.MeasureChain.norm_sub_le_of_hasChainDerivAt` is the mean value inequality of
+    Corollary 8.11 for functions differentiable on `[a, b)` and continuous at `b`. Lean does not
+    allow a countable exceptional set (pre-differentiability), as in Chapter 1 of this repository.
+    Theorem 8.12 is `uniformCauchySeqOn_of_hasChainDerivAt` (part (i), as uniform Cauchy
+    convergence on `[c, d]`) and `hasChainDerivAt_of_tendstoUniformlyOn` (part (ii), on an
+    order-connected set `U` at points `t` with `U ∈ 𝓝 t` and `σ(t) ∈ U`), again for differentiable
+    rather than pre-differentiable functions. Not formalized: Example 8.8 (Pospíšil's
+    lexicographic chain, which needs an order topology on the lexicographic sum),
+    Exercise 8.10, and Theorem 8.13 (antiderivatives of regulated functions, which needs
+    pre-differentiability).
 
 111. **Theorem 8.16** (`TimeScale.Nonlinear.exists_unique_solution`). Lean states it for a time
     scale `S` with `|t - t₀| ≤ α` on `S`. In applications `S` is `T ∩ [c, d]`

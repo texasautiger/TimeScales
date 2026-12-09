@@ -1604,3 +1604,13 @@ Every line must report only [propext, Classical.choice, Quot.sound].
 #print axioms TimeScale.Nonlinear.eq_of_isSolution_of_le
 #print axioms TimeScale.Nonlinear.eq_of_isSolution_of_ge
 #print axioms TimeScale.Nonlinear.eqOn_of_isSolution
+#print axioms TimeScale.Alpha.exercise_8_28
+#print axioms TimeScale.finite_inter_Icc_of_isolated
+#print axioms TimeScale.deltaIntegral_eq_finsum_of_isolated
+#print axioms TimeScale.nablaIntegral_eq_finsum_of_isolated
+#print axioms TimeScale.Nabla.exercise_8_55
+#print axioms TimeScale.MeasureChain.induction
+#print axioms TimeScale.MeasureChain.norm_sub_le_of_hasChainDerivAt
+#print axioms TimeScale.MeasureChain.norm_sub_le_of_ordConnected
+#print axioms TimeScale.MeasureChain.uniformCauchySeqOn_of_hasChainDerivAt
+#print axioms TimeScale.MeasureChain.hasChainDerivAt_of_tendstoUniformlyOn
