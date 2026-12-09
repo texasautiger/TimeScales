@@ -6,7 +6,7 @@ Authors: TimeScales Contributors
 module
 
 public import TimeScales.Regressive
-public import TimeScales.Nabla.LdContinuous
+public import TimeScales.Nabla.Basic
 
 /-!
 # ν-regressive functions (Anderson–Bullock–Erbe–Peterson–Tran, §2)
@@ -49,7 +49,7 @@ structure IsNuRegressive (T : TimeScale) (p : ℝ → 𝕂) : Prop where
   /-- `p` is ld-continuous on `T`. -/
   ldContinuous : T.IsLdContinuous p
   /-- `1 - ν(t) • p(t) ≠ 0` for all `t ∈ T_κ`. -/
-  regressive : ∀ t ∈ T.kappaNabla, 1 - T.ν t • p t ≠ 0
+  regressive : ∀ t ∈ T.kappaSub, 1 - T.ν t • p t ≠ 0
 
 /-- ν-circle-plus addition `p ⊕_ν q = p + q - ν p q` (Definition 4). -/
 noncomputable def nuCirclePlus (T : TimeScale) (p q : ℝ → 𝕂) : ℝ → 𝕂 :=
@@ -82,11 +82,11 @@ variable {T : TimeScale} {p q r : ℝ → 𝕂}
 /-- `1 - ν p ≠ 0` holds at *every* point of `T` for `p ∈ ℛ_ν`. -/
 theorem IsNuRegressive.one_sub_nu_smul_ne_zero (hp : T.IsNuRegressive p) {t : ℝ} (ht : t ∈ T) :
     1 - T.ν t • p t ≠ 0 := by
-  by_cases hk : t ∈ T.kappaNabla
+  by_cases hk : t ∈ T.kappaSub
   · exact hp.regressive t hk
   · have hρ : T.ρ t = t := by
       rcases T.isLeftScattered_or_rho_eq ht with h | h
-      · exact absurd (T.mem_kappaNabla_of_isLeftScattered h) hk
+      · exact absurd (T.mem_kappaSub_of_isLeftScattered h) hk
       · exact h
     rw [(T.nu_eq_zero_iff t).mpr hρ, zero_smul, sub_zero]
     exact one_ne_zero
@@ -232,7 +232,7 @@ theorem IsNuRegressive.nuCircleSub (hp : T.IsNuRegressive p) (hq : T.IsNuRegress
 
 /-- A constant `c` is ν-regressive iff `1 - ν(t) c ≠ 0` on `T_κ`. -/
 theorem isNuRegressive_const_iff (T : TimeScale) (c : 𝕂) :
-    T.IsNuRegressive (fun _ ↦ c) ↔ ∀ t ∈ T.kappaNabla, 1 - T.ν t • c ≠ 0 :=
+    T.IsNuRegressive (fun _ ↦ c) ↔ ∀ t ∈ T.kappaSub, 1 - T.ν t • c ≠ 0 :=
   ⟨fun h ↦ h.regressive, fun h ↦ ⟨isLdContinuous_const T c, h⟩⟩
 
 /-! ### Theorem 7: the generalized square -/
@@ -390,7 +390,7 @@ structure IsNuPosRegressive (T : TimeScale) (p : ℝ → ℝ) : Prop where
   /-- `p` is ld-continuous on `T`. -/
   ldContinuous : T.IsLdContinuous p
   /-- `1 - ν(t) p(t) > 0` for all `t ∈ T_κ`. -/
-  posRegressive : ∀ t ∈ T.kappaNabla, 0 < 1 - T.ν t * p t
+  posRegressive : ∀ t ∈ T.kappaSub, 0 < 1 - T.ν t * p t
 
 section PosRegressive
 
@@ -403,11 +403,11 @@ theorem IsNuPosRegressive.isNuRegressive (hp : T.IsNuPosRegressive p) :
 
 theorem IsNuPosRegressive.one_sub_nu_mul_pos (hp : T.IsNuPosRegressive p) {t : ℝ}
     (ht : t ∈ T) : 0 < 1 - T.ν t * p t := by
-  by_cases hk : t ∈ T.kappaNabla
+  by_cases hk : t ∈ T.kappaSub
   · exact hp.posRegressive t hk
   · have hρ : T.ρ t = t := by
       rcases T.isLeftScattered_or_rho_eq ht with h | h
-      · exact absurd (T.mem_kappaNabla_of_isLeftScattered h) hk
+      · exact absurd (T.mem_kappaSub_of_isLeftScattered h) hk
       · exact h
     rw [(T.nu_eq_zero_iff t).mpr hρ]
     norm_num

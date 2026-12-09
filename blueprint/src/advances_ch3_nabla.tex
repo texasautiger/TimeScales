@@ -9,16 +9,19 @@ Throughout, $\T$ is a time scale with backward jump $\rho$ and backward grainine
 $\nu(t) = t - \rho(t)$; $\T_\kappa$ removes a right-scattered minimum. Every result is
 obtained by duality from the delta theory: the \emph{dual time scale} $\T^* = -\T$ has
 $\sigma^*(u) = -\rho(-u)$ and $\mu^*(u) = \nu(-u)$, and the nabla derivative of $f$ at $t$
-is minus the delta derivative of $u \mapsto f(-u)$ at $-t$ on $\T^*$.
+is minus the delta derivative of $u \mapsto f(-u)$ at $-t$ on $\T^*$. The basic objects
+($\T^*$, $\nu$, $\T_\kappa$, the nabla derivative, ld-continuity and the nabla integral) are
+those of Chapter~8 (\texttt{TimeScales/Extensions}); this chapter adds the duality lemmas and
+the theory of the \emph{Advances} chapter on top of them.
 
 \section{Nabla calculus (\S\S 2--3)}
 
 \begin{definition}[Dual time scale, $\nu$, $\T_\kappa$]
 \label{def:nabla_dual}
-\lean{TimeScale.dual, TimeScale.ν, TimeScale.kappaNabla, TimeScale.sigma_neg_dual,
+\lean{TimeScale.dual, TimeScale.ν, TimeScale.kappaSub, TimeScale.sigma_neg_dual,
   TimeScale.mu_dual, TimeScale.neg_mem_kappa_dual_iff}
 \leanok
-\uses{def:jump_operators}
+\uses{def:jump_operators, def:8_dual}
 $\T^* = -\T$ is a time scale with $\sigma^*(-t) = -\rho(t)$ and $\mu^*(-t) = \nu(t)$;
 $-t \in (\T^*)^\kappa$ iff $t \in \T_\kappa$.
 \end{definition}
@@ -27,7 +30,7 @@ $-t \in (\T^*)^\kappa$ iff $t \in \T_\kappa$.
 \label{def:nabla_deriv}
 \lean{TimeScale.HasNablaDerivAt, TimeScale.nablaDeriv, TimeScale.hasNablaDerivAt_iff_dual}
 \leanok
-\uses{def:nabla_dual, def:delta_deriv}
+\uses{def:nabla_dual, def:delta_deriv, def:8_38}
 $f^\nabla(t)$ is the number such that for every $\varepsilon > 0$ there is a neighborhood $U$ of
 $t$ with $|f(\rho(t)) - f(s) - f^\nabla(t)(\rho(t) - s)| \le \varepsilon |\rho(t) - s|$
 for $s \in U \cap \T$. Equivalently, $u \mapsto f(-u)$ has delta derivative $-f^\nabla(t)$ at
@@ -39,7 +42,7 @@ $-t$ on $\T^*$.
 \lean{TimeScale.HasNablaDerivAt.continuousWithinAt, TimeScale.hasNablaDerivAt_iff_of_isLeftScattered,
   TimeScale.hasNablaDerivAt_iff_hasDerivWithinAt, TimeScale.HasNablaDerivAt.apply_rho,
   TimeScale.HasNablaDerivAt.unique}
-\uses{def:nabla_deriv}
+\uses{def:nabla_deriv, thm:8_39}
 Nabla differentiable functions are continuous; at left-scattered points
 $f^\nabla(t) = (f(t) - f(\rho(t)))/\nu(t)$; at left-dense points $f^\nabla$ is the one-sided
 limit of difference quotients; $f(\rho(t)) = f(t) - \nu(t) f^\nabla(t)$.
@@ -53,7 +56,7 @@ Transfer of Theorem 1.16 through $\T^*$.
 \label{thm:nabla_3}
 \lean{TimeScale.HasNablaDerivAt.add, TimeScale.HasNablaDerivAt.const_smul, TimeScale.HasNablaDerivAt.mul,
   TimeScale.HasNablaDerivAt.mul', TimeScale.HasNablaDerivAt.inv, TimeScale.HasNablaDerivAt.div}
-\uses{thm:nabla_2}
+\uses{thm:nabla_2, thm:8_41}
 Sum, product ($(fg)^\nabla = f^\nabla g + f^\rho g^\nabla = f g^\nabla + f^\nabla g^\rho$),
 reciprocal and quotient rules.
 \end{theorem}
@@ -66,7 +69,7 @@ Transfer of Theorem 1.20.
 \label{def:ld_cont}
 \lean{TimeScale.IsLdContinuous, TimeScale.isLdContinuous_iff_dual}
 \leanok
-\uses{def:nabla_dual, def:rd_cont}
+\uses{def:nabla_dual, def:rd_cont, def:8_43}
 $f$ is ld-continuous if it is continuous at left-dense points and has finite right-sided
 limits at right-dense points; equivalently $u \mapsto f(-u)$ is rd-continuous on $\T^*$.
 \end{definition}
@@ -75,7 +78,7 @@ limits at right-dense points; equivalently $u \mapsto f(-u)$ is rd-continuous on
 \label{thm:nabla_integral}
 \lean{TimeScale.nablaIntegral, TimeScale.hasNablaDerivAt_nablaIntegral,
   TimeScale.nablaIntegral_eq_sub_of_hasNablaDerivAt, TimeScale.nablaIntegral_rho}
-\uses{def:ld_cont, def:delta_integral}
+\uses{def:ld_cont, def:delta_integral, def:8_45}
 For ld-continuous $f$, $F(t) = \int_{t_0}^t f(s)\nabla s$ satisfies $F^\nabla = f$, and
 $\int_a^b f \nabla s = F(b) - F(a)$ for any nabla antiderivative $F$.
 \end{theorem}
@@ -183,7 +186,7 @@ Differentiate the product formula; uniqueness from Theorem 13.
 
 \begin{definition}[Definitions 48, 50, 54]
 \label{def:nabla_second_order}
-\lean{TimeScale.Nabla.kappaNabla2, TimeScale.Nabla.L2, TimeScale.Nabla.IsSolution,
+\lean{TimeScale.Nabla.kappaNabla2, TimeScale.Nabla.L2, TimeScale.Nabla.IsSolutionL2,
   TimeScale.Nabla.IsRegressiveEq, TimeScale.Nabla.wronskian, TimeScale.Nabla.IsFundamentalSystem,
   TimeScale.Nabla.IsSolutionRho, TimeScale.Nabla.IsRegressiveRhoEq, TimeScale.Nabla.isSolution_iff_dual}
 \leanok
@@ -194,8 +197,8 @@ $W(y_1, y_2) = y_1 y_2^\nabla - y_1^\nabla y_2$.
 
 \begin{theorem}[Theorems 46, 49 (uniqueness), 51]
 \label{thm:nabla_second_order_basic}
-\lean{TimeScale.Nabla.L2_linear_comb, TimeScale.Nabla.IsSolution.linear_comb,
-  TimeScale.Nabla.IsSolution.add_homogeneous, TimeScale.Nabla.IsSolution.eq_of_initial,
+\lean{TimeScale.Nabla.L2_linear_comb, TimeScale.Nabla.IsSolutionL2.linear_comb,
+  TimeScale.Nabla.IsSolutionL2.add_homogeneous, TimeScale.Nabla.IsSolutionL2.eq_of_initial,
   TimeScale.Nabla.IsFundamentalSystem.general_solution}
 \uses{def:nabla_second_order}
 Linearity, uniqueness of solutions of initial value problems, and the general solution in

@@ -5,7 +5,7 @@ Authors: TimeScales Contributors
 -/
 module
 
-public import TimeScales.Nabla.NablaIntegral
+public import TimeScales.Nabla.Basic
 public import TimeScales.Taylor
 
 /-!
@@ -50,7 +50,7 @@ theorem nablaTaylorMono_succ_apply (k : ℕ) (t s : ℝ) :
 
 @[simp]
 theorem nablaTaylorMono_succ_self (k : ℕ) (t : ℝ) : T.nablaTaylorMono (k + 1) t t = 0 :=
-  T.nablaIntegral_self _ _
+  T.nablaIntegral_self _
 
 /-- `ĥ_k(t, s) = (-1)^k h_k(-t, -s)` with `h_k` the delta polynomials of `-T`. -/
 theorem nablaTaylorMono_eq_dual (k : ℕ) (t s : ℝ) :

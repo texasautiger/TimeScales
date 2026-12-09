@@ -54,10 +54,10 @@ theorem lagrange_identity {x y x' y' : ℝ → ℂ} {t : ℝ} (ht : t ∈ T)
 /-- **Corollary 35 (Abel's formula)**: if `L₁ y = 0` and `L₁* x = 0` on `T_κ`, then
 `x y` is constant on `T`. -/
 theorem abel_first_order {x y x' y' : ℝ → ℂ}
-    (hx : ∀ t ∈ T.kappaNabla, T.HasNablaDerivAt x (x' t) t)
-    (hy : ∀ t ∈ T.kappaNabla, T.HasNablaDerivAt y (y' t) t)
-    (hLy : ∀ t ∈ T.kappaNabla, L₁ p y y' t = 0)
-    (hLx : ∀ t ∈ T.kappaNabla, L₁Adjoint T p x x' t = 0) {a b : ℝ} (ha : a ∈ T) (hb : b ∈ T) :
+    (hx : ∀ t ∈ T.kappaSub, T.HasNablaDerivAt x (x' t) t)
+    (hy : ∀ t ∈ T.kappaSub, T.HasNablaDerivAt y (y' t) t)
+    (hLy : ∀ t ∈ T.kappaSub, L₁ p y y' t = 0)
+    (hLx : ∀ t ∈ T.kappaSub, L₁Adjoint T p x x' t = 0) {a b : ℝ} (ha : a ∈ T) (hb : b ∈ T) :
     x a * y a = x b * y b :=
   T.eq_of_hasNablaDerivAt_zero (f := fun s ↦ x s * y s) ha hb fun t ht ↦ by
     have := lagrange_identity (p := p) ht.1 (hx t ht) (hy t ht)
@@ -68,7 +68,7 @@ and every solution has this form. -/
 theorem ivp_homogeneous (hp : T.IsNuRegressive p) {t₀ : ℝ} (ht₀ : t₀ ∈ T) (y₀ : ℂ) :
     (∀ t ∈ T, T.HasNablaDerivAt (fun s ↦ T.nablaExp p s t₀ * y₀)
         (p t * (T.nablaExp p t t₀ * y₀)) t) ∧
-      ∀ y : ℝ → ℂ, (∀ t ∈ T.kappaNabla, T.HasNablaDerivAt y (p t * y t) t) → y t₀ = y₀ →
+      ∀ y : ℝ → ℂ, (∀ t ∈ T.kappaSub, T.HasNablaDerivAt y (p t * y t) t) → y t₀ = y₀ →
         ∀ t ∈ T, y t = T.nablaExp p t t₀ * y₀ := by
   refine ⟨fun t ht ↦ ?_, fun y hy hy₀ t ht ↦ ?_⟩
   · have h := (T.hasNablaDerivAt_nablaExp hp ht₀ ht).const_mul y₀
@@ -92,7 +92,7 @@ theorem adjoint_rewrite {x : ℝ → ℂ} {x' : ℂ} {t : ℝ} (ht : t ∈ T)
 theorem ivp_adjoint_homogeneous (hp : T.IsNuRegressive p) {t₀ : ℝ} (ht₀ : t₀ ∈ T) (x₀ : ℂ) :
     (∀ t ∈ T, T.HasNablaDerivAt (fun s ↦ T.nablaExp (T.nuCircleMinus p) s t₀ * x₀)
         (-p t * (T.nablaExp (T.nuCircleMinus p) (T.ρ t) t₀ * x₀)) t) ∧
-      ∀ x : ℝ → ℂ, (∀ t ∈ T.kappaNabla, ∃ x', T.HasNablaDerivAt x x' t ∧
+      ∀ x : ℝ → ℂ, (∀ t ∈ T.kappaSub, ∃ x', T.HasNablaDerivAt x x' t ∧
           x' = -p t * x (T.ρ t)) → x t₀ = x₀ →
         ∀ t ∈ T, x t = T.nablaExp (T.nuCircleMinus p) t t₀ * x₀ := by
   have hm := hp.nuCircleMinus
@@ -133,7 +133,7 @@ theorem hasNablaDerivAt_variationOfConstantsAdjoint (hp : T.IsNuRegressive p)
   have hG : T.HasNablaDerivAt
       (fun s ↦ x₀ + T.nablaIntegral (fun τ ↦ T.nablaExp p τ t₀ * f τ) t₀ s)
       (T.nablaExp p t t₀ * f t) t := by
-    simpa using (hasNablaDerivAt_const T x₀ t).add
+    simpa using (hasNablaDerivAt_const (T := T) (t := t) x₀).fun_add
       (T.hasNablaDerivAt_nablaIntegral (isLdContinuous_nablaExp_mul hp hf ht₀) ht₀ ht)
   have hx := he.mul hG ht
   have hval : T.nuCircleMinus p t * T.nablaExp (T.nuCircleMinus p) t t₀ *
@@ -154,7 +154,7 @@ theorem hasNablaDerivAt_variationOfConstantsAdjoint (hp : T.IsNuRegressive p)
 by the variation of constants formula. -/
 theorem eq_variationOfConstantsAdjoint (hp : T.IsNuRegressive p) (hf : T.IsLdContinuous f)
     {t₀ : ℝ} (ht₀ : t₀ ∈ T) {x : ℝ → ℂ} {x₀ : ℂ}
-    (hx : ∀ t ∈ T.kappaNabla, T.HasNablaDerivAt x (-p t * x (T.ρ t) + f t) t)
+    (hx : ∀ t ∈ T.kappaSub, T.HasNablaDerivAt x (-p t * x (T.ρ t) + f t) t)
     (hx₀ : x t₀ = x₀) {t : ℝ} (ht : t ∈ T) :
     x t = variationOfConstantsAdjoint T p f t₀ x₀ t := by
   have hz := (ivp_adjoint_homogeneous hp ht₀ 0).2
@@ -207,7 +207,7 @@ theorem hasNablaDerivAt_variationOfConstants (hp : T.IsNuRegressive p)
   have hG : T.HasNablaDerivAt
       (fun s ↦ y₀ + T.nablaIntegral (fun τ ↦ T.nablaExp p t₀ (T.ρ τ) * f τ) t₀ s)
       (T.nablaExp p t₀ (T.ρ t) * f t) t := by
-    simpa using (hasNablaDerivAt_const T y₀ t).add
+    simpa using (hasNablaDerivAt_const (T := T) (t := t) y₀).fun_add
       (T.hasNablaDerivAt_nablaIntegral (isLdContinuous_nablaExp_rho_mul hp hf ht₀) ht₀ ht)
   have hx := he.mul hG ht
   have h1 : T.nablaExp p (T.ρ t) t₀ * T.nablaExp p t₀ (T.ρ t) = 1 := by
@@ -224,7 +224,7 @@ theorem hasNablaDerivAt_variationOfConstants (hp : T.IsNuRegressive p)
 /-- **Theorem 43 (uniqueness)**. -/
 theorem eq_variationOfConstants (hp : T.IsNuRegressive p) (hf : T.IsLdContinuous f)
     {t₀ : ℝ} (ht₀ : t₀ ∈ T) {y : ℝ → ℂ} {y₀ : ℂ}
-    (hy : ∀ t ∈ T.kappaNabla, T.HasNablaDerivAt y (p t * y t + f t) t)
+    (hy : ∀ t ∈ T.kappaSub, T.HasNablaDerivAt y (p t * y t + f t) t)
     (hy₀ : y t₀ = y₀) {t : ℝ} (ht : t ∈ T) :
     y t = variationOfConstants T p f t₀ y₀ t := by
   have hz := (ivp_homogeneous hp ht₀ 0).2

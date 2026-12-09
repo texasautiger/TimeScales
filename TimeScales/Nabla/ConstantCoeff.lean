@@ -53,11 +53,11 @@ variable {T : TimeScale}
 /-- If `y^∇ = y'` on `T_κ`, `y'^∇ = y''` on `T_κ` and `y'' + p y' + q y = f` on `T_{κ²}`,
 then `y` solves `L₂ y = f`. -/
 theorem isSolution_of_hasNablaDerivAt {p q f y y' y'' : ℝ → ℂ}
-    (hy : ∀ t ∈ T.kappaNabla, T.HasNablaDerivAt y (y' t) t)
-    (hy' : ∀ t ∈ T.kappaNabla, T.HasNablaDerivAt y' (y'' t) t)
+    (hy : ∀ t ∈ T.kappaSub, T.HasNablaDerivAt y (y' t) t)
+    (hy' : ∀ t ∈ T.kappaSub, T.HasNablaDerivAt y' (y'' t) t)
     (hL : ∀ t ∈ kappaNabla2 T, y'' t + p t * y' t + q t * y t = f t) :
-    IsSolution T p q f y := by
-  have hd : ∀ s ∈ T.kappaNabla, y' s = T.nablaDeriv y s := fun s hs ↦
+    IsSolutionL2 T p q f y := by
+  have hd : ∀ s ∈ T.kappaSub, y' s = T.nablaDeriv y s := fun s hs ↦
     ((hy s hs).nablaDeriv_eq hs).symm
   have hdd : ∀ t ∈ kappaNabla2 T, T.HasNablaDerivAt (T.nablaDeriv y) (y'' t) t := fun t ht ↦
     (hy' t ht.1).congr_kappaNabla (neg_mem_kappa2_dual_iff.mpr ht) hd
@@ -67,7 +67,7 @@ theorem isSolution_of_hasNablaDerivAt {p q f y y' y'' : ℝ → ℂ}
   rw [(hdd t ht).nablaDeriv_eq ht.1, ← hd t ht.1]
   exact hL t ht
 
-theorem wronskian_eq_of_hasNablaDerivAt {y₁ y₂ y₁' y₂' : ℝ → ℂ} {t : ℝ} (ht : t ∈ T.kappaNabla)
+theorem wronskian_eq_of_hasNablaDerivAt {y₁ y₂ y₁' y₂' : ℝ → ℂ} {t : ℝ} (ht : t ∈ T.kappaSub)
     (h₁ : T.HasNablaDerivAt y₁ (y₁' t) t) (h₂ : T.HasNablaDerivAt y₂ (y₂' t) t) :
     wronskian T y₁ y₂ t = y₁ t * y₂' t - y₁' t * y₂ t := by
   rw [wronskian, h₁.nablaDeriv_eq ht, h₂.nablaDeriv_eq ht]
@@ -81,7 +81,7 @@ theorem _root_.TimeScale.IsNuRegressive.const_nablaExp {c : ℂ}
 /-- `ê_λ(·, t₀)` with constant `λ` solves `y^∇∇ + α y^∇ + β y = 0` when `λ² + α λ + β = 0`. -/
 theorem nablaExp_isSolution {α β c : ℂ} (hc : T.IsNuRegressive (fun _ ↦ c))
     (hchar : c ^ 2 + α * c + β = 0) {t₀ : ℝ} (ht₀ : t₀ ∈ T) :
-    IsSolution T (fun _ ↦ α) (fun _ ↦ β) 0 (fun s ↦ T.nablaExp (fun _ ↦ c) s t₀) := by
+    IsSolutionL2 T (fun _ ↦ α) (fun _ ↦ β) 0 (fun s ↦ T.nablaExp (fun _ ↦ c) s t₀) := by
   refine isSolution_of_hasNablaDerivAt (y' := fun s ↦ c * T.nablaExp (fun _ ↦ c) s t₀)
     (y'' := fun s ↦ c * (c * T.nablaExp (fun _ ↦ c) s t₀))
     (fun t ht ↦ hc.const_nablaExp ht₀ ht.1)
@@ -100,7 +100,7 @@ theorem one_add_nu_mul_eq_mul {α β l₁ l₂ : ℂ} (hsum : l₁ + l₂ = -α)
   ring
 
 theorem isNuRegressive_roots {α β l₁ l₂ : ℂ} (hsum : l₁ + l₂ = -α) (hprod : l₁ * l₂ = β)
-    (hreg : ∀ t ∈ T.kappaNabla, 1 + (T.ν t : ℂ) * α + (T.ν t : ℂ) ^ 2 * β ≠ 0) :
+    (hreg : ∀ t ∈ T.kappaSub, 1 + (T.ν t : ℂ) * α + (T.ν t : ℂ) ^ 2 * β ≠ 0) :
     T.IsNuRegressive (fun _ ↦ l₁) ∧ T.IsNuRegressive (fun _ ↦ l₂) := by
   refine ⟨⟨isLdContinuous_const T l₁, fun t ht h ↦ hreg t ht ?_⟩,
     ⟨isLdContinuous_const T l₂, fun t ht h ↦ hreg t ht ?_⟩⟩
@@ -108,7 +108,7 @@ theorem isNuRegressive_roots {α β l₁ l₂ : ℂ} (hsum : l₁ + l₂ = -α) 
   · rw [one_add_nu_mul_eq_mul hsum hprod, h, mul_zero]
 
 theorem isRegressiveEq_const {α β : ℂ}
-    (hreg : ∀ t ∈ T.kappaNabla, 1 + (T.ν t : ℂ) * α + (T.ν t : ℂ) ^ 2 * β ≠ 0) :
+    (hreg : ∀ t ∈ T.kappaSub, 1 + (T.ν t : ℂ) * α + (T.ν t : ℂ) ^ 2 * β ≠ 0) :
     IsRegressiveEq T (fun _ ↦ α) (fun _ ↦ β) 0 :=
   ⟨isLdContinuous_const T α, isLdContinuous_const T β, isLdContinuous_const T 0, hreg⟩
 
@@ -117,11 +117,11 @@ theorem isRegressiveEq_const {α β : ℂ}
 section Theorem59
 
 variable {α β l₁ l₂ : ℂ} (hsum : l₁ + l₂ = -α) (hprod : l₁ * l₂ = β)
-  (hreg : ∀ t ∈ T.kappaNabla, 1 + (T.ν t : ℂ) * α + (T.ν t : ℂ) ^ 2 * β ≠ 0)
+  (hreg : ∀ t ∈ T.kappaSub, 1 + (T.ν t : ℂ) * α + (T.ν t : ℂ) ^ 2 * β ≠ 0)
 include hsum hprod hreg
 
 /-- **Theorem 59** (Wronskian): `W(ê_{λ₁}, ê_{λ₂}) = (λ₂ - λ₁) ê_{λ₁ ⊕_ν λ₂}`. -/
-theorem constCoeff_wronskian {t₀ t : ℝ} (ht₀ : t₀ ∈ T) (ht : t ∈ T.kappaNabla) :
+theorem constCoeff_wronskian {t₀ t : ℝ} (ht₀ : t₀ ∈ T) (ht : t ∈ T.kappaSub) :
     wronskian T (fun s ↦ T.nablaExp (fun _ ↦ l₁) s t₀) (fun s ↦ T.nablaExp (fun _ ↦ l₂) s t₀) t =
       (l₂ - l₁) * T.nablaExp (T.nuCirclePlus (fun _ ↦ l₁) (fun _ ↦ l₂)) t t₀ := by
   obtain ⟨h₁, h₂⟩ := isNuRegressive_roots hsum hprod hreg
@@ -148,8 +148,8 @@ theorem constCoeff_isFundamentalSystem (hne : l₁ ≠ l₂) {t₀ : ℝ} (ht₀
 /-- **Theorem 59** (general solution): every solution of (32) is
 `y = c₁ ê_{λ₁}(·, t₀) + c₂ ê_{λ₂}(·, t₀)` on `T_κ`. -/
 theorem constCoeff_general_solution (hne : l₁ ≠ l₂) {t₀ : ℝ} (ht₀ : t₀ ∈ T) {y : ℝ → ℂ}
-    (hy : IsSolution T (fun _ ↦ α) (fun _ ↦ β) 0 y) :
-    ∃ c₁ c₂ : ℂ, ∀ t ∈ T.kappaNabla,
+    (hy : IsSolutionL2 T (fun _ ↦ α) (fun _ ↦ β) 0 y) :
+    ∃ c₁ c₂ : ℂ, ∀ t ∈ T.kappaSub,
       y t = c₁ * T.nablaExp (fun _ ↦ l₁) t t₀ + c₂ * T.nablaExp (fun _ ↦ l₂) t t₀ :=
   (constCoeff_isFundamentalSystem hsum hprod hreg hne ht₀).general_solution
     (isRegressiveEq_const hreg) hy
@@ -157,12 +157,12 @@ theorem constCoeff_general_solution (hne : l₁ ≠ l₂) {t₀ : ℝ} (ht₀ : 
 /-- **Theorem 59** (initial value problem (35)): with `λ₂ - λ₁` in place of `√(α² - 4β)`,
 `y = y₀ (ê_{λ₁} + ê_{λ₂})/2 + (α y₀ + 2 y₀^∇)/(λ₂ - λ₁) · (ê_{λ₂} - ê_{λ₁})/2` solves
 (32) with `y(t₀) = y₀`, `y^∇(t₀) = y₀^∇`. -/
-theorem constCoeff_ivp (hne : l₁ ≠ l₂) {t₀ : ℝ} (ht₀ : t₀ ∈ T.kappaNabla) (y₀ y₀' : ℂ) :
+theorem constCoeff_ivp (hne : l₁ ≠ l₂) {t₀ : ℝ} (ht₀ : t₀ ∈ T.kappaSub) (y₀ y₀' : ℂ) :
     let y : ℝ → ℂ := fun t ↦
       y₀ * ((T.nablaExp (fun _ ↦ l₁) t t₀ + T.nablaExp (fun _ ↦ l₂) t t₀) / 2) +
         (α * y₀ + 2 * y₀') / (l₂ - l₁) *
           ((T.nablaExp (fun _ ↦ l₂) t t₀ - T.nablaExp (fun _ ↦ l₁) t t₀) / 2)
-    IsSolution T (fun _ ↦ α) (fun _ ↦ β) 0 y ∧ y t₀ = y₀ ∧ T.nablaDeriv y t₀ = y₀' := by
+    IsSolutionL2 T (fun _ ↦ α) (fun _ ↦ β) 0 y ∧ y t₀ = y₀ ∧ T.nablaDeriv y t₀ = y₀' := by
   intro y
   obtain ⟨h₁, h₂, -⟩ := constCoeff_isFundamentalSystem hsum hprod hreg hne ht₀.1
   obtain ⟨r₁, r₂⟩ := isNuRegressive_roots hsum hprod hreg
@@ -172,7 +172,7 @@ theorem constCoeff_ivp (hne : l₁ ≠ l₂) {t₀ : ℝ} (ht₀ : t₀ ∈ T.ka
       T.nablaExp (fun _ ↦ l₂) s t₀ := by
     funext s; simp only [y]; ring
   refine ⟨hy ▸ h₁.linear_comb h₂ _ _, by simp [y], ?_⟩
-  rw [hy, (((r₁.const_nablaExp ht₀.1 ht₀.1).const_mul _).add
+  rw [hy, (((r₁.const_nablaExp ht₀.1 ht₀.1).const_mul _).fun_add
     ((r₂.const_nablaExp ht₀.1 ht₀.1).const_mul _)).nablaDeriv_eq ht₀]
   simp only [nablaExp_self]
   have hK : (α * y₀ + 2 * y₀') / (l₂ - l₁) * (l₂ - l₁) = α * y₀ + 2 * y₀' :=
@@ -214,7 +214,7 @@ theorem nuCirclePlus_neg (p : ℝ → ℂ) :
 theorem hasNablaDerivAt_nablaCosh (hp : T.IsNuRegressive p) (hm : T.IsNuRegressive (fun s ↦ -p s))
     {t₀ t : ℝ} (ht₀ : t₀ ∈ T) (ht : t ∈ T) :
     T.HasNablaDerivAt (fun s ↦ nablaCosh T p s t₀) (p t * nablaSinh T p t t₀) t := by
-  have h := ((T.hasNablaDerivAt_nablaExp hp ht₀ ht).add
+  have h := ((T.hasNablaDerivAt_nablaExp hp ht₀ ht).fun_add
     (T.hasNablaDerivAt_nablaExp hm ht₀ ht)).const_mul (1 / 2 : ℂ)
   convert h using 1
   · funext s; simp [nablaCosh]; ring
@@ -250,7 +250,7 @@ theorem nablaCosh_sub_nablaSinh (p : ℝ → ℂ) (t t₀ : ℝ) :
 
 /-- **Lemma 61 (vi)**: `W(cosh_p, sinh_p) = p ê_{ν p²}`. -/
 theorem wronskian_nablaCosh_nablaSinh (hp : T.IsNuRegressive p)
-    (hm : T.IsNuRegressive (fun s ↦ -p s)) {t₀ t : ℝ} (ht₀ : t₀ ∈ T) (ht : t ∈ T.kappaNabla) :
+    (hm : T.IsNuRegressive (fun s ↦ -p s)) {t₀ t : ℝ} (ht₀ : t₀ ∈ T) (ht : t ∈ T.kappaSub) :
     wronskian T (fun s ↦ nablaCosh T p s t₀) (fun s ↦ nablaSinh T p s t₀) t =
       p t * T.nablaExp (fun s ↦ (T.ν s : ℂ) * p s ^ 2) t t₀ := by
   rw [wronskian_eq_of_hasNablaDerivAt (y₁' := fun t ↦ p t * nablaSinh T p t t₀)
@@ -261,8 +261,8 @@ theorem wronskian_nablaCosh_nablaSinh (hp : T.IsNuRegressive p)
 /-- **Exercise 62**: `cosh_γ` and `sinh_γ` solve `y^∇∇ - γ² y = 0`. -/
 theorem nablaCosh_isSolution {γ : ℂ} (hp : T.IsNuRegressive (fun _ ↦ γ))
     (hm : T.IsNuRegressive (fun _ ↦ -γ)) {t₀ : ℝ} (ht₀ : t₀ ∈ T) :
-    IsSolution T (fun _ ↦ 0) (fun _ ↦ -γ ^ 2) 0 (fun s ↦ nablaCosh T (fun _ ↦ γ) s t₀) ∧
-      IsSolution T (fun _ ↦ 0) (fun _ ↦ -γ ^ 2) 0 (fun s ↦ nablaSinh T (fun _ ↦ γ) s t₀) := by
+    IsSolutionL2 T (fun _ ↦ 0) (fun _ ↦ -γ ^ 2) 0 (fun s ↦ nablaCosh T (fun _ ↦ γ) s t₀) ∧
+      IsSolutionL2 T (fun _ ↦ 0) (fun _ ↦ -γ ^ 2) 0 (fun s ↦ nablaSinh T (fun _ ↦ γ) s t₀) := by
   constructor
   · refine isSolution_of_hasNablaDerivAt
       (fun t ht ↦ hasNablaDerivAt_nablaCosh (p := fun _ ↦ γ) hp hm ht₀ ht.1)
@@ -279,8 +279,8 @@ theorem nablaCosh_isSolution {γ : ℂ} (hp : T.IsNuRegressive (fun _ ↦ γ))
 solution of `y^∇∇ - γ² y = 0` is `c₁ cosh_γ(·, t₀) + c₂ sinh_γ(·, t₀)` on `T_κ`. -/
 theorem nablaCosh_general_solution {γ : ℂ} (hγ : γ ≠ 0) (hp : T.IsNuRegressive (fun _ ↦ γ))
     (hm : T.IsNuRegressive (fun _ ↦ -γ)) {t₀ : ℝ} (ht₀ : t₀ ∈ T) {y : ℝ → ℂ}
-    (hy : IsSolution T (fun _ ↦ 0) (fun _ ↦ -γ ^ 2) 0 y) :
-    ∃ c₁ c₂ : ℂ, ∀ t ∈ T.kappaNabla,
+    (hy : IsSolutionL2 T (fun _ ↦ 0) (fun _ ↦ -γ ^ 2) 0 y) :
+    ∃ c₁ c₂ : ℂ, ∀ t ∈ T.kappaSub,
       y t = c₁ * nablaCosh T (fun _ ↦ γ) t t₀ + c₂ * nablaSinh T (fun _ ↦ γ) t t₀ := by
   have hreg : IsRegressiveEq T (fun _ ↦ 0) (fun _ ↦ -γ ^ 2) 0 := by
     refine isRegressiveEq_const fun t ht ↦ ?_
@@ -296,14 +296,14 @@ theorem nablaCosh_general_solution {γ : ℂ} (hγ : γ ≠ 0) (hp : T.IsNuRegre
 /-- **Exercise 64**: `y = y₀ cosh_γ + (y₀^∇ / γ) sinh_γ` solves the IVP for
 `y^∇∇ - γ² y = 0`. -/
 theorem nablaCosh_ivp {γ : ℂ} (hγ : γ ≠ 0) (hp : T.IsNuRegressive (fun _ ↦ γ))
-    (hm : T.IsNuRegressive (fun _ ↦ -γ)) {t₀ : ℝ} (ht₀ : t₀ ∈ T.kappaNabla) (y₀ y₀' : ℂ) :
+    (hm : T.IsNuRegressive (fun _ ↦ -γ)) {t₀ : ℝ} (ht₀ : t₀ ∈ T.kappaSub) (y₀ y₀' : ℂ) :
     let y : ℝ → ℂ := fun t ↦ y₀ * nablaCosh T (fun _ ↦ γ) t t₀ +
       y₀' / γ * nablaSinh T (fun _ ↦ γ) t t₀
-    IsSolution T (fun _ ↦ 0) (fun _ ↦ -γ ^ 2) 0 y ∧ y t₀ = y₀ ∧ T.nablaDeriv y t₀ = y₀' := by
+    IsSolutionL2 T (fun _ ↦ 0) (fun _ ↦ -γ ^ 2) 0 y ∧ y t₀ = y₀ ∧ T.nablaDeriv y t₀ = y₀' := by
   intro y
   obtain ⟨h₁, h₂⟩ := nablaCosh_isSolution hp hm ht₀.1
   refine ⟨h₁.linear_comb h₂ _ _, by simp [y, nablaCosh, nablaSinh], ?_⟩
-  rw [(((hasNablaDerivAt_nablaCosh (p := fun _ ↦ γ) hp hm ht₀.1 ht₀.1).const_mul y₀).add
+  rw [(((hasNablaDerivAt_nablaCosh (p := fun _ ↦ γ) hp hm ht₀.1 ht₀.1).const_mul y₀).fun_add
     ((hasNablaDerivAt_nablaSinh (p := fun _ ↦ γ) hp hm ht₀.1 ht₀.1).const_mul _)).nablaDeriv_eq
     ht₀]
   simp only [nablaCosh, nablaSinh, nablaExp_self]
@@ -348,7 +348,7 @@ include hp hm
 /-- **Lemma 67 (i)**: `cos_p^∇ = -p sin_p`. -/
 theorem hasNablaDerivAt_nablaCos {t₀ t : ℝ} (ht₀ : t₀ ∈ T) (ht : t ∈ T) :
     T.HasNablaDerivAt (fun s ↦ nablaCos T p s t₀) (-p t * nablaSin T p t t₀) t := by
-  have h := ((T.hasNablaDerivAt_nablaExp hp ht₀ ht).add
+  have h := ((T.hasNablaDerivAt_nablaExp hp ht₀ ht).fun_add
     (T.hasNablaDerivAt_nablaExp hm ht₀ ht)).const_mul (1 / 2 : ℂ)
   convert h using 1
   · funext s; simp [nablaCos]; ring
@@ -357,7 +357,7 @@ theorem hasNablaDerivAt_nablaCos {t₀ t : ℝ} (ht₀ : t₀ ∈ T) (ht : t ∈
 /-- **Lemma 67 (ii)**: `sin_p^∇ = p cos_p`. -/
 theorem hasNablaDerivAt_nablaSin {t₀ t : ℝ} (ht₀ : t₀ ∈ T) (ht : t ∈ T) :
     T.HasNablaDerivAt (fun s ↦ nablaSin T p s t₀) (p t * nablaCos T p t t₀) t := by
-  have h := ((T.hasNablaDerivAt_nablaExp hp ht₀ ht).sub
+  have h := ((T.hasNablaDerivAt_nablaExp hp ht₀ ht).fun_sub
     (T.hasNablaDerivAt_nablaExp hm ht₀ ht)).const_mul (1 / (2 * Complex.I))
   convert h using 1
   · funext s; simp only [nablaSin]; ring
@@ -381,7 +381,7 @@ theorem nablaCos_sq_add_nablaSin_sq {t₀ t : ℝ} (ht₀ : t₀ ∈ T) (ht : t 
   ring
 
 /-- **Lemma 67 (vi)**: `W(cos_p, sin_p) = p ê_{-ν p²}`. -/
-theorem wronskian_nablaCos_nablaSin {t₀ t : ℝ} (ht₀ : t₀ ∈ T) (ht : t ∈ T.kappaNabla) :
+theorem wronskian_nablaCos_nablaSin {t₀ t : ℝ} (ht₀ : t₀ ∈ T) (ht : t ∈ T.kappaSub) :
     wronskian T (fun s ↦ nablaCos T p s t₀) (fun s ↦ nablaSin T p s t₀) t =
       p t * T.nablaExp (fun s ↦ -((T.ν s : ℂ) * p s ^ 2)) t t₀ := by
   rw [wronskian_eq_of_hasNablaDerivAt (y₁' := fun t ↦ -p t * nablaSin T p t t₀)
@@ -401,8 +401,8 @@ theorem isNuRegressive_I_mul (γ : ℝ) (s : ℂ) (hs : s = 1 ∨ s = -1) :
 /-- **Theorem 69**: for real `γ ≠ 0` and `t₀ ∈ T`, every solution of `y^∇∇ + γ² y = 0` is
 `c₁ cos_γ(·, t₀) + c₂ sin_γ(·, t₀)` on `T_κ`. -/
 theorem nablaCos_general_solution {γ : ℝ} (hγ : γ ≠ 0) {t₀ : ℝ} (ht₀ : t₀ ∈ T) {y : ℝ → ℂ}
-    (hy : IsSolution T (fun _ ↦ 0) (fun _ ↦ (γ : ℂ) ^ 2) 0 y) :
-    ∃ c₁ c₂ : ℂ, ∀ t ∈ T.kappaNabla,
+    (hy : IsSolutionL2 T (fun _ ↦ 0) (fun _ ↦ (γ : ℂ) ^ 2) 0 y) :
+    ∃ c₁ c₂ : ℂ, ∀ t ∈ T.kappaSub,
       y t = c₁ * nablaCos T (fun _ ↦ (γ : ℂ)) t t₀ + c₂ * nablaSin T (fun _ ↦ (γ : ℂ)) t t₀ := by
   have hp : T.IsNuRegressive (fun _ ↦ Complex.I * (γ : ℂ)) := by
     simpa using isNuRegressive_I_mul (T := T) γ 1 (Or.inl rfl)
@@ -416,14 +416,14 @@ theorem nablaCos_general_solution {γ : ℝ} (hγ : γ ≠ 0) {t₀ : ℝ} (ht�
     ring_nf
     rw [Complex.I_sq]
     ring
-  have h₁ : IsSolution T (fun _ ↦ 0) (fun _ ↦ (γ : ℂ) ^ 2) 0
+  have h₁ : IsSolutionL2 T (fun _ ↦ 0) (fun _ ↦ (γ : ℂ) ^ 2) 0
       (fun s ↦ nablaCos T (fun _ ↦ (γ : ℂ)) s t₀) := by
     refine isSolution_of_hasNablaDerivAt
       (fun t ht ↦ hasNablaDerivAt_nablaCos (p := fun _ ↦ (γ : ℂ)) hp hm ht₀ ht.1)
       (fun t ht ↦ ((hasNablaDerivAt_nablaSin (p := fun _ ↦ (γ : ℂ)) hp hm ht₀ ht.1).const_mul
         (-(γ : ℂ)))) fun t _ ↦ ?_
     simp only [Pi.zero_apply]; ring
-  have h₂ : IsSolution T (fun _ ↦ 0) (fun _ ↦ (γ : ℂ) ^ 2) 0
+  have h₂ : IsSolutionL2 T (fun _ ↦ 0) (fun _ ↦ (γ : ℂ) ^ 2) 0
       (fun s ↦ nablaSin T (fun _ ↦ (γ : ℂ)) s t₀) := by
     refine isSolution_of_hasNablaDerivAt
       (fun t ht ↦ hasNablaDerivAt_nablaSin (p := fun _ ↦ (γ : ℂ)) hp hm ht₀ ht.1)
@@ -460,7 +460,7 @@ theorem nablaExp_mul_nablaExp_div {p q : ℝ → ℂ} (hp : T.IsNuRegressive p)
 `(ê_{p+q} + ê_{p-q})/2` and `y₂ = (ê_{p+q} - ê_{p-q})/2`, `W(y₁, y₂) = q ê_{(p+q) ⊕_ν (p-q)}`,
 and `(p+q) ⊕_ν (p-q) = -α - ν β` when `p = -α/2`, `q² = (α² - 4β)/4`. -/
 theorem wronskian_expCosh_expSinh {a b : ℂ} (ha : T.IsNuRegressive (fun _ ↦ a + b))
-    (hb : T.IsNuRegressive (fun _ ↦ a - b)) {t₀ t : ℝ} (ht₀ : t₀ ∈ T) (ht : t ∈ T.kappaNabla) :
+    (hb : T.IsNuRegressive (fun _ ↦ a - b)) {t₀ t : ℝ} (ht₀ : t₀ ∈ T) (ht : t ∈ T.kappaSub) :
     wronskian T (fun s ↦ (T.nablaExp (fun _ ↦ a + b) s t₀ + T.nablaExp (fun _ ↦ a - b) s t₀) / 2)
       (fun s ↦ (T.nablaExp (fun _ ↦ a + b) s t₀ - T.nablaExp (fun _ ↦ a - b) s t₀) / 2) t =
       b * T.nablaExp (fun s ↦ 2 * a - (T.ν s : ℂ) * (a ^ 2 - b ^ 2)) t t₀ := by
@@ -470,12 +470,12 @@ theorem wronskian_expCosh_expSinh {a b : ℂ} (ha : T.IsNuRegressive (fun _ ↦ 
       (fun s ↦ (T.nablaExp (fun _ ↦ a + b) s t₀ + T.nablaExp (fun _ ↦ a - b) s t₀) / 2)
       (1 / 2 * ((a + b) * T.nablaExp (fun _ ↦ a + b) t t₀ +
         (a - b) * T.nablaExp (fun _ ↦ a - b) t t₀)) t :=
-    ((e₁.add e₂).const_mul (1 / 2 : ℂ)).congr ht.1 (fun _ _ ↦ by ring)
+    ((e₁.fun_add e₂).const_mul (1 / 2 : ℂ)).congr ht.1 (fun _ _ ↦ by ring)
   have d₂ : T.HasNablaDerivAt
       (fun s ↦ (T.nablaExp (fun _ ↦ a + b) s t₀ - T.nablaExp (fun _ ↦ a - b) s t₀) / 2)
       (1 / 2 * ((a + b) * T.nablaExp (fun _ ↦ a + b) t t₀ -
         (a - b) * T.nablaExp (fun _ ↦ a - b) t t₀)) t :=
-    ((e₁.sub e₂).const_mul (1 / 2 : ℂ)).congr ht.1 (fun _ _ ↦ by ring)
+    ((e₁.fun_sub e₂).const_mul (1 / 2 : ℂ)).congr ht.1 (fun _ _ ↦ by ring)
   rw [wronskian, d₁.nablaDeriv_eq ht, d₂.nablaDeriv_eq ht]
   have hfun : T.nuCirclePlus (fun _ ↦ a + b) (fun _ ↦ a - b) =
       fun s ↦ 2 * a - (T.ν s : ℂ) * (a ^ 2 - b ^ 2) := by
@@ -515,7 +515,7 @@ theorem hasNablaDerivAt_reductionOfOrder {t₀ t : ℝ} (ht₀ : t₀ ∈ T) (ht
 
 /-- **Theorem 72**: `y₂` solves `y^∇∇ - 2c y^∇ + c² y = 0`. -/
 theorem reductionOfOrder_isSolution {t₀ : ℝ} (ht₀ : t₀ ∈ T) :
-    IsSolution T (fun _ ↦ -2 * c) (fun _ ↦ c ^ 2) 0 (reductionOfOrder T c t₀) := by
+    IsSolutionL2 T (fun _ ↦ -2 * c) (fun _ ↦ c ^ 2) 0 (reductionOfOrder T c t₀) := by
   refine isSolution_of_hasNablaDerivAt
     (y' := fun s ↦ c * reductionOfOrder T c t₀ s + T.nablaExp (fun _ ↦ c) s t₀)
     (y'' := fun s ↦ c * (c * reductionOfOrder T c t₀ s + T.nablaExp (fun _ ↦ c) s t₀) +
@@ -528,7 +528,7 @@ theorem reductionOfOrder_isSolution {t₀ : ℝ} (ht₀ : t₀ ∈ T) :
 
 /-- **Theorem 72** (Wronskian): `W(ê_c, y₂) = ê_{c ⊕_ν c} = ê_{2c - ν c²}`
 (which is `ê_{-α-να²/4}` for `c = -α/2`). -/
-theorem reductionOfOrder_wronskian {t₀ t : ℝ} (ht₀ : t₀ ∈ T) (ht : t ∈ T.kappaNabla) :
+theorem reductionOfOrder_wronskian {t₀ t : ℝ} (ht₀ : t₀ ∈ T) (ht : t ∈ T.kappaSub) :
     wronskian T (fun s ↦ T.nablaExp (fun _ ↦ c) s t₀) (reductionOfOrder T c t₀) t =
       T.nablaExp (fun s ↦ 2 * c - (T.ν s : ℂ) * c ^ 2) t t₀ := by
   rw [wronskian_eq_of_hasNablaDerivAt (y₁' := fun s ↦ c * T.nablaExp (fun _ ↦ c) s t₀)
@@ -543,8 +543,8 @@ theorem reductionOfOrder_wronskian {t₀ t : ℝ} (ht₀ : t₀ ∈ T) (ht : t �
 /-- **Theorem 72** (general solution): every solution of `y^∇∇ - 2c y^∇ + c² y = 0` is
 `c₁ ê_c(·, t₀) + c₂ y₂` on `T_κ`. -/
 theorem reductionOfOrder_general_solution {t₀ : ℝ} (ht₀ : t₀ ∈ T) {y : ℝ → ℂ}
-    (hy : IsSolution T (fun _ ↦ -2 * c) (fun _ ↦ c ^ 2) 0 y) :
-    ∃ c₁ c₂ : ℂ, ∀ t ∈ T.kappaNabla,
+    (hy : IsSolutionL2 T (fun _ ↦ -2 * c) (fun _ ↦ c ^ 2) 0 y) :
+    ∃ c₁ c₂ : ℂ, ∀ t ∈ T.kappaSub,
       y t = c₁ * T.nablaExp (fun _ ↦ c) t t₀ + c₂ * reductionOfOrder T c t₀ t := by
   have hreg : IsRegressiveEq T (fun _ ↦ -2 * c) (fun _ ↦ c ^ 2) 0 := by
     refine isRegressiveEq_const fun t ht ↦ ?_

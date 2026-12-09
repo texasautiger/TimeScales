@@ -88,7 +88,7 @@ theorem HasMNablaDerivAt.apply_rho {A : ℝ → Matrix m n 𝕂} {A' : Matrix m 
   simpa only [Matrix.sub_apply, Matrix.smul_apply] using (h i j).apply_rho ht
 
 theorem HasMNablaDerivAt.unique {A : ℝ → Matrix m n 𝕂} {A₁ A₂ : Matrix m n 𝕂}
-    (h₁ : HasMNablaDerivAt T A A₁ t) (h₂ : HasMNablaDerivAt T A A₂ t) (ht : t ∈ T.kappaNabla) :
+    (h₁ : HasMNablaDerivAt T A A₁ t) (h₂ : HasMNablaDerivAt T A A₂ t) (ht : t ∈ T.kappaSub) :
     A₁ = A₂ := by
   ext i j
   exact (h₁ i j).unique (h₂ i j) ht
@@ -145,7 +145,7 @@ theorem HasMNablaDerivAt.mul_const {A : ℝ → Matrix m n 𝕂} {A' : Matrix m 
 
 /-- **Theorem 78 (iv).** `(A⁻¹)^∇ = -(A^ρ)⁻¹ A^∇ A⁻¹` if `A A^ρ` is invertible. -/
 theorem HasMNablaDerivAt.inv [DecidableEq n] {A : ℝ → Matrix n n 𝕂} {A' : Matrix n n 𝕂}
-    (hA : HasMNablaDerivAt T A A' t) (ht : t ∈ T.kappaNabla) (h₁ : IsUnit (A t))
+    (hA : HasMNablaDerivAt T A A' t) (ht : t ∈ T.kappaSub) (h₁ : IsUnit (A t))
     (h₂ : IsUnit (A (T.ρ t))) :
     HasMNablaDerivAt T (fun s ↦ (A s)⁻¹) (-(A (T.ρ t))⁻¹ * A' * (A t)⁻¹) t := by
   have h := hA.dual.inv (T.neg_mem_kappa_dual_iff.mpr ht) (by simpa using h₁)
@@ -167,7 +167,7 @@ variable [DecidableEq n]
 `T_κ`. -/
 structure IsMNuRegressive (T : TimeScale) (A : ℝ → Matrix n n 𝕂) : Prop where
   ldContinuous : T.IsLdContinuous A
-  isUnit : ∀ t ∈ T.kappaNabla, IsUnit (1 - T.ν t • A t)
+  isUnit : ∀ t ∈ T.kappaSub, IsUnit (1 - T.ν t • A t)
 
 theorem isMNuRegressive_iff_dual {A : ℝ → Matrix n n 𝕂} :
     IsMNuRegressive T A ↔ IsMRegressive T.dual (fun u ↦ -A (-u)) := by
@@ -196,7 +196,7 @@ theorem isUnit_one_sub_nu_smul_iff (c : ℝ) (M : Matrix n n 𝕂) :
 
 /-- **Exercise 80.** `A ∈ ℛ_ν` iff `A` is ld-continuous and its eigenvalues are ν-regressive. -/
 theorem isMNuRegressive_iff_eigenvalues {A : ℝ → Matrix n n 𝕂} :
-    IsMNuRegressive T A ↔ T.IsLdContinuous A ∧ ∀ t ∈ T.kappaNabla, ∀ l : 𝕂,
+    IsMNuRegressive T A ↔ T.IsLdContinuous A ∧ ∀ t ∈ T.kappaSub, ∀ l : 𝕂,
       Module.End.HasEigenvalue (Matrix.toLin' (A t)) l → 1 - (T.ν t : 𝕂) * l ≠ 0 :=
   ⟨fun h ↦ ⟨h.1, fun t ht ↦ (isUnit_one_sub_nu_smul_iff _ _).mp (h.2 t ht)⟩,
     fun h ↦ ⟨h.1, fun t ht ↦ (isUnit_one_sub_nu_smul_iff _ _).mpr (h.2 t ht)⟩⟩
@@ -212,7 +212,7 @@ theorem det_one_sub_nu_smul_fin_two (c : ℝ) (A : Matrix (Fin 2) (Fin 2) 𝕂) 
 /-- **Exercise 81.** A `2 × 2` matrix function is ν-regressive iff it is ld-continuous and
 `tr A - ν det A` is ν-regressive (pointwise condition). -/
 theorem isMNuRegressive_fin_two_iff {A : ℝ → Matrix (Fin 2) (Fin 2) 𝕂} :
-    IsMNuRegressive T A ↔ T.IsLdContinuous A ∧ ∀ t ∈ T.kappaNabla,
+    IsMNuRegressive T A ↔ T.IsLdContinuous A ∧ ∀ t ∈ T.kappaSub,
       1 - T.ν t • ((A t).trace - (T.ν t : 𝕂) * (A t).det) ≠ 0 := by
   have key : ∀ t, IsUnit (1 - T.ν t • A t) ↔
       1 - T.ν t • ((A t).trace - (T.ν t : 𝕂) * (A t).det) ≠ 0 := fun t ↦ by
@@ -290,7 +290,7 @@ theorem IsMNuRegressive.mNuCircleMinus {A : ℝ → Matrix n n 𝕂} (hA : IsMNu
 
 /-- **Lemma 85** (inverses): `A ⊕_ν (⊖_ν A) = 0` on `T_κ`. -/
 theorem mNuCirclePlus_mNuCircleMinus {A : ℝ → Matrix n n 𝕂} (hA : IsMNuRegressive T A)
-    {t : ℝ} (ht : t ∈ T.kappaNabla) : mNuCirclePlus T A (mNuCircleMinus T A) t = 0 := by
+    {t : ℝ} (ht : t ∈ T.kappaSub) : mNuCirclePlus T A (mNuCircleMinus T A) t = 0 := by
   have h := mCirclePlus_mCircleMinus hA.dual (T.neg_mem_kappa_dual_iff.mpr ht)
   rw [mNuCircleMinus_dual] at h
   have h2 := congrFun (mNuCirclePlus_dual (T := T) A (mNuCircleMinus T A)) (-t)
@@ -348,7 +348,7 @@ theorem mNuCirclePlus_conjTranspose (A B : ℝ → Matrix n n 𝕂) (t : ℝ) :
 /-- Solutions of `Y^∇ = A(t) Y` (equation (43), matrix form) on `T_κ`. -/
 def IsMNablaSolution {m : Type*} [Fintype m] (T : TimeScale) (A : ℝ → Matrix n n 𝕂)
     (Y : ℝ → Matrix n m 𝕂) : Prop :=
-  ∀ t ∈ T.kappaNabla, HasMNablaDerivAt T Y (A t * Y t) t
+  ∀ t ∈ T.kappaSub, HasMNablaDerivAt T Y (A t * Y t) t
 
 omit [DecidableEq n] in
 theorem isMNablaSolution_iff_dual {m : Type*} [Fintype m] {A : ℝ → Matrix n n 𝕂}
@@ -376,7 +376,7 @@ theorem isMNablaSolution_nablaMExp (hA : IsMNuRegressive T A) {s : ℝ} (hs : s 
   simpa only [nablaMExp, neg_neg] using isMSolution_mExp hA.dual (s := -s) (by simpa using hs)
 
 theorem hasMNablaDerivAt_nablaMExp (hA : IsMNuRegressive T A) {s t : ℝ} (hs : s ∈ T)
-    (ht : t ∈ T.kappaNabla) :
+    (ht : t ∈ T.kappaSub) :
     HasMNablaDerivAt T (fun r ↦ nablaMExp T A r s) (A t * nablaMExp T A t s) t :=
   isMNablaSolution_nablaMExp hA hs t ht
 
@@ -470,7 +470,7 @@ theorem nablaMExp_mNuCirclePlus (hA : IsMNuRegressive T A) (hB : IsMNuRegressive
 
 /-- **Theorem 95.** If `C^∇ = A C - C^ρ A`, then `C(t) ê_A(t, s) = ê_A(t, s) C(s)`. -/
 theorem nablaMExp_comm_of_hasMNablaDerivAt (hA : IsMNuRegressive T A) {C : ℝ → Matrix n n 𝕂}
-    (hC : ∀ t ∈ T.kappaNabla, HasMNablaDerivAt T C (A t * C t - C (T.ρ t) * A t) t) {s : ℝ}
+    (hC : ∀ t ∈ T.kappaSub, HasMNablaDerivAt T C (A t * C t - C (T.ρ t) * A t) t) {s : ℝ}
     (hs : s ∈ T) : ∀ t ∈ T, C t * nablaMExp T A t s = nablaMExp T A t s * C s := by
   intro t ht
   have := mExp_comm_of_hasMDerivAt hA.dual (C := fun u ↦ C (-u)) (fun u hu ↦ by
@@ -487,7 +487,7 @@ theorem nablaMExp_comm_const (hA : IsMNuRegressive T A) (C : Matrix n n 𝕂)
     (hC : ∀ t ∈ T, C * A t = A t * C) {s : ℝ} (hs : s ∈ T) :
     ∀ t ∈ T, C * nablaMExp T A t s = nablaMExp T A t s * C := by
   refine nablaMExp_comm_of_hasMNablaDerivAt hA (C := fun _ ↦ C) (fun t ht ↦ ?_) hs
-  rw [hC t (T.kappaNabla_subset ht), sub_self]
+  rw [hC t (T.kappaSub_subset ht), sub_self]
   exact hasMNablaDerivAt_const C
 
 /-! ### Liouville's formula (Theorem 98) -/

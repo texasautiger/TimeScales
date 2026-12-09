@@ -6,7 +6,7 @@ Authors: TimeScales Contributors
 module
 
 public import TimeScales.LinearEquations
-public import TimeScales.Nabla.NablaIntegral
+public import TimeScales.Nabla.Basic
 public import TimeScales.Nabla.Regressive
 
 /-!
@@ -135,7 +135,7 @@ theorem hasNablaDerivAt_nablaExp (hp : T.IsNuRegressive p) {t₀ t : ℝ} (ht₀
     T.HasNablaDerivAt (fun s ↦ T.nablaExp p s t₀) (p t * T.nablaExp p t t₀) t := by
   have h := T.dual.hasDeltaDerivAt_deltaExp hp.dual (t₀ := -t₀) (t := -t) (by simpa using ht₀)
     (by simpa using ht)
-  have := HasNablaDerivAt.of_dual (T := T) (f := fun s ↦ T.nablaExp p s t₀)
+  have := HasNablaDerivAt.of_dual' (T := T) (f := fun s ↦ T.nablaExp p s t₀)
     (h.congr (by simpa using ht) fun u _ ↦ by rw [nablaExp_eq_dual, neg_neg])
   simpa [nablaExp_eq_dual] using this
 
@@ -145,7 +145,7 @@ theorem continuousOn_nablaExp (hp : T.IsNuRegressive p) {t₀ : ℝ} (ht₀ : t�
 
 /-- **Theorem 13 (uniqueness)**: if `y^∇ = p y` on `T_κ`, then `y(t) = y(t₀) ê_p(t, t₀)`. -/
 theorem eq_mul_nablaExp_of_hasNablaDerivAt (hp : T.IsNuRegressive p) {y : ℝ → ℂ}
-    (hy : ∀ t ∈ T.kappaNabla, T.HasNablaDerivAt y (p t * y t) t)
+    (hy : ∀ t ∈ T.kappaSub, T.HasNablaDerivAt y (p t * y t) t)
     {t t₀ : ℝ} (ht : t ∈ T) (ht₀ : t₀ ∈ T) :
     y t = y t₀ * T.nablaExp p t t₀ := by
   have := T.dual.eq_mul_deltaExp_of_hasDeltaDerivAt hp.dual (y := fun u ↦ y (-u))
@@ -157,7 +157,7 @@ theorem eq_mul_nablaExp_of_hasNablaDerivAt (hp : T.IsNuRegressive p) {y : ℝ �
 /-- **Theorems 12–13** combined: `ê_p(·, t₀)` is the unique solution of `y^∇ = p y`,
 `y(t₀) = 1`. -/
 theorem eq_nablaExp_of_hasNablaDerivAt (hp : T.IsNuRegressive p) {y : ℝ → ℂ}
-    (hy : ∀ t ∈ T.kappaNabla, T.HasNablaDerivAt y (p t * y t) t)
+    (hy : ∀ t ∈ T.kappaSub, T.HasNablaDerivAt y (p t * y t) t)
     {t₀ : ℝ} (ht₀ : t₀ ∈ T) (hy₀ : y t₀ = 1) {t : ℝ} (ht : t ∈ T) :
     y t = T.nablaExp p t t₀ := by
   rw [T.eq_mul_nablaExp_of_hasNablaDerivAt hp hy ht ht₀, hy₀, one_mul]
@@ -281,13 +281,13 @@ theorem hasNablaDerivAt_nablaExpReal (hp : T.IsNuRegressive p) {t₀ t : ℝ} (h
     T.HasNablaDerivAt (fun s ↦ T.nablaExpReal p s t₀) (p t * T.nablaExpReal p t t₀) t := by
   have h := T.dual.hasDeltaDerivAt_deltaExpReal hp.dual (t₀ := -t₀) (t := -t)
     (by simpa using ht₀) (by simpa using ht)
-  have := HasNablaDerivAt.of_dual (T := T) (f := fun s ↦ T.nablaExpReal p s t₀)
+  have := HasNablaDerivAt.of_dual' (T := T) (f := fun s ↦ T.nablaExpReal p s t₀)
     (h.congr (by simpa using ht) fun u _ ↦ by rw [nablaExpReal_eq_dual, neg_neg])
   simpa [nablaExpReal_eq_dual] using this
 
 /-- **Theorem 13 (real version)**: uniqueness for `y^∇ = p y` with real `y`. -/
 theorem eq_mul_nablaExpReal_of_hasNablaDerivAt (hp : T.IsNuRegressive p) {y : ℝ → ℝ}
-    (hy : ∀ t ∈ T.kappaNabla, T.HasNablaDerivAt y (p t * y t) t)
+    (hy : ∀ t ∈ T.kappaSub, T.HasNablaDerivAt y (p t * y t) t)
     {t t₀ : ℝ} (ht : t ∈ T) (ht₀ : t₀ ∈ T) :
     y t = y t₀ * T.nablaExpReal p t t₀ := by
   have := T.dual.eq_mul_deltaExpReal_of_hasDeltaDerivAt hp.dual (y := fun u ↦ y (-u))
@@ -331,8 +331,8 @@ theorem nablaExpReal_rho_mul_neg (hp : T.IsNuRegressive p) {t t₀ : ℝ} (ht : 
 /-- **Theorem 20(iii)**: if `1 - ν p < 0` on `T_κ`, then `ê_p(·, t₀)` changes sign at every
 point of `T_κ`. -/
 theorem nablaExpReal_changes_sign (hp : T.IsNuRegressive p) {t₀ : ℝ} (ht₀ : t₀ ∈ T)
-    (hneg : ∀ t ∈ T.kappaNabla, 1 - T.ν t * p t < 0) :
-    ∀ t ∈ T.kappaNabla, T.nablaExpReal p (T.ρ t) t₀ * T.nablaExpReal p t t₀ < 0 :=
+    (hneg : ∀ t ∈ T.kappaSub, 1 - T.ν t * p t < 0) :
+    ∀ t ∈ T.kappaSub, T.nablaExpReal p (T.ρ t) t₀ * T.nablaExpReal p t t₀ < 0 :=
   fun t ht ↦ T.nablaExpReal_rho_mul_neg hp ht.1 ht₀ (hneg t ht)
 
 end RealExponential

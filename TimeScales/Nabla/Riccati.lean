@@ -56,10 +56,10 @@ theorem isSolutionRho_iff_M2 {p q x : ℝ → ℂ} :
 /-- **Theorem 74** (regressivity): if `x ≠ 0` on `T` then `z = x^∇/x` satisfies
 `1 - ν z = x^ρ / x ≠ 0` on `T_κ`. -/
 theorem one_sub_nu_smul_logDeriv {x : ℝ → ℂ} (hx : ∀ s ∈ T, x s ≠ 0)
-    (hd : IsTwiceNablaDiff T x) {t : ℝ} (ht : t ∈ T.kappaNabla) :
+    (hd : IsTwiceNablaDiff T x) {t : ℝ} (ht : t ∈ T.kappaSub) :
     1 - T.ν t • (T.nablaDeriv x t / x t) = x (T.ρ t) / x t ∧
       1 - T.ν t • (T.nablaDeriv x t / x t) ≠ 0 := by
-  have htT := T.kappaNabla_subset ht
+  have htT := T.kappaSub_subset ht
   have h := (hd.1 t ht).hasNablaDerivAt.apply_rho htT
   have hxt := hx t htT
   have heq : 1 - T.ν t • (T.nablaDeriv x t / x t) = x (T.ρ t) / x t := by
@@ -72,7 +72,7 @@ then `z = x^∇ / x` satisfies `x^ρ R₁ z = M₂ x` on `T_{κ²}`. -/
 theorem riccati_factorization (p q : ℝ → ℂ) {x : ℝ → ℂ} (hx : ∀ s ∈ T, x s ≠ 0)
     (hd : IsTwiceNablaDiff T x) {t : ℝ} (ht : t ∈ kappaNabla2 T) :
     x (T.ρ t) * riccati T p q (fun s ↦ T.nablaDeriv x s / x s) t = M2 T p q x t := by
-  have htT := T.kappaNabla_subset ht.1
+  have htT := T.kappaSub_subset ht.1
   have hxt := hx t htT
   have hxρ := hx _ (T.rho_mem htT)
   have hz := ((hd.2 t ht).hasNablaDerivAt.div (hd.1 t ht.1).hasNablaDerivAt htT hxt hxρ)
@@ -92,16 +92,16 @@ theorem isSolutionRho_iff_riccati (p q : ℝ → ℂ) {x : ℝ → ℂ} (hx : �
   refine ⟨fun h t ht ↦ ?_, fun h ↦ ⟨hd, fun t ht ↦ ?_⟩⟩
   · have := riccati_factorization p q hx hd ht
     rw [h.2 t ht] at this
-    exact (mul_eq_zero.mp this).resolve_left (hx _ (T.rho_mem (T.kappaNabla_subset ht.1)))
+    exact (mul_eq_zero.mp this).resolve_left (hx _ (T.rho_mem (T.kappaSub_subset ht.1)))
   · rw [← riccati_factorization p q hx hd ht, h t ht, mul_zero]
 
 /-- A criterion for solutions of `M₂ x = 0` from explicit nabla derivatives. -/
 theorem isSolutionRho_of_hasNablaDerivAt {p q y y' y'' : ℝ → ℂ}
-    (hy : ∀ t ∈ T.kappaNabla, T.HasNablaDerivAt y (y' t) t)
-    (hy' : ∀ t ∈ T.kappaNabla, T.HasNablaDerivAt y' (y'' t) t)
+    (hy : ∀ t ∈ T.kappaSub, T.HasNablaDerivAt y (y' t) t)
+    (hy' : ∀ t ∈ T.kappaSub, T.HasNablaDerivAt y' (y'' t) t)
     (hL : ∀ t ∈ kappaNabla2 T, y'' t + p t * y' (T.ρ t) + q t * y (T.ρ t) = 0) :
     IsSolutionRho T p q y := by
-  have hd : ∀ s ∈ T.kappaNabla, y' s = T.nablaDeriv y s := fun s hs ↦
+  have hd : ∀ s ∈ T.kappaSub, y' s = T.nablaDeriv y s := fun s hs ↦
     ((hy s hs).nablaDeriv_eq hs).symm
   have hdd : ∀ t ∈ kappaNabla2 T, T.HasNablaDerivAt (T.nablaDeriv y) (y'' t) t := fun t ht ↦
     (hy' t ht.1).congr_kappaNabla (neg_mem_kappa2_dual_iff.mpr ht) hd
@@ -113,16 +113,16 @@ theorem isSolutionRho_of_hasNablaDerivAt {p q y y' y'' : ℝ → ℂ}
 /-- **Corollary 75** (second statement): if `z ∈ ℛ_ν` is nabla differentiable and solves
 `R₁ z = 0` on `T_{κ²}`, then `x = ê_z(·, t₀)` solves `M₂ x = 0`. -/
 theorem isSolutionRho_nablaExp_of_riccati {p q z z' : ℝ → ℂ} (hz : T.IsNuRegressive z)
-    (hz' : ∀ t ∈ T.kappaNabla, T.HasNablaDerivAt z (z' t) t)
+    (hz' : ∀ t ∈ T.kappaSub, T.HasNablaDerivAt z (z' t) t)
     (hR : ∀ t ∈ kappaNabla2 T, z' t + q t + p t * z (T.ρ t) + T.nuSq z t = 0)
     {t₀ : ℝ} (ht₀ : t₀ ∈ T) :
     IsSolutionRho T p q (fun s ↦ T.nablaExp z s t₀) := by
   refine isSolutionRho_of_hasNablaDerivAt (y' := fun s ↦ z s * T.nablaExp z s t₀)
     (y'' := fun s ↦ z' s * T.nablaExp z s t₀ + z (T.ρ s) * (z s * T.nablaExp z s t₀))
-    (fun t ht ↦ T.hasNablaDerivAt_nablaExp hz ht₀ (T.kappaNabla_subset ht))
-    (fun t ht ↦ (hz' t ht).mul (T.hasNablaDerivAt_nablaExp hz ht₀ (T.kappaNabla_subset ht))
-      (T.kappaNabla_subset ht)) fun t ht ↦ ?_
-  have htT := T.kappaNabla_subset ht.1
+    (fun t ht ↦ T.hasNablaDerivAt_nablaExp hz ht₀ (T.kappaSub_subset ht))
+    (fun t ht ↦ (hz' t ht).mul (T.hasNablaDerivAt_nablaExp hz ht₀ (T.kappaSub_subset ht))
+      (T.kappaSub_subset ht)) fun t ht ↦ ?_
+  have htT := T.kappaSub_subset ht.1
   have hne := hz.one_sub_nu_smul_ne_zero htT
   have hρ := (hz' t ht.1).apply_rho htT
   have hR := hR t ht
