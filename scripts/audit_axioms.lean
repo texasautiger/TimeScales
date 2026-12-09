@@ -1677,6 +1677,15 @@ Every line must report only [propext, Classical.choice, Quot.sound].
 #print axioms TimeScale.MeasureChain.norm_sub_le_of_ordConnected
 #print axioms TimeScale.MeasureChain.uniformCauchySeqOn_of_hasChainDerivAt
 #print axioms TimeScale.MeasureChain.hasChainDerivAt_of_tendstoUniformlyOn
+#print axioms TimeScale.MeasureChain.HasPreChainDeriv.sub
+#print axioms TimeScale.MeasureChain.norm_sub_le_of_countable
+#print axioms TimeScale.MeasureChain.HasPreChainDeriv.norm_sub_le
+#print axioms TimeScale.MeasureChain.HasPreChainDeriv.norm_sub_le_mul
+#print axioms TimeScale.MeasureChain.HasPreChainDeriv.norm_sub_le_abs
+#print axioms TimeScale.MeasureChain.HasPreChainDeriv.eq_of_zero
+#print axioms TimeScale.MeasureChain.uniformCauchySeqOn_of_hasPreChainDeriv
+#print axioms TimeScale.MeasureChain.cauchySeq_of_hasPreChainDeriv
+#print axioms TimeScale.MeasureChain.hasPreChainDeriv_of_tendstoUniformlyOn
 #print axioms TimeScale.Nonlinear.IsSolution.glue
 #print axioms TimeScale.Nonlinear.IsSolution.restrict
 #print axioms TimeScale.Nonlinear.IsSolutionOn.union

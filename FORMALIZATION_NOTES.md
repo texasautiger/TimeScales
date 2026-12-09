@@ -1498,8 +1498,9 @@ Lean sources: `TimeScales/Extensions/`.
     Theorem 8.12 is `uniformCauchySeqOn_of_hasChainDerivAt` (part (i), as uniform Cauchy
     convergence on `[c, d]`) and `hasChainDerivAt_of_tendstoUniformlyOn` (part (ii), on an
     order-connected set `U` at points `t` with `U ∈ 𝓝 t` and `σ(t) ∈ U`), again for differentiable
-    rather than pre-differentiable functions. Not formalized: Exercise 8.10. Theorem 8.13 is
-    formalized on a time scale (note 118).
+    rather than pre-differentiable functions. The pre-differentiable versions are in
+    `TimeScales/Extensions/PreDifferentiableChain.lean` (note 119). Theorem 8.13 is formalized on
+    a time scale (note 118).
 
 111. **Theorem 8.16** (`TimeScale.Nonlinear.exists_unique_solution`). Lean states it for a time
     scale `S` with `|t - t₀| ≤ α` on `S`. In applications `S` is `T ∩ [c, d]`
@@ -1578,6 +1579,19 @@ Lean sources: `TimeScales/Extensions/`.
     Banach space. Existence is `F(t) = x₀ + ∫_{t₀}^t f(τ) Δτ` (Theorem 1.70, note 13 of the
     Chapter 1 notes). Uniqueness holds on `T` for any two pre-antiderivatives, even with different
     regions of differentiation (Corollary 1.68 (iii)).
+
+119. **Exercise 8.10, Corollary 8.11 and Theorem 8.12 for pre-differentiable functions.**
+    `TimeScale.MeasureChain.HasPreChainDeriv` is Definition 1.62 on a measure chain (with `f`
+    continuous on all of `𝕋`). Theorem 1.67 on a measure chain is
+    `TimeScale.MeasureChain.norm_sub_le_of_countable` (local, hypotheses on `[r, s]`) and
+    `HasPreChainDeriv.norm_sub_le`. Corollary 8.11 is `HasPreChainDeriv.norm_sub_le_mul` and
+    `HasPreChainDeriv.norm_sub_le_abs`, with a bound `M` in place of the supremum. In Theorem 8.12
+    the book asks, for each `t ∈ 𝕋^κ`, a compact interval neighborhood `U(t)` on which `F_n^Δ`
+    converges uniformly on `U(t) ∩ D`. Lean asks for this on `[c, d] ∩ D` for every compact
+    interval `[c, d]`. Part (i) is `uniformCauchySeqOn_of_hasPreChainDeriv`. Part (ii) is
+    `cauchySeq_of_hasPreChainDeriv`, which is part (i) on `[min t₀ t, max t₀ t]` (no induction is
+    needed under the Lean hypothesis). Part (iii) is `hasPreChainDeriv_of_tendstoUniformlyOn`. The
+    earlier everywhere-differentiable versions (note 110) are kept.
 
 ## Nabla dynamic equations — Formalization notes
 

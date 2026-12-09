@@ -99,6 +99,35 @@ the order. Mean value inequality: induction on $\|f(t) - f(a)\| \le (M + \vareps
 Theorem 8.12: the mean value inequality applied to $F_m - F_n$.
 \end{proof}
 
+\begin{theorem}[Exercise 8.10, Corollary 8.11 and Theorem 8.12 for pre-differentiable functions]
+\label{thm:8_11_pre}
+\lean{TimeScale.MeasureChain.HasPreChainDeriv, TimeScale.MeasureChain.HasPreChainDeriv.sub,
+  TimeScale.MeasureChain.norm_sub_le_of_countable,
+  TimeScale.MeasureChain.HasPreChainDeriv.norm_sub_le,
+  TimeScale.MeasureChain.HasPreChainDeriv.norm_sub_le_mul,
+  TimeScale.MeasureChain.HasPreChainDeriv.norm_sub_le_abs,
+  TimeScale.MeasureChain.HasPreChainDeriv.eq_of_zero,
+  TimeScale.MeasureChain.uniformCauchySeqOn_of_hasPreChainDeriv,
+  TimeScale.MeasureChain.cauchySeq_of_hasPreChainDeriv,
+  TimeScale.MeasureChain.hasPreChainDeriv_of_tendstoUniformlyOn}
+\uses{thm:8_11, thm:pre_mvt}
+\leanok
+Pre-differentiability on a measure chain: $f$ continuous, $D \subseteq \T^\kappa$ with
+$\T^\kappa \setminus D$ countable and free of right-scattered points. If $f$ and $g$ are
+pre-differentiable with $D$ and $\|f^\ddelta\| \le g^\ddelta$ on $D$, then
+$\|f(s) - f(r)\| \le g(s) - g(r)$ for $r \le s$; hence
+$\|f(s) - f(r)\| \le M |\nu(s, r)|$ when $\|f^\ddelta\| \le M$ on $U \cap D$. If pre-differentiable
+$F_n$ (with a common $D$) have $F_n^\ddelta$ uniformly Cauchy on $[c, d] \cap D$ for all $c, d$ and
+$F_n(t_0)$ converges, then $F_n$ converges uniformly on compact intervals, and the limit is
+pre-differentiable with $D$ and derivative $\lim F_n^\ddelta$.
+\end{theorem}
+\begin{proof}
+\leanok
+The proof of Theorem~1.67 carries over with $t - r$ replaced by $\nu(t, r)$ and the
+measure-chain induction principle. Theorem~8.12 follows as in the book from Corollary~8.11
+applied to $F_m - F_n$; part (ii) is part (i) on the interval between $t_0$ and $t$.
+\end{proof}
+
 \begin{theorem}[Theorem 8.13 on a time scale]
 \label{thm:8_13}
 \lean{TimeScale.exists_preAntiderivative_eq, TimeScale.IsPreAntiderivative.eqOn,

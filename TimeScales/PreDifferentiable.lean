@@ -180,14 +180,14 @@ section MeanValue
 /-- An auxiliary weight for a countable set `C`: a bounded nondecreasing function that jumps by a
 positive amount just after each point of `C`. It replaces the sum `∑_{t_n < t} 2^{-n}` in the
 proof of Theorem 1.67. -/
-theorem exists_weight_of_countable {C : Set ℝ} (hC : C.Countable) :
-    ∃ φ : ℝ → ℝ, ∃ B : ℝ, Monotone φ ∧ (∀ t, 0 ≤ φ t) ∧ (∀ t, φ t ≤ B) ∧
+theorem exists_weight_of_countable {α : Type*} [LinearOrder α] {C : Set α} (hC : C.Countable) :
+    ∃ φ : α → ℝ, ∃ B : ℝ, Monotone φ ∧ (∀ t, 0 ≤ φ t) ∧ (∀ t, φ t ≤ B) ∧
       ∀ c ∈ C, ∃ w > 0, ∀ u, c < u → φ c + w ≤ φ u := by
   obtain ⟨e, he⟩ := Set.countable_iff_exists_injective.mp hC
   let a : C → ℝ := fun c ↦ (1 / 2 : ℝ) ^ e c
   have ha_pos : ∀ c, 0 < a c := fun c ↦ by positivity
   have hsum : Summable a := summable_geometric_two.comp_injective he
-  let term : ℝ → C → ℝ := fun t c ↦ if (c : ℝ) < t then a c else 0
+  let term : α → C → ℝ := fun t c ↦ if (c : α) < t then a c else 0
   have hterm_nonneg : ∀ t c, 0 ≤ term t c := fun t c ↦ by
     simp only [term]; split_ifs
     · exact (ha_pos c).le
@@ -202,7 +202,11 @@ theorem exists_weight_of_countable {C : Set ℝ} (hC : C.Countable) :
   · intro t u htu
     refine (hsum_t t).tsum_le_tsum (fun c ↦ ?_) (hsum_t u)
     simp only [term]
-    split_ifs <;> first | exact le_rfl | exact (ha_pos c).le | (exfalso; linarith)
+    split_ifs with h1 h2 h2
+    · exact le_rfl
+    · exact absurd (h1.trans_le htu) h2
+    · exact (ha_pos c).le
+    · exact le_rfl
   · exact fun t ↦ tsum_nonneg (hterm_nonneg t)
   · exact fun t ↦ (hsum_t t).tsum_le_tsum (hterm_le t) hsum
   · intro c hc
@@ -211,7 +215,11 @@ theorem exists_weight_of_countable {C : Set ℝ} (hC : C.Countable) :
       ((hsum_t u).tsum_sub (hsum_t c)).symm
     have hnn : ∀ x, 0 ≤ term u x - term c x := fun x ↦ by
       simp only [term]
-      split_ifs <;> first | (exfalso; linarith) | simp [(ha_pos x).le]
+      split_ifs with h1 h2 h2
+      · simp
+      · simp [(ha_pos x).le]
+      · exact absurd (h2.trans hcu) h1
+      · simp
     have hle : term u ⟨c, hc⟩ - term c ⟨c, hc⟩ ≤ ∑' x, (term u x - term c x) :=
       ((hsum_t u).sub (hsum_t c)).le_tsum _ fun x _ ↦ hnn x
     have hval : term u ⟨c, hc⟩ - term c ⟨c, hc⟩ = a ⟨c, hc⟩ := by

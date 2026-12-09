@@ -122,6 +122,7 @@ public import TimeScales.Extensions.NablaCauchy
 public import TimeScales.Extensions.Nonlinear
 public import TimeScales.Extensions.MaximalSolution
 public import TimeScales.Extensions.MeasureChain
+public import TimeScales.Extensions.PreDifferentiableChain
 public import TimeScales.Extensions.Pospisil
 public import TimeScales.Nabla.Basic
 public import TimeScales.Nabla.Regressive
