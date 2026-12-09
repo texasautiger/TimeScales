@@ -21,7 +21,7 @@ $\tau \mapsto e_p(t, \tau)$ has derivative $-p(\tau) e_p(t, \sigma(\tau))$.
 
 \begin{theorem}[Theorem 6.1, comparison theorem]
 \label{thm:6_1}
-\lean{TimeScale.Inequalities.comparison}
+\lean{TimeScale.Inequalities.comparison, TimeScale.Inequalities.comparison_Icc}
 \leanok
 \uses{thm:delta_exp_pos, thm:ftc, thm:delta_deriv_rules}
 Let $y \in C^1_{\mathrm{rd}}$, $f \in \Crd$ and $p \in \RegPos$. If
@@ -62,6 +62,19 @@ $y(t) \le (\alpha + \beta/\gamma) e_\gamma(t, t_0) - \beta/\gamma$.
 \leanok
 Gronwall's inequality; for Corollary 6.8 evaluate the integral by parts with
 $w(\tau) = e_\gamma(t, \tau)$.
+\end{proof}
+
+\begin{example}[Example 6.5]
+\label{ex:6_5}
+\lean{TimeScale.Inequalities.gronwall_discrete}
+\leanok
+\uses{cor:6_6}
+On $\T = h\N_0$ with $c = \gamma h \ge 0$: if $y_k \le f_k + c\sum_{r<k} y_r$ for all $k$, then
+$y_k \le f_k + c\sum_{r<k} f_r (1 + c)^{k-1-r}$.
+\end{example}
+\begin{proof}
+\leanok
+Induction on $k$ for the partial sums $\sum_{r<k} y_r$.
 \end{proof}
 
 \begin{theorem}[Theorem 6.9, nonlinear comparison]
@@ -161,6 +174,21 @@ $\T = \Z$ this is the arithmetic-geometric mean inequality
 $\left(\prod_{t=1}^N g(t)\right)^{1/N} \le \frac1N \sum_{t=1}^N g(t)$.
 \end{example}
 
+\begin{example}[Example 6.21 and Exercise 6.22]
+\label{ex:6_21}
+\lean{TimeScale.Inequalities.amgm_geometric}
+\leanok
+\uses{ex:6_19}
+On $\T = q^{\N_0}$, $q > 1$, for $g > 0$:
+$\prod_{k<N} g(q^k)^{(q-1)q^k/(q^N - 1)} \le \frac{1}{q^N - 1}\sum_{k<N} (q - 1) q^k g(q^k)$, i.e.
+inequality (6.3); $q = 2$ is Example 6.21.
+\end{example}
+\begin{proof}
+\leanok
+Weighted arithmetic-geometric mean inequality with weights $(q - 1) q^k/(q^N - 1)$, which sum to
+$1$.
+\end{proof}
+
 \chapter{Opial and Wirtinger inequalities (\S 6.4)}
 
 Functions $x$ are in $C^1_{\mathrm{rd}}$: $x^\ddelta = x'$ on $\Tk$ with $x' \in \Crd$.
@@ -191,6 +219,37 @@ with equality for $x(t) = c(t - a)$.
 \leanok
 With $y(t) = \int_a^t |x^\ddelta|$, $|x| \le y$ and the integrand is at most $(y^2)^\ddelta$;
 then Cauchy--Schwarz with $g = 1$.
+\end{proof}
+
+\begin{example}[Exercise 6.25]
+\label{ex:6_25}
+\lean{TimeScale.Inequalities.opial_reals, TimeScale.Inequalities.opial_integers,
+  TimeScale.Inequalities.opial_hIntegers, TimeScale.Inequalities.opial_qNumbers,
+  TimeScale.Inequalities.qNumbers_deltaIntegral_eq_sum, TimeScale.Inequalities.isRdContinuous_qNumbers,
+  TimeScale.Inequalities.isRdContinuous_hIntegers}
+\leanok
+\uses{thm:6_23}
+Opial's inequality on $\R$: $\int_a^b |2 x x'| \le (b - a)\int_a^b (x')^2$; on $\Z$ and $h\Z$:
+$\sum_{k=m}^{n-1} |(x_k + x_{k+1})\Delta x_k| \le (n - m)\sum_{k=m}^{n-1} (\Delta x_k)^2$; on $q^{\N_0}$:
+$\sum_{k=m}^{n-1} |(x(q^k) + x(q^{k+1}))\Delta x_k| \le (q^n - q^m)\sum_{k=m}^{n-1}
+\frac{(\Delta x_k)^2}{(q - 1) q^k}$.
+\end{example}
+\begin{proof}
+\leanok
+Theorem 6.23 with the $\Delta$-integral written as an integral or a sum.
+\end{proof}
+
+\begin{example}[Example 6.26]
+\label{ex:6_26}
+\lean{TimeScale.Inequalities.le_id_of_opial_ivp}
+\leanok
+\uses{thm:6_23, thm:6_1}
+If $y^\ddelta = 1 - t + y^2/t$ on $[0, 1)$ and $y(0) = 0$, then $y(t) \le t$ on $[0, 1]$.
+\end{example}
+\begin{proof}
+\leanok
+With $R(t) = 1 - t + \int_0^t (y^\ddelta)^2$, Opial's inequality gives $|y^\ddelta| \le R$, so
+$(R - 1)^\ddelta \le (R + 1)(R - 1)$ and the comparison theorem on $[0, 1]$ gives $R \le 1$.
 \end{proof}
 
 \begin{theorem}[Theorems 6.27 and 6.28]
@@ -225,6 +284,22 @@ $\int_a^b q^\sigma |(x + x^\sigma) x^\ddelta| \le \left(\int_a^b \frac{\ddelta t
 $y(t) = \int_a^t \sqrt{q^\sigma}|x^\ddelta|$ satisfies $\sqrt{q}\,|x| \le y$; then Cauchy--Schwarz.
 \end{proof}
 
+\begin{theorem}[Theorems 6.30 and 6.31]
+\label{thm:6_30}
+\lean{TimeScale.Inequalities.opial_higher, TimeScale.Inequalities.opial_higher_two}
+\leanok
+\uses{thm:6_pow_rule, thm:6_32}
+Let $n, l \ge 1$ and $x(a) = x^\ddelta(a) = \dots = x^{\ddelta^{n-1}}(a) = 0$. Then
+$\int_a^b \left|\left(\sum_{k=0}^l x^k (x^\sigma)^{l-k}\right) x^{\ddelta^n}\right| \le
+(b - a)^{nl}\int_a^b |x^{\ddelta^n}|^{l+1}$; for $l = 1$,
+$\int_a^b |(x + x^\sigma) x^{\ddelta^n}| \le (b - a)^n \int_a^b (x^{\ddelta^n})^2$.
+\end{theorem}
+\begin{proof}
+\leanok
+With $y = \int_a^t |x^{\ddelta^n}|$, induction gives $|x^{\ddelta^{n-1-j}}| \le (b - a)^j y$; then
+argue as for Theorem 6.32.
+\end{proof}
+
 \begin{theorem}[Theorem 6.32]
 \label{thm:6_32}
 \lean{TimeScale.Inequalities.opial_pow, TimeScale.Inequalities.deltaIntegral_abs_pow_le}
@@ -243,7 +318,8 @@ exponents $(l + 1)/l$ and $l + 1$.
 \begin{theorem}[Theorem 6.33, Wirtinger type inequality]
 \label{thm:6_33}
 \lean{TimeScale.Inequalities.wirtinger, TimeScale.Inequalities.wirtingerConst,
-  TimeScale.Inequalities.wirtinger_pointwise}
+  TimeScale.Inequalities.wirtinger_pointwise, TimeScale.Inequalities.wirtinger_pointwise_bound,
+  TimeScale.Inequalities.le_wirtingerConst_mul}
 \leanok
 \uses{thm:6_pow_rule, thm:ftc}
 Let $M > 0$ on $[a, b]$ with $M^\ddelta$ of one sign on $[a, b)$ and $1/M^\ddelta \in \Crd$, and let
@@ -257,6 +333,52 @@ $\psi = \left(\sqrt{K_1} + \sqrt{K_1 + K_2}\right)^2$.
 Integrate $(M y^2)^\ddelta$; write $y + y^\sigma = 2y^\sigma - \mu y^\ddelta$ and bound
 $2M|y^\ddelta||y^\sigma|$ pointwise with the optimal weight
 $\lambda = K_1 + \sqrt{K_1}\sqrt{K_1 + K_2}$.
+\end{proof}
+
+\begin{example}[Example 6.34]
+\label{ex:6_34}
+\lean{TimeScale.Inequalities.wirtinger_inv}
+\leanok
+\uses{thm:6_33}
+For $\T \subseteq (0, \infty)$, $K_1 \ge \sigma(t)/t$ and $K_2 \ge \mu(t)/t$ on $[a, b)$:
+$\int_a^b \frac{(y^\sigma)^2}{t\sigma(t)} \le \left(\sqrt{K_1} + \sqrt{K_1 + K_2}\right)^2
+\int_a^b (y^\ddelta)^2$ for $y(a) = y(b) = 0$.
+\end{example}
+\begin{proof}
+\leanok
+Theorem 6.33 with $M(t) = 1/t$.
+\end{proof}
+
+\begin{theorem}[Theorem 6.33 for piecewise $C^1_{\mathrm{rd}}$ functions]
+\label{thm:6_33_pw}
+\lean{TimeScale.Inequalities.wirtinger_piecewise, TimeScale.Inequalities.wirtinger_inv_piecewise}
+\leanok
+\uses{thm:6_33, lem:6_pieces}
+Theorem 6.33 and Example 6.34 hold for piecewise $C^1_{\mathrm{rd}}$ functions $y$ with
+$y(a) = y(b) = 0$.
+\end{theorem}
+\begin{proof}
+\leanok
+Integrate by parts on each piece; the boundary terms $M y^2$ telescope to $0$.
+\end{proof}
+
+\begin{theorem}[Theorem 6.35]
+\label{thm:6_35}
+\lean{TimeScale.Inequalities.eulerCoeff, TimeScale.Inequalities.selfAdjointHyp_eulerCoeff,
+  TimeScale.Inequalities.posDefOn_eulerCoeff,
+  TimeScale.Inequalities.genZero_subsingleton_of_wirtinger,
+  TimeScale.Inequalities.not_isOscillatory_of_wirtinger}
+\leanok
+\uses{thm:6_33_pw, thm:4_57, def:osc}
+Let $\T \subseteq (0, \infty)$ be unbounded above, $\sigma(t)/t \le K_1$ and $\mu(t)/t \le K_2$ for
+$t \ge N$, and $\lambda\left(\sqrt{K_1} + \sqrt{K_1 + K_2}\right)^2 < 1$. Then
+$y^{\ddelta\ddelta} + \frac{\lambda}{t\sigma(t)} y^\sigma = 0$ is nonoscillatory: every nontrivial
+solution has at most one generalized zero in $[N, \infty)$.
+\end{theorem}
+\begin{proof}
+\leanok
+The piecewise Wirtinger inequality makes the quadratic functional positive definite on every
+$[N, \sigma^2(b)]$; Jacobi's condition gives disconjugacy there.
 \end{proof}
 
 \chapter{Lyapunov inequalities (\S 6.5)}
@@ -298,11 +420,59 @@ $d \in \T$ is closest to $(a + b)/2$.
 $\mathcal{F}(x) = 0$; at a maximum $c$ of $x^2$, Lemma 6.37 on $[a, c]$ and $[c, b]$.
 \end{proof}
 
-\begin{theorem}[Theorem 6.40 and the Hamiltonian results 6.42--6.48]
+\begin{example}[Example 6.39]
+\label{ex:6_39}
+\lean{TimeScale.Inequalities.lyapunov_integers}
+\leanok
+\uses{thm:6_38}
+On $\T = \Z$: $\sum_{t=a}^{b-1} q(t) \ge \frac{4}{b - a}$ if $a + b$ is even and
+$\sum_{t=a}^{b-1} q(t) \ge \frac{4(b - a)}{(b - a)^2 - 1}$ if $a + b$ is odd. The case $\T = \R$ is
+Remark 6.41.
+\end{example}
+\begin{proof}
+\leanok
+Theorem 6.38 with $d = (a + b)/2$, respectively $d = (a + b - 1)/2$.
+\end{proof}
+
+\begin{lemma}[Lemma 6.37 for piecewise $C^1_{\mathrm{rd}}$ functions]
+\label{lem:6_pieces}
+\lean{TimeScale.Inequalities.deltaIntegral_eq_sum_pieces,
+  TimeScale.Inequalities.sq_sub_le_mul_deltaIntegral,
+  TimeScale.Inequalities.sq_sub_le_mul_deltaIntegral_of_piecewise,
+  TimeScale.Inequalities.IsPiecewiseC1rd.continuousOn, TimeScale.Inequalities.chain_le,
+  TimeScale.Inequalities.deltaIntegral_nonneg_of_forall,
+  TimeScale.Inequalities.quadFunctional_one_eq}
+\leanok
+\uses{lem:6_36}
+If $u$ is piecewise $C^1_{\mathrm{rd}}$ on $[\alpha, \beta]$ and $\alpha \le r \le s \le \beta$, then
+$(u(s) - u(r))^2 \le (s - r)\int_r^s (u^\ddelta)^2$.
+\end{lemma}
+\begin{proof}
+\leanok
+Split $[r, s]$ along the partition, apply Lemma 6.37 on each piece and the finite
+Cauchy--Schwarz inequality.
+\end{proof}
+
+\begin{theorem}[Theorem 6.40]
 \label{thm:6_40}
-\uses{thm:6_38, thm:4_57}
-Disconjugacy criterion $\int_a^b q < (b - a)/f(d)$, and Lyapunov inequalities for linear Hamiltonian
-systems. Not yet formalized.
+\lean{TimeScale.Inequalities.disconjugate_of_deltaIntegral_lt}
+\leanok
+\uses{thm:6_38, lem:6_pieces, thm:4_57}
+Let $q \ge 0$, $b = \sigma^2(b_0)$ with $b_0 \in \T^{\kappa^2}$, and let $d \in \T$ be closest to
+$(a + b)/2$. If $\int_a^b q\,\ddelta t < (b - a)/f(d)$, then (6.8) is disconjugate on $[a, b]$.
+\end{theorem}
+\begin{proof}
+\leanok
+By Jacobi's condition it suffices that $\mathcal{F}$ is positive definite on admissible $u$; at a
+maximum $c$ of $u^2$, the piecewise Lemma 6.37 on $[a, c]$ and $[c, b]$ gives
+$\int_a^b (u^\ddelta)^2 \ge u(c)^2 (b - a)/f(d) > u(c)^2 \int_a^b q$.
+\end{proof}
+
+\begin{theorem}[Lemmas 6.42, 6.43 and Theorems 6.45--6.48]
+\label{thm:6_45}
+\uses{lem:6_36, thm:6_38}
+Lyapunov inequalities and a disconjugacy criterion for linear Hamiltonian systems
+$x^\ddelta = A x^\sigma + B u$, $u^\ddelta = -G x^\sigma - A^* u$. Not yet formalized.
 \end{theorem}
 
 \chapter{Upper and lower solutions (\S 6.6)}

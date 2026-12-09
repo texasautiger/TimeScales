@@ -18,7 +18,8 @@ apart from Gronwall's inequality itself (Theorem 6.4) and Corollary 6.7, which a
 ## Main statements
 
 * `TimeScale.Inequalities.comparison` (Theorem 6.1): `y^Δ ≤ p y + f` with `p ∈ ℛ⁺` implies
-  `y(t) ≤ y(t₀) e_p(t, t₀) + ∫_{t₀}^t e_p(t, σ(τ)) f(τ) Δτ` for `t ≥ t₀`.
+  `y(t) ≤ y(t₀) e_p(t, t₀) + ∫_{t₀}^t e_p(t, σ(τ)) f(τ) Δτ` for `t ≥ t₀`;
+  `TimeScale.Inequalities.comparison_Icc` is the local form on `[t₀, t₁]`.
 * `TimeScale.Inequalities.bernoulli` (Theorem 6.2): `e_α(t, s) ≥ 1 + α (t - s)` for `t ≥ s`.
 * `TimeScale.Inequalities.bernoulli_reals`, `TimeScale.Inequalities.bernoulli_integers`
   (Example 6.3).
@@ -64,14 +65,14 @@ theorem deltaIntegral_mul_deltaExpReal_sigma {p : ℝ → ℝ} (hp : T.IsRegress
   rw [h1, hftc]
   ring
 
-/-- **Theorem 6.1** (comparison theorem). Let `y, f ∈ C_rd` with `y^Δ = y'` on `T^κ`,
-`y' ∈ C_rd`, and `p ∈ ℛ⁺`. If `y^Δ(t) ≤ p(t) y(t) + f(t)` for all `t ∈ T^κ` with `t ≥ t₀`, then
-`y(t) ≤ y(t₀) e_p(t, t₀) + ∫_{t₀}^t e_p(t, σ(τ)) f(τ) Δτ` for all `t ∈ T` with `t ≥ t₀`. -/
-theorem comparison {y y' f p : ℝ → ℝ} (hy' : T.IsRdContinuous y')
+/-- **Theorem 6.1, local form.** If `y^Δ(t) ≤ p(t) y(t) + f(t)` for `t ∈ T^κ` with
+`t₀ ≤ t < t₁`, then `y(t) ≤ y(t₀) e_p(t, t₀) + ∫_{t₀}^t e_p(t, σ(τ)) f(τ) Δτ` for all `t ∈ T` with
+`t₀ ≤ t ≤ t₁`. -/
+theorem comparison_Icc {y y' f p : ℝ → ℝ} (hy' : T.IsRdContinuous y')
     (hy : ∀ t ∈ T.kappa, T.HasDeltaDerivAt y (y' t) t) (hf : T.IsRdContinuous f)
-    (hp : T.IsPosRegressive p) {t₀ : ℝ} (ht₀ : t₀ ∈ T)
-    (hineq : ∀ t ∈ T.kappa, t₀ ≤ t → y' t ≤ p t * y t + f t) :
-    ∀ t ∈ T, t₀ ≤ t →
+    (hp : T.IsPosRegressive p) {t₀ t₁ : ℝ} (ht₀ : t₀ ∈ T)
+    (hineq : ∀ t ∈ T.kappa, t₀ ≤ t → t < t₁ → y' t ≤ p t * y t + f t) :
+    ∀ t ∈ T, t₀ ≤ t → t ≤ t₁ →
       y t ≤ y t₀ * T.deltaExpReal p t t₀ +
         T.deltaIntegral (fun τ ↦ T.deltaExpReal p t (T.σ τ) * f τ) t₀ t := by
   have hreg : T.IsRegressive p := hp.isRegressive
@@ -89,7 +90,7 @@ theorem comparison {y y' f p : ℝ → ℝ} (hy' : T.IsRdContinuous y')
   have hD_rd : T.IsRdContinuous D :=
     hE.mul (hy'.sub (hp.rdContinuous.mul (IsRdContinuous.of_continuousOn hyc)))
   have hR_rd : T.IsRdContinuous (fun τ ↦ T.deltaExpReal p t₀ (T.σ τ) * f τ) := hE.mul hf
-  intro t ht ht₀t
+  intro t ht ht₀t htt₁
   have hftc : T.deltaIntegral D t₀ t = T.deltaExpReal p t₀ t * y t - y t₀ := by
     rw [T.deltaIntegral_eq_sub_of_hasDeltaDerivAt hD_rd hD ht₀ ht, T.deltaExpReal_self, one_mul]
   have hle : T.deltaIntegral D t₀ t ≤
@@ -97,7 +98,7 @@ theorem comparison {y y' f p : ℝ → ℝ} (hy' : T.IsRdContinuous y')
     refine T.deltaIntegral_mono hD_rd hR_rd ht₀ ht ht₀t fun τ ⟨hτT, ht₀τ, hτt⟩ ↦ ?_
     have hpos : 0 ≤ T.deltaExpReal p t₀ (T.σ τ) :=
       (T.deltaExpReal_pos hp ht₀ (T.sigma_mem hτT)).le
-    have h := hineq τ (T.mem_kappa_of_lt hτT ht hτt) ht₀τ
+    have h := hineq τ (T.mem_kappa_of_lt hτT ht hτt) ht₀τ (hτt.trans_le htt₁)
     exact mul_le_mul_of_nonneg_left (by linarith) hpos
   rw [hftc] at hle
   have het : 0 < T.deltaExpReal p t t₀ := T.deltaExpReal_pos hp ht ht₀
@@ -114,6 +115,19 @@ theorem comparison {y y' f p : ℝ → ℝ} (hy' : T.IsRdContinuous y')
     rw [← mul_assoc, T.deltaExpReal_mul_deltaExpReal hreg ht ht₀ (T.sigma_mem hτ)]
   rw [hcancel, hint] at hmul
   linarith
+
+/-- **Theorem 6.1** (comparison theorem). Let `y, f ∈ C_rd` with `y^Δ = y'` on `T^κ`,
+`y' ∈ C_rd`, and `p ∈ ℛ⁺`. If `y^Δ(t) ≤ p(t) y(t) + f(t)` for all `t ∈ T^κ` with `t ≥ t₀`, then
+`y(t) ≤ y(t₀) e_p(t, t₀) + ∫_{t₀}^t e_p(t, σ(τ)) f(τ) Δτ` for all `t ∈ T` with `t ≥ t₀`. -/
+theorem comparison {y y' f p : ℝ → ℝ} (hy' : T.IsRdContinuous y')
+    (hy : ∀ t ∈ T.kappa, T.HasDeltaDerivAt y (y' t) t) (hf : T.IsRdContinuous f)
+    (hp : T.IsPosRegressive p) {t₀ : ℝ} (ht₀ : t₀ ∈ T)
+    (hineq : ∀ t ∈ T.kappa, t₀ ≤ t → y' t ≤ p t * y t + f t) :
+    ∀ t ∈ T, t₀ ≤ t →
+      y t ≤ y t₀ * T.deltaExpReal p t t₀ +
+        T.deltaIntegral (fun τ ↦ T.deltaExpReal p t (T.σ τ) * f τ) t₀ t :=
+  fun t ht ht₀t ↦ comparison_Icc (t₁ := t) hy' hy hf hp ht₀
+    (fun s hs ht₀s _ ↦ hineq s hs ht₀s) t ht ht₀t le_rfl
 
 /-- **Theorem 6.2** (Bernoulli's inequality). If `α ∈ ℝ` is positively regressive
 (`1 + μ(t) α > 0` on `T^κ`), then `e_α(t, s) ≥ 1 + α (t - s)` for all `s ≤ t` in `T`. -/
