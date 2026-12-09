@@ -386,6 +386,164 @@ theorem HasChainDerivAt.div (hf : HasChainDerivAt f f' t) (hg : HasChainDerivAt 
 
 end Field
 
+/-! ### Induction principle and the mean value inequality (Corollary 8.11) -/
+
+section Induction
+
+omit [TopologicalSpace 𝕋] [OrderTopology 𝕋] [MeasureChain 𝕋] in
+theorem sigma_le_of_lt {t s : 𝕋} (h : t < s) : sigma t ≤ s := by
+  have hne : (Ioi t).Nonempty := ⟨s, h⟩
+  simp only [sigma, hne, ↓reduceIte]
+  exact csInf_le ⟨t, fun _ hx ↦ le_of_lt hx⟩ h
+
+omit [TopologicalSpace 𝕋] [OrderTopology 𝕋] [MeasureChain 𝕋] in
+theorem le_rho_of_lt {t s : 𝕋} (h : s < t) : s ≤ rho t := by
+  have hne : (Iio t).Nonempty := ⟨s, h⟩
+  simp only [rho, hne, ↓reduceIte]
+  exact le_csSup ⟨t, fun _ hx ↦ le_of_lt hx⟩ h
+
+omit [TopologicalSpace 𝕋] [OrderTopology 𝕋] [MeasureChain 𝕋] in
+/-- At a left-scattered point, `σ(ρ(t)) = t`. -/
+theorem sigma_rho_of_lt {t : 𝕋} (h : rho t < t) : sigma (rho t) = t := by
+  refine le_antisymm (sigma_le_of_lt h) ?_
+  have hne : (Ioi (rho t)).Nonempty := ⟨t, h⟩
+  simp only [sigma, hne, ↓reduceIte]
+  refine le_csInf hne fun s hs ↦ not_lt.mp fun hst ↦ ?_
+  exact (not_le.mpr hs) (le_rho_of_lt hst)
+
+omit [MeasureChain 𝕋] in
+/-- At a left-dense point, points to the left accumulate. -/
+theorem nhdsLT_neBot_of_isLeftDense {t : 𝕋} (h : IsLeftDense t) : (𝓝[<] t).NeBot := by
+  obtain ⟨l₀, hl₀⟩ := h.2
+  have hne : (Iio t).Nonempty := ⟨l₀, hl₀⟩
+  have hρ : sSup (Iio t) = t := by simpa [rho, hne] using h.1
+  refine forall_mem_nonempty_iff_neBot.mp fun U hU ↦ ?_
+  obtain ⟨l, hlt, hl⟩ := (mem_nhdsLT_iff_exists_Ioo_subset' hl₀).mp hU
+  obtain ⟨s, hs, hls⟩ := exists_lt_of_lt_csSup hne (by rw [hρ]; exact hlt)
+  exact ⟨s, hl ⟨hls, hs⟩⟩
+
+omit [MeasureChain 𝕋] in
+/-- **Induction principle** on a measure chain (the measure chain form of Theorem 1.7, used in
+the proofs of Theorems 8.12, 8.13 and 8.20). -/
+theorem induction {t₀ : 𝕋} {S : 𝕋 → Prop} (h0 : S t₀)
+    (hrs : ∀ t, t₀ ≤ t → t < sigma t → S t → S (sigma t))
+    (hrd : ∀ t, t₀ ≤ t → sigma t = t → S t → ∀ᶠ s in 𝓝[>] t, S s)
+    (hld : ∀ t, t₀ < t → IsLeftDense t → (∀ s, t₀ ≤ s → s < t → S s) → S t) :
+    ∀ t, t₀ ≤ t → S t := by
+  by_contra hnot
+  push Not at hnot
+  obtain ⟨t₁, ht₀t₁, hnt₁⟩ := hnot
+  let A : Set 𝕋 := {t | t₀ ≤ t ∧ ¬S t}
+  have hAne : A.Nonempty := ⟨t₁, ht₀t₁, hnt₁⟩
+  have hAbdd : BddBelow A := ⟨t₀, fun _ ha ↦ ha.1⟩
+  set tStar := sInf A
+  have ht₀le : t₀ ≤ tStar := le_csInf hAne fun _ ha ↦ ha.1
+  have hlt_S : ∀ s, t₀ ≤ s → s < tStar → S s := fun s ht₀s hs ↦ by
+    by_contra hns; exact not_le.mpr hs (csInf_le hAbdd ⟨ht₀s, hns⟩)
+  have hS : S tStar := by
+    rcases ht₀le.eq_or_lt with heq | hlt
+    · exact heq ▸ h0
+    by_cases hld' : IsLeftDense tStar
+    · exact hld tStar hlt hld' hlt_S
+    have hρlt : rho tStar < tStar :=
+      lt_of_le_of_ne (rho_le tStar) fun h ↦ hld' ⟨h, t₀, hlt⟩
+    have ht₀r : t₀ ≤ rho tStar := le_rho_of_lt hlt
+    have := hrs _ ht₀r (by rw [sigma_rho_of_lt hρlt]; exact hρlt) (hlt_S _ ht₀r hρlt)
+    rwa [sigma_rho_of_lt hρlt] at this
+  have hgt : ∀ a ∈ A, tStar < a := fun a ha ↦
+    lt_of_le_of_ne (csInf_le hAbdd ha) fun h ↦ ha.2 (h ▸ hS)
+  have ht₁ : tStar < t₁ := hgt t₁ ⟨ht₀t₁, hnt₁⟩
+  by_cases hσ : sigma tStar = tStar
+  · obtain ⟨u, hu, hsub⟩ :=
+      (mem_nhdsGT_iff_exists_Ioo_subset' ht₁).mp (hrd tStar ht₀le hσ hS)
+    have hlb : ∀ a ∈ A, u ≤ a := fun a ha ↦ not_lt.mp fun hau ↦ ha.2 (hsub ⟨hgt a ha, hau⟩)
+    exact (not_le.mpr (show tStar < u from hu)) (le_csInf hAne hlb)
+  · have hlt : tStar < sigma tStar := lt_of_le_of_ne (le_sigma _) (Ne.symm hσ)
+    have hSσ := hrs tStar ht₀le hlt hS
+    have hlb : ∀ a ∈ A, sigma tStar ≤ a := fun a ha ↦ sigma_le_of_lt (hgt a ha)
+    exact (not_le.mpr hlt) (le_csInf hAne hlb)
+
+end Induction
+
+theorem continuous_nu_right (t : 𝕋) : Continuous fun s : 𝕋 ↦ nu s t :=
+  continuous_nu.comp (Continuous.prodMk continuous_id continuous_const)
+
+/-- **Corollary 8.11 (mean value inequality)**, for functions differentiable on `[a, b)`:
+if `‖f^Δ‖ ≤ M` on `[a, b)` and `f` is continuous at `b`, then
+`‖f(b) - f(a)‖ ≤ M ν(b, a)`. -/
+theorem norm_sub_le_of_hasChainDerivAt {a b : 𝕋} {M : ℝ} (hab : a ≤ b)
+    (hderiv : ∀ t, a ≤ t → t < b → ∃ f', HasChainDerivAt f f' t ∧ ‖f'‖ ≤ M)
+    (hcont : ContinuousAt f b) : ‖f b - f a‖ ≤ M * nu b a := by
+  have hνba : 0 ≤ nu b a := nu_nonneg_of_le hab
+  refine le_of_forall_pos_le_add fun ε hε ↦ ?_
+  set K : ℝ := M + ε / (nu b a + 1)
+  have hKgt : M < K := by
+    have : 0 < ε / (nu b a + 1) := div_pos hε (by linarith)
+    linarith
+  have key : ∀ t, a ≤ t → t ≤ b → ‖f t - f a‖ ≤ K * nu t a := by
+    refine induction (S := fun t ↦ t ≤ b → ‖f t - f a‖ ≤ K * nu t a)
+      (fun _ ↦ by simp [nu_self]) ?_ ?_ ?_
+    · intro t hat htσ hSt hσb
+      have htb : t < b := htσ.trans_le hσb
+      obtain ⟨f', hf', hf'M⟩ := hderiv t hat htb
+      have hμ : 0 ≤ mu t := mu_nonneg t
+      have hcoc : nu (sigma t) a = mu t + nu t a := (cocycle (sigma t) t a).symm
+      calc ‖f (sigma t) - f a‖ = ‖(f t - f a) + mu t • f'‖ := by rw [hf'.apply_sigma]; abel_nf
+        _ ≤ ‖f t - f a‖ + ‖mu t • f'‖ := norm_add_le _ _
+        _ ≤ K * nu t a + mu t * M := by
+            rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg hμ]
+            exact add_le_add (hSt htb.le) (mul_le_mul_of_nonneg_left hf'M hμ)
+        _ ≤ K * nu t a + K * mu t := by nlinarith
+        _ = K * nu (sigma t) a := by rw [hcoc]; ring
+    · intro t hat hσ hSt
+      by_cases htb : t < b
+      · obtain ⟨f', hf', hf'M⟩ := hderiv t hat htb
+        have hδpos : 0 < K - M := sub_pos.mpr hKgt
+        filter_upwards [nhdsWithin_le_nhds (hf' (K - M) hδpos), self_mem_nhdsWithin]
+          with s hs hts _
+        rw [hσ] at hs
+        have hνst : 0 < nu s t := pos_of_lt hts
+        have hswap : nu t s = -nu s t := nu_swap s t
+        have hfs : ‖f s - f t‖ ≤ K * nu s t := by
+          have hid : f s - f t = nu s t • f' - (f t - f s - nu t s • f') := by
+            rw [hswap, neg_smul]; abel
+          rw [hid]
+          calc _ ≤ ‖nu s t • f'‖ + ‖f t - f s - nu t s • f'‖ := norm_sub_le _ _
+            _ ≤ nu s t * M + (K - M) * nu s t := by
+                rw [norm_smul, Real.norm_eq_abs, abs_of_pos hνst]
+                have habs : |nu t s| = nu s t := by rw [hswap, abs_neg, abs_of_pos hνst]
+                rw [habs] at hs
+                exact add_le_add (mul_le_mul_of_nonneg_left hf'M hνst.le) hs
+            _ = K * nu s t := by ring
+        calc ‖f s - f a‖ = ‖(f s - f t) + (f t - f a)‖ := by abel_nf
+          _ ≤ ‖f s - f t‖ + ‖f t - f a‖ := norm_add_le _ _
+          _ ≤ K * nu s t + K * nu t a := add_le_add hfs (hSt htb.le)
+          _ = K * nu s a := by rw [← cocycle s t a]; ring
+      · filter_upwards [self_mem_nhdsWithin] with s hs hsb
+        exact absurd (lt_of_le_of_lt (not_lt.mp htb) hs) (not_lt.mpr hsb)
+    · intro t hat hld hprev htb
+      have hcont_t : ContinuousAt f t := by
+        rcases htb.eq_or_lt with rfl | hlt
+        · exact hcont
+        · obtain ⟨f', hf', _⟩ := hderiv t hat.le hlt
+          exact hf'.continuousAt
+      have := nhdsLT_neBot_of_isLeftDense hld
+      have hl : Tendsto (fun s ↦ ‖f s - f a‖) (𝓝[<] t) (𝓝 ‖f t - f a‖) :=
+        ((hcont_t.tendsto.mono_left nhdsWithin_le_nhds).sub tendsto_const_nhds).norm
+      have hr : Tendsto (fun s ↦ K * nu s a) (𝓝[<] t) (𝓝 (K * nu t a)) :=
+        tendsto_const_nhds.mul (((continuous_nu_right a).tendsto t).mono_left nhdsWithin_le_nhds)
+      have hev : ∀ᶠ s in 𝓝[<] t, ‖f s - f a‖ ≤ K * nu s a := by
+        filter_upwards [nhdsWithin_le_nhds (isOpen_Ioi.mem_nhds hat), self_mem_nhdsWithin]
+          with s has hst
+        exact hprev s (le_of_lt has) hst (le_of_lt (lt_of_lt_of_le hst htb))
+      exact le_of_tendsto_of_tendsto hl hr hev
+  calc ‖f b - f a‖ ≤ K * nu b a := key b hab le_rfl
+    _ = M * nu b a + ε * (nu b a / (nu b a + 1)) := by ring
+    _ ≤ M * nu b a + ε * 1 := by
+        gcongr
+        exact (div_le_one (by linarith)).mpr (by linarith)
+    _ = M * nu b a + ε := by ring
+
 /-! ### Example 8.7 -/
 
 /-- **Example 8.7** (for `T = ℝ`): `ℝ` with `ν(r, s) = r - s` is a measure chain. -/
