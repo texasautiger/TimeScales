@@ -1472,10 +1472,8 @@ Lean sources: `TimeScales/Extensions/`.
     Theorem 8.12 is `uniformCauchySeqOn_of_hasChainDerivAt` (part (i), as uniform Cauchy
     convergence on `[c, d]`) and `hasChainDerivAt_of_tendstoUniformlyOn` (part (ii), on an
     order-connected set `U` at points `t` with `U ∈ 𝓝 t` and `σ(t) ∈ U`), again for differentiable
-    rather than pre-differentiable functions. Not formalized: Example 8.8 (Pospíšil's
-    lexicographic chain, which needs an order topology on the lexicographic sum),
-    Exercise 8.10, and Theorem 8.13 (antiderivatives of regulated functions, which needs
-    pre-differentiability).
+    rather than pre-differentiable functions. Not formalized: Exercise 8.10 and Theorem 8.13
+    (antiderivatives of regulated functions, which needs pre-differentiability).
 
 111. **Theorem 8.16** (`TimeScale.Nonlinear.exists_unique_solution`). Lean states it for a time
     scale `S` with `|t - t₀| ≤ α` on `S`. In applications `S` is `T ∩ [c, d]`
@@ -1494,14 +1492,57 @@ Lean sources: `TimeScales/Extensions/`.
     solution's value there (`TimeScale.Nonlinear.eq_of_hasDeltaDerivAt_of_isRegressiveFnAt`,
     `TimeScale.Nonlinear.existsUnique_backward`).
 
-113. **Theorem 8.20.** Lean proves the uniqueness part: two solutions on a time scale that agree
-    at one point agree everywhere, forward under the local Lipschitz condition and backward also
-    under regressivity (`TimeScale.Nonlinear.eqOn_of_isSolution`; the backward half is Exercise
-    8.21). A solution on an interval `J` is a solution on the time scale `J ∩ T`, so this covers
-    solutions on intervals. The proof uses the induction principle and the mean value
-    inequality, so it needs no rd-continuity. The existence of a maximal solution with an open
-    maximal interval (Definition 8.19), Corollary 8.22, Theorem 8.24, and Exercises 8.23 and 8.25
-    are not formalized.
+113. **Theorem 8.20 (uniqueness).** Two solutions on a time scale that agree at one point agree
+    everywhere, forward under the local Lipschitz condition and backward also under
+    regressivity (`TimeScale.Nonlinear.eqOn_of_isSolution`; the backward half is Exercise
+    8.21). The proof uses the induction principle and the mean value inequality, so it needs no
+    rd-continuity. `TimeScale.Nonlinear.eq_of_isSolutionOn` extends it to solutions on two
+    intervals that share a point.
+
+114. **Solutions on intervals and maximal solutions (Definition 8.19, Theorem 8.20).**
+    `TimeScale.Nonlinear.IsSolutionOn T f J x` says that `x` is a solution on the time scale
+    `[c, d] ∩ T` for every `[c, d] ⊆ J` with `c, d ∈ T`. This is the book's notion read with the
+    jump operators of `[c, d] ∩ T`, so the equation is asked at the right endpoint `d` as a left
+    derivative when `d` is left-dense. `TimeScale.Nonlinear.IsMaximalSolution` is Definition 8.19,
+    with `J ⊆ I_max` read as `J ∩ T ⊆ I_max`. `TimeScale.Nonlinear.exists_isMaximalSolution`
+    proves existence from the uniqueness hypotheses alone (local Lipschitz and regressive): the
+    maximal interval is the union of all intervals that carry a solution. The book's proof
+    extends a local solution "until it is not possible to extend it further". Openness
+    (`IsMaximalSolution.isOpen`) uses Theorem 8.16 at right-dense and left-dense points, and
+    `IsMaximalSolution.sigma_mem` and `IsMaximalSolution.rho_mem` show that the maximal
+    interval contains `σ(t)` and `ρ(t)` (the latter by regressivity, Theorem 8.18).
+
+115. **Rd-continuity hypothesis for Theorem 8.20.** Lean asks `IsLocallyRdContinuousFn`:
+    `t ↦ f(t, x(t))` is rd-continuous on every `[c, d] ∩ T` for every continuous `x`. The book
+    asks rd-continuity on `T` only. The difference is at a left-dense, right-scattered point
+    `d`. It is right-dense in `[c, d] ∩ T`, so rd-continuity there asks left continuity at `d`,
+    and without it a solution on `T` restricted to `[c, d]` need not solve the equation at `d`.
+    Continuous `f` satisfy the hypothesis (`isLocallyRdContinuousFn_of_continuousOn`). Lean also
+    asks local boundedness (`IsLocallyBoundedFn`), which the book's statement includes ("such
+    that `f` is bounded on `I_a × U_b`").
+
+116. **Corollary 8.22 and Theorem 8.24.**
+    `TimeScale.Nonlinear.IsMaximalSolution.forward_window`: if `‖f‖ ≤ M` on
+    `[t₀, t₀ + α] × U_b(x₀)` with `αM < b`, the maximal solution exists on `[t₀, t₀ + α]` and
+    stays in the ball (strict `αM < b` so that it stays in the open ball). No condition `αL < 1`
+    is needed. The backward half `IsMaximalSolution.backward_window` asks in addition that
+    every backward jump `w + μ(s) f(s, w) = z` from a point `z` of the window lands in `U_b(x₀)`.
+    The book states Corollary 8.22 on `[t₀ - α, t₀ + α]` without this. Regressivity makes the
+    jump solvable but does not keep `w` in the ball, and in an infinite-dimensional `X` a
+    self-map of the ball need not have a fixed point there. Theorem 8.24 is
+    `IsMaximalSolution.forall_mem`, with halves `forall_ge_mem` and `forall_le_mem`
+    (Exercise 8.25), for `p, q` continuous (positivity is not used). Backward, near a
+    right-dense point the graininess is small, so the linear growth bound keeps the backward
+    jumps in the ball and `backward_window` applies. Exercise 8.23 is Corollary 8.22.
+
+117. **Example 8.8 (Pospíšil's chain).** `TimeScale.Pospisil.example_8_8`. Lean does not build
+    an order topology on the lexicographic chain directly. It shows that
+    `(k, τ) ↦ τ + D_k`, `D_k = d_1 + ⋯ + d_k`, is an order isomorphism from the lexicographic
+    chain onto the time scale `⋃ₖ [a_k + D_k, a_{k+1} + D_k]` that turns the book's `ν` into
+    `ν(r, s) = r - s`. The chain is therefore the measure chain of that time scale (Example 8.7),
+    and `σ` and `μ` follow (`sigma_embed`, `mu_embed`). Lean asks `a_k → ∞`, so that the image is
+    closed. If `a_k` converges, the image misses its supremum and the lexicographic chain is
+    still conditionally complete, but it is no longer a time scale.
 
 ## Nabla dynamic equations — Formalization notes
 
