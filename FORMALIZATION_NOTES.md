@@ -1127,7 +1127,9 @@ Gronwall's inequality (Theorem 6.4) and Corollary 6.7 were already formalized as
 3. **Conclusions for `t ≥ t₀`** (`TimeScale.Inequalities.comparison`). Theorem 6.1 states its
    conclusion "for all `t ∈ T`"; the proof and the result hold for `t ≥ t₀`. The hypothesis
    `y^Δ ≤ p y + f` is only needed on `T^κ ∩ [t₀, ∞)`. This is what makes the proof of
-   Theorem 6.2 work for `α < 0` (`α y ≥ 0` fails for `t < s`).
+   Theorem 6.2 work for `α < 0` (`α y ≥ 0` fails for `t < s`). The local form
+   `TimeScale.Inequalities.comparison_Icc` needs the hypothesis only on `[t₀, t₁)` and concludes
+   on `[t₀, t₁]`; Example 6.26 uses it.
 
 4. **Theorem 6.9** (`TimeScale.Inequalities.comparison_nonlinear`). The text has the hypotheses
    on `T^κ \ {t₀}`, but step II of the proof uses them at right-scattered `t ≥ t₀`, including
@@ -1136,8 +1138,11 @@ Gronwall's inequality (Theorem 6.4) and Corollary 6.7 were already formalized as
    which needs no rd-continuity of the derivatives.
 
 5. **Example 6.3 on `ℤ`** (`TimeScale.Inequalities.bernoulli_integers`) is derived from
-   Theorem 6.2 and `e_α(n, 0) = (1 + α)^n` (Example 2.35). **Example 6.5** (`T = hℕ₀`) is not
-   formalized separately.
+   Theorem 6.2 and `e_α(n, 0) = (1 + α)^n` (Example 2.35). **Example 6.5**
+   (`TimeScale.Inequalities.gronwall_discrete`) is stated for sequences: the point `t = kh` of
+   `hℕ₀` is indexed by `k`, and with `c = γ h` the hypothesis reads `y_k ≤ f_k + c ∑_{r<k} y_r`.
+   The extracted text drops the factor `h` in front of the sums; with the `Δ`-integral on `hℕ₀`
+   it is `γ h`, which is what the exponent `(1 + γ h)^{k-1-r}` of the conclusion requires.
 
 ### §6.2–6.3
 
@@ -1156,8 +1161,11 @@ Gronwall's inequality (Theorem 6.4) and Corollary 6.7 were already formalized as
    (`TimeScale.Inequalities.mean_mem`) is proved, not assumed.
 
 8. **Example 6.19** is stated on an arbitrary time scale (`TimeScale.Inequalities.jensen_log`);
-   **Example 6.20** is `TimeScale.Inequalities.amgm_integers`. Example 6.21 and Exercise 6.22
-   (`T = 2^ℕ₀`, `q^ℕ₀`) are not formalized.
+   **Example 6.20** is `TimeScale.Inequalities.amgm_integers`. **Example 6.21 and Exercise 6.22**
+   are `TimeScale.Inequalities.amgm_geometric`, stated for `q^ℕ₀` with `q > 1` (Example 6.21 is
+   `q = 2`) and written with the sums that the `Δ`-integral becomes there,
+   `∫_1^{q^N} g Δt = ∑_{k<N} (q - 1) q^k g(q^k)` (`TimeScale.Inequalities.qNumbers_deltaIntegral_eq_sum`).
+   It is proved from Mathlib's weighted AM-GM inequality rather than from Jensen.
 
 ### §6.4
 
@@ -1172,7 +1180,12 @@ Gronwall's inequality (Theorem 6.4) and Corollary 6.7 were already formalized as
     on `[0, h]`, `∫ Δt/p < ∞`" is taken as: `p, q` rd-continuous on `T`, positive on `[a, b]`, and
     `1/p` rd-continuous (which makes `∫ 1/p` exist); `q` nonincreasing on `[a, b] ∩ T`.
 
-11. **Theorems 6.30 and 6.31** (higher-order derivatives, `n ≥ 2`) are not formalized.
+11. **Theorems 6.30 and 6.31** (`TimeScale.Inequalities.opial_higher`,
+    `TimeScale.Inequalities.opial_higher_two`). The derivatives `x, x^Δ, …, x^{Δⁿ}` are a family
+    `D : ℕ → ℝ → ℝ` with `D (k + 1)` the `Δ`-derivative of `D k` on `T^κ` for `k < n` and `D n`
+    rd-continuous. The left-hand side carries absolute values, which is stronger than the book's
+    `∫ {∑ x^k (x^σ)^{l-k}} x^{Δⁿ}`. The proof replaces the book's iterated integral `y` by the
+    bound `|x^{Δ^{n-1-j}}(t)| ≤ (b - a)^j ∫_a^t |x^{Δⁿ}|`, proved by induction on `j`.
     **Theorem 6.32** (`n = 1`, `TimeScale.Inequalities.opial_pow`) is proved directly, with
     `l ≥ 1`; the display of 6.32 is lost in the text extract and was rebuilt from Theorem 6.30
     with `n = 1`: `∫ |(∑_{k=0}^{l} x^k (x^σ)^{l-k}) x^Δ| ≤ h^l ∫ |x^Δ|^{l+1}`. Theorem 6.23 is
@@ -1188,9 +1201,34 @@ Gronwall's inequality (Theorem 6.4) and Corollary 6.7 were already formalized as
     `[a, b)`, and `1/M^Δ ∈ C_rd`. The Cauchy–Schwarz step is replaced by a pointwise weighted
     AM-GM bound with the optimal weight, which gives the same `ψ`.
 
-13. **Example 6.26, Example 6.34 and Theorem 6.35** are not formalized. (From the proof of
-    Example 6.34, the function there is `M(t) = 1/t`, so that `M/M^σ = σ/t`,
-    `μ|M^Δ|/M^σ = μ/t` and `M M^σ/|M^Δ| = 1`.) Exercise 6.25 is not formalized.
+13. **Exercise 6.25** is `TimeScale.Inequalities.opial_reals` (with `|2 x x'|`),
+    `opial_integers`, `opial_hIntegers` (the step `h` cancels) and `opial_qNumbers`, each written
+    with ordinary integrals or sums.
+
+    **Example 6.26** (`TimeScale.Inequalities.le_id_of_opial_ivp`). The equation is assumed on
+    `[0, 1) ∩ T`, where the proof needs it; at `t = 0` it is read with Lean's `y(0)²/0 = 0`,
+    i.e. `y^Δ(0) = 1`, which the proof uses as `|y^Δ(0)| ≤ R(0) = 1`. Only `0 ∈ T` is assumed.
+    The step `R ≤ 1` uses the local comparison theorem `comparison_Icc` with
+    `p = max(R, 0) + 1`, which equals `R + 1` on `[0, 1)`, instead of the quotient rule.
+
+    **Example 6.34** (`TimeScale.Inequalities.wirtinger_inv`). The text's "`M(t) = t`" is
+    garbled; the proof computes `M^Δ = -1/(t σ(t))`, so `M(t) = 1/t`, and
+    `M/M^σ = σ/t`, `μ|M^Δ|/M^σ = μ/t`, `M M^σ/|M^Δ| = 1`. Because Theorem 6.33 needs `M` to be
+    `Δ`-differentiable on all of `T^κ`, we assume `T ⊆ (0, ∞)`. The suprema `K₁, K₂` are replaced
+    by upper bounds, as in item 12.
+
+    **Theorem 6.35** (`TimeScale.Inequalities.genZero_subsingleton_of_wirtinger`,
+    `TimeScale.Inequalities.not_isOscillatory_of_wirtinger`). Assumptions: `T ⊆ (0, ∞)`,
+    unbounded above, and `N ∈ T` with bounds `σ(t)/t ≤ K₁`, `μ(t)/t ≤ K₂` on `[N, ∞)` such that
+    `λ (√K₁ + √(K₁ + K₂))² < 1`. The book's hypothesis `0 < limsup Φ_N = Φ < ∞`, `λ < 1/Φ` is
+    used in the proof only through such an `N` (`Φ_N` is nonincreasing in `N`), so we assume it
+    in that form. The conclusion "nonoscillatory" is proved as: every nontrivial solution has at
+    most one generalized zero in `[N, ∞)`, and the equation is not oscillatory in the sense of
+    Definition 4.44 (`TimeScale.SelfAdjoint.IsOscillatory`). The proof is the book's route made
+    explicit: Theorem 6.33 for piecewise `C¹_rd` functions
+    (`TimeScale.Inequalities.wirtinger_piecewise`, integration by parts on each piece with
+    telescoping boundary terms) gives positive definiteness of the quadratic functional on every
+    `[N, σ²(b)]`, and Jacobi's condition (Theorem 4.57) gives disconjugacy there.
 
 ### §6.5
 
@@ -1208,13 +1246,21 @@ Gronwall's inequality (Theorem 6.4) and Corollary 6.7 were already formalized as
     fundamental theorem of calculus and Cauchy–Schwarz rather than from Lemma 6.36.
     Lemma 6.36 itself is `TimeScale.Inequalities.lyapunovFunctional_sub`.
 
-17. **Example 6.39** is covered on `ℝ` by Remark 6.41 (`TimeScale.Inequalities.lyapunov_four_div`);
-    the `ℤ` case analysis is not formalized separately.
+17. **Example 6.39** is covered on `ℝ` by Remark 6.41 (`TimeScale.Inequalities.lyapunov_four_div`).
+    The `ℤ` case is `TimeScale.Inequalities.lyapunov_integers`: `∑_{t=a}^{b-1} q(t) ≥ 4/(b - a)`
+    if `a + b` is even and `≥ 4(b - a)/((b - a)² - 1)` if `a + b` is odd (the extracted display
+    is garbled; this is `(b - a)/f(d)` with `d = (a + b - 1)/2`).
 
-18. **Not formalized in §6.5:** Theorem 6.40 (its proof goes through Theorem 4.57, which in
-    Chapter 4 is stated on `[a, σ²(b)]` for piecewise `C¹_rd` admissible functions; it needs
-    Lemma 6.37 for piecewise functions), and the linear Hamiltonian system results
-    (Lemmas 6.42, 6.43, Remark 6.44, Theorems 6.45, 6.47, 6.48, Remark 6.46).
+18. **Theorem 6.40** (`TimeScale.Inequalities.disconjugate_of_deltaIntegral_lt`). The proof goes
+    through Jacobi's condition (Theorem 4.57), which Chapter 4 states on `[a, σ²(b₀)]` for
+    piecewise `C¹_rd` admissible functions, so the right endpoint is written `b = σ²(b₀)` with
+    `b₀ ∈ T^{κ²}`. We assume `q ≥ 0` on `[a, b)` (§6.5 assumes `q > 0` throughout). Lemma 6.37 is
+    extended to piecewise `C¹_rd` functions
+    (`TimeScale.Inequalities.sq_sub_le_mul_deltaIntegral_of_piecewise`) by splitting along the
+    partition and using the finite Cauchy–Schwarz inequality.
+
+    **Not formalized in §6.5:** the linear Hamiltonian system results (Lemmas 6.42, 6.43,
+    Remark 6.44, Theorems 6.45, 6.47, 6.48, Remark 6.46).
 
 ### §6.6
 

@@ -18,7 +18,8 @@ apart from Gronwall's inequality itself (Theorem 6.4) and Corollary 6.7, which a
 ## Main statements
 
 * `TimeScale.Inequalities.comparison` (Theorem 6.1): `y^Δ ≤ p y + f` with `p ∈ ℛ⁺` implies
-  `y(t) ≤ y(t₀) e_p(t, t₀) + ∫_{t₀}^t e_p(t, σ(τ)) f(τ) Δτ` for `t ≥ t₀`.
+  `y(t) ≤ y(t₀) e_p(t, t₀) + ∫_{t₀}^t e_p(t, σ(τ)) f(τ) Δτ` for `t ≥ t₀`;
+  `TimeScale.Inequalities.comparison_Icc` is the local form on `[t₀, t₁]`.
 * `TimeScale.Inequalities.bernoulli` (Theorem 6.2): `e_α(t, s) ≥ 1 + α (t - s)` for `t ≥ s`.
 * `TimeScale.Inequalities.bernoulli_reals`, `TimeScale.Inequalities.bernoulli_integers`
   (Example 6.3).

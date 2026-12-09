@@ -29,6 +29,7 @@ functional `ℱ(y) = ∫_a^b ((y^Δ)² - q (y^σ)²) Δt`.
   `∫_a^b q Δt ≥ (b - a)/f(d)`.
 * `TimeScale.Inequalities.lyapunov_four_div` (Remark 6.41 and Example 6.39 (i)):
   `∫_a^b q Δt ≥ 4/(b - a)`.
+* `TimeScale.Inequalities.lyapunov_integers` (Example 6.39 (ii)): the case `T = ℤ`.
 
 ## Implementation notes
 

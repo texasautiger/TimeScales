@@ -10,7 +10,7 @@ public import TimeScales.Inequalities.Lyapunov
 public import TimeScales.Inequalities.Wirtinger
 
 /-!
-# Worked examples for Chapter 6 (Bohner & Peterson, §6.1–§6.3)
+# Worked examples for Chapter 6 (Bohner & Peterson, §6.1–§6.4)
 
 ## Main statements
 
@@ -18,6 +18,11 @@ public import TimeScales.Inequalities.Wirtinger
   `T = hℕ₀`, written with the sums that the `Δ`-integral becomes there.
 * `TimeScale.Inequalities.amgm_geometric` (Example 6.21 and Exercise 6.22): the weighted
   arithmetic-geometric mean inequality (6.3) on `T = q^ℕ₀`, `q > 1`.
+* `TimeScale.Inequalities.opial_reals`, `opial_integers`, `opial_hIntegers`, `opial_qNumbers`
+  (Exercise 6.25): Opial's inequality on `ℝ`, `ℤ`, `hℤ` and `q^ℕ₀`.
+* `TimeScale.Inequalities.le_id_of_opial_ivp` (Example 6.26): a solution of
+  `y^Δ = 1 - t + y²/t`, `y(0) = 0`, satisfies `y(t) ≤ t` on `[0, 1]`.
+* `TimeScale.Inequalities.wirtinger_inv` (Example 6.34): Theorem 6.33 with `M(t) = 1/t`.
 
 ## Implementation notes
 

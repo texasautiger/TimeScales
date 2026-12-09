@@ -25,6 +25,8 @@ public import TimeScales.Inequalities.Jensen
 * `TimeScale.Inequalities.hasDeltaDerivAt_pow_succ` (Exercise 1.23) and
   `TimeScale.Inequalities.opial_pow` (Theorem 6.32).
 * `TimeScale.Inequalities.opial_weighted` (Theorem 6.29).
+* `TimeScale.Inequalities.opial_higher` and `TimeScale.Inequalities.opial_higher_two`
+  (Theorems 6.30 and 6.31, higher-order derivatives).
 
 ## Implementation notes
 
