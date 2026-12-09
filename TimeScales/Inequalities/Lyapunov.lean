@@ -6,6 +6,7 @@ Authors: TimeScales Contributors
 module
 
 public import TimeScales.Inequalities.Opial
+public import TimeScales.Inequalities.Jensen
 
 /-!
 # Lyapunov inequalities (Bohner & Peterson, §6.5, scalar case)
@@ -243,5 +244,66 @@ theorem lyapunov_four_div {q x x' : ℝ → ℝ} {a b : ℝ} (hq : T.IsRdContinu
   have hf4 : (d - a) * (b - d) ≤ (b - a) ^ 2 / 4 := by nlinarith [sq_nonneg (a + b - 2 * d)]
   rw [div_le_div_iff₀ (by linarith) hf]
   nlinarith
+
+/-- **Example 6.39 (ii)** (Lyapunov's inequality on `T = ℤ`). Let `a < b` be integers, `q > 0`
+on `[a, b)`, and let `x` solve (6.8) on `ℤ` with `x(a) = x(b) = 0`, nontrivial on `[a, b]`.
+If `a + b` is even, then `∑_{t=a}^{b-1} q(t) ≥ 4/(b - a)`; if `a + b` is odd, then
+`∑_{t=a}^{b-1} q(t) ≥ 4(b - a)/((b - a)² - 1)`. -/
+theorem lyapunov_integers {q x x' : ℝ → ℝ} {a b : ℤ} (hab : a < b)
+    (hqpos : ∀ k : ℤ, a ≤ k → k < b → 0 < q k) (hx : IsSLSolution integers q x x')
+    (hxa : x a = 0) (hxb : x b = 0) (hnt : ∃ k : ℤ, a ≤ k ∧ k ≤ b ∧ x k ≠ 0) :
+    (Even (a + b) → 4 / ((b : ℝ) - a) ≤ ∑ k ∈ Finset.Ico a b, q k) ∧
+      (Odd (a + b) → 4 * ((b : ℝ) - a) / (((b : ℝ) - a) ^ 2 - 1) ≤
+        ∑ k ∈ Finset.Ico a b, q k) := by
+  have habR : (a : ℝ) < b := by exact_mod_cast hab
+  have hqpos' : ∀ t ∈ ((integers : TimeScale) : Set ℝ) ∩ Ico (a : ℝ) b, 0 < q t := by
+    rintro t ⟨⟨k, rfl⟩, h1, h2⟩
+    exact hqpos k (by exact_mod_cast h1) (by exact_mod_cast h2)
+  have hnt' : ∃ t ∈ ((integers : TimeScale) : Set ℝ) ∩ Icc (a : ℝ) b, x t ≠ 0 := by
+    obtain ⟨k, h1, h2, h3⟩ := hnt
+    exact ⟨k, ⟨intCast_mem_integers k, by exact_mod_cast h1, by exact_mod_cast h2⟩, h3⟩
+  have hL := fun {d : ℝ} (hd : ∀ t ∈ integers, |((a : ℝ) + b) / 2 - d| ≤ |((a : ℝ) + b) / 2 - t|) ↦
+    lyapunov (isRdContinuous_integers q) hqpos' hx (intCast_mem_integers a)
+      (intCast_mem_integers b) habR hxa hxb hnt' hd
+  rw [integers_deltaIntegral_eq_sum q hab.le] at hL
+  constructor
+  · rintro ⟨m, hm⟩
+    have hmR : ((a : ℝ) + b) / 2 = m := by
+      have : ((a + b : ℤ) : ℝ) = (m + m : ℤ) := by rw [hm]
+      push_cast at this; linarith
+    have h := @hL (m : ℝ) (fun t _ ↦ by rw [hmR, sub_self, abs_zero]; exact abs_nonneg _)
+    refine le_trans (le_of_eq ?_) h
+    have hb' : (b : ℝ) = 2 * m - a := by linarith
+    have hma : (0 : ℝ) < m - a := by linarith
+    rw [hb', div_eq_div_iff (ne_of_gt (by nlinarith)) (ne_of_gt (by nlinarith))]
+    ring
+  · rintro ⟨m, hm⟩
+    have hmR : ((a : ℝ) + b) = 2 * m + 1 := by
+      have : ((a + b : ℤ) : ℝ) = (2 * m + 1 : ℤ) := by rw [hm]
+      push_cast at this; linarith
+    have hd : ∀ t ∈ integers, |((a : ℝ) + b) / 2 - m| ≤ |((a : ℝ) + b) / 2 - t| := by
+      rintro t ⟨k, rfl⟩
+      rw [hmR, show (2 * (m : ℝ) + 1) / 2 - m = 1 / 2 by ring, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
+      have hk : (1 : ℝ) ≤ |2 * (m : ℝ) + 1 - 2 * k| := by
+        have hne : 2 * m + 1 - 2 * k ≠ 0 := by omega
+        have : (1 : ℤ) ≤ |2 * m + 1 - 2 * k| := Int.one_le_abs hne
+        exact_mod_cast this
+      rw [show (2 * (m : ℝ) + 1) / 2 - k = (2 * m + 1 - 2 * k) / 2 by ring, abs_div,
+        abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+      linarith
+    have hma : a < m := by
+      by_contra hcon
+      -- `a = m` forces `b = a + 1`, where `x` vanishes at both points of `[a, b]`
+      obtain ⟨k, h1k, h2k, h3k⟩ := hnt
+      have : k = a ∨ k = b := by omega
+      rcases this with rfl | rfl
+      · exact h3k hxa
+      · exact h3k hxb
+    have hmaR : (a : ℝ) + 1 ≤ m := by exact_mod_cast hma
+    have h := hL hd
+    refine le_trans (le_of_eq ?_) h
+    have hb' : (b : ℝ) = 2 * m + 1 - a := by linarith
+    rw [hb', div_eq_div_iff (ne_of_gt (by nlinarith)) (ne_of_gt (by nlinarith))]
+    ring
 
 end TimeScale.Inequalities

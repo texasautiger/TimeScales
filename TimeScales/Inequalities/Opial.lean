@@ -548,4 +548,135 @@ theorem opial_weighted {x x' p q : ℝ → ℝ} (hx' : T.IsRdContinuous x')
     rw [hftc]; ring
   linarith
 
+/-- **Theorem 6.30** (higher-order Opial inequality). Let `n, l ≥ 1` and let `D 0 = x`,
+`D 1 = x^Δ`, …, `D n = x^{Δⁿ}` (each `D (k + 1)` the `Δ`-derivative of `D k` on `T^κ`, with
+`D n` rd-continuous). If `x(a) = x^Δ(a) = ⋯ = x^{Δ^{n-1}}(a) = 0`, then
+`∫_a^b |(∑_{k=0}^{l} x^k (x^σ)^{l-k}) x^{Δⁿ}| Δt ≤ (b - a)^{n l} ∫_a^b |x^{Δⁿ}|^{l+1} Δt`. -/
+theorem opial_higher {D : ℕ → ℝ → ℝ} {n l : ℕ} (hn : 1 ≤ n) (hl : 1 ≤ l)
+    (hD : ∀ k < n, ∀ t ∈ T.kappa, T.HasDeltaDerivAt (D k) (D (k + 1) t) t)
+    (hDn : T.IsRdContinuous (D n)) {a b : ℝ} (ha : a ∈ T) (hb : b ∈ T) (hab : a ≤ b)
+    (h0 : ∀ k < n, D k a = 0) :
+    T.deltaIntegral
+        (fun t ↦ |(∑ k ∈ Finset.range (l + 1), D 0 t ^ k * D 0 (T.σ t) ^ (l - k)) * D n t|)
+        a b ≤
+      (b - a) ^ (n * l) * T.deltaIntegral (fun t ↦ |D n t| ^ (l + 1)) a b := by
+  -- rd-continuity of every `D k`, `k ≤ n`
+  have hDrd : ∀ k ≤ n, T.IsRdContinuous (D k) := by
+    intro k hk
+    rcases hk.lt_or_eq with hk | rfl
+    · exact IsRdContinuous.of_continuousOn (T.continuousOn_of_hasDeltaDerivAt (hD k hk))
+    · exact hDn
+  have hba : 0 ≤ b - a := by linarith
+  let Y : ℝ → ℝ := fun t ↦ T.deltaIntegral (fun τ ↦ |D n τ|) a t
+  have hY : ∀ t ∈ T, T.HasDeltaDerivAt Y |D n t| t :=
+    fun t ht ↦ T.hasDeltaDerivAt_deltaIntegral hDn.abs ha ht
+  have hYrd : T.IsRdContinuous Y :=
+    IsRdContinuous.of_continuousOn fun t ht ↦ (hY t ht).continuousWithinAt ht
+  have hYnn : ∀ t ∈ T, a ≤ t → 0 ≤ Y t := fun t ht hat ↦
+    deltaIntegral_nonneg hDn.abs ha ht hat fun _ _ ↦ abs_nonneg _
+  have hYmono : ∀ s ∈ T, ∀ t ∈ T, s ≤ t → Y s ≤ Y t := fun s hs t ht hst ↦ by
+    have h := T.deltaIntegral_add_adjacent hDn.abs ha hs ht
+    have := deltaIntegral_nonneg hDn.abs hs ht hst fun _ _ ↦ abs_nonneg _
+    simp only [Y]
+    linarith
+  -- `|D (n - 1 - j) t| ≤ (b - a)^j Y(t)` on `[a, b]`
+  have hbound : ∀ j < n, ∀ t ∈ T, a ≤ t → t ≤ b → |D (n - 1 - j) t| ≤ (b - a) ^ j * Y t := by
+    intro j
+    induction j with
+    | zero =>
+      intro _ t ht hat _
+      have h := abs_sub_le_deltaIntegral (hDrd n le_rfl)
+        (by simpa [Nat.sub_add_cancel hn] using hD (n - 1) (by omega)) ha ht hat
+      rw [h0 (n - 1) (by omega), sub_zero] at h
+      simpa using h
+    | succ j ih =>
+      intro hj t ht hat htb
+      have hm : n - 1 - (j + 1) + 1 = n - 1 - j := by omega
+      have h := abs_sub_le_deltaIntegral (x := D (n - 1 - (j + 1))) (x' := D (n - 1 - j))
+        (hDrd _ (by omega)) (fun t ht ↦ by
+          have := hD (n - 1 - (j + 1)) (by omega) t ht
+          rwa [hm] at this) ha ht hat
+      rw [h0 _ (by omega), sub_zero] at h
+      refine h.trans ?_
+      have hmono := T.deltaIntegral_mono (hDrd _ (by omega)).abs (isRdContinuous_const T
+        ((b - a) ^ j * Y t)) ha ht hat fun τ ⟨hτ, haτ, hτt⟩ ↦
+          (ih (by omega) τ hτ haτ (hτt.le.trans htb)).trans
+            (mul_le_mul_of_nonneg_left (hYmono τ hτ t ht hτt.le) (pow_nonneg hba j))
+      rw [T.deltaIntegral_const ha ht, smul_eq_mul] at hmono
+      refine hmono.trans ?_
+      have hY0 := hYnn t ht hat
+      rw [pow_succ]
+      have : (t - a) * ((b - a) ^ j * Y t) ≤ (b - a) * ((b - a) ^ j * Y t) :=
+        mul_le_mul_of_nonneg_right (by linarith) (mul_nonneg (pow_nonneg hba j) hY0)
+      linarith
+  have hx : ∀ t ∈ T, a ≤ t → t ≤ b → |D 0 t| ≤ (b - a) ^ (n - 1) * Y t := by
+    intro t ht hat htb
+    simpa [show n - 1 - (n - 1) = 0 by omega] using hbound (n - 1) (by omega) t ht hat htb
+  set c : ℝ := (b - a) ^ (n - 1)
+  have hc : 0 ≤ c := pow_nonneg hba _
+  let G' : ℝ → ℝ := fun t ↦
+    (∑ k ∈ Finset.range (l + 1), Y t ^ k * Y (T.σ t) ^ (l - k)) * |D n t|
+  have hG'rd : T.IsRdContinuous G' :=
+    (isRdContinuous_finset_sum _ fun k _ ↦ (hYrd.pow k).mul (hYrd.sigmaComp.pow (l - k))).mul
+      hDn.abs
+  have hx0rd := hDrd 0 (by omega)
+  have hL : T.IsRdContinuous
+      (fun t ↦ |(∑ k ∈ Finset.range (l + 1), D 0 t ^ k * D 0 (T.σ t) ^ (l - k)) * D n t|) :=
+    ((isRdContinuous_finset_sum _ fun k _ ↦ (hx0rd.pow k).mul (hx0rd.sigmaComp.pow (l - k))).mul
+      hDn).abs
+  have hle : T.deltaIntegral
+      (fun t ↦ |(∑ k ∈ Finset.range (l + 1), D 0 t ^ k * D 0 (T.σ t) ^ (l - k)) * D n t|) a b ≤
+      T.deltaIntegral (fun t ↦ c ^ l * G' t) a b := by
+    refine T.deltaIntegral_mono hL ((isRdContinuous_const T _).mul hG'rd) ha hb hab
+      fun t ⟨htT, hat, htb⟩ ↦ ?_
+    have hσb : T.σ t ≤ b := T.sigma_le_of_lt hb htb
+    have hσa : a ≤ T.σ t := hat.trans (T.le_sigma t)
+    have h1 := hx t htT hat htb.le
+    have h2 := hx (T.σ t) (T.sigma_mem htT) hσa hσb
+    have hY1 := hYnn t htT hat
+    have hY2 := hYnn _ (T.sigma_mem htT) hσa
+    simp only [G']
+    rw [abs_mul, ← mul_assoc, Finset.mul_sum]
+    refine mul_le_mul_of_nonneg_right ?_ (abs_nonneg _)
+    refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun k hk ↦ ?_)
+    have hkl : k ≤ l := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
+    rw [abs_mul, abs_pow, abs_pow]
+    calc |D 0 t| ^ k * |D 0 (T.σ t)| ^ (l - k)
+        ≤ (c * Y t) ^ k * (c * Y (T.σ t)) ^ (l - k) := by gcongr
+      _ = c ^ l * (Y t ^ k * Y (T.σ t) ^ (l - k)) := by
+          rw [mul_pow, mul_pow, show c ^ l = c ^ k * c ^ (l - k) by
+            rw [← pow_add, Nat.add_sub_cancel' hkl]]
+          ring
+  have hftc := T.deltaIntegral_eq_sub_of_hasDeltaDerivAt hG'rd
+    (fun t ht ↦ hasDeltaDerivAt_pow_succ (hY t ht.1) ht.1 l) ha hb
+  have hYa : Y a = 0 := T.deltaIntegral_self _ a
+  rw [T.deltaIntegral_const_mul, hftc, hYa] at hle
+  simp only [ne_eq, Nat.add_eq_zero_iff, one_ne_zero, and_false, not_false_eq_true,
+    zero_pow, sub_zero] at hle
+  refine hle.trans ?_
+  have hH := deltaIntegral_abs_pow_le hDn ha hb hab hl
+  have hexp : (b - a) ^ (n * l) = c ^ l * (b - a) ^ l := by
+    simp only [c]
+    rw [← pow_mul, ← pow_add]
+    congr 1
+    rcases n with _ | n
+    · omega
+    · simp only [Nat.add_sub_cancel]; ring
+  rw [hexp, mul_assoc]
+  exact mul_le_mul_of_nonneg_left hH (pow_nonneg hc l)
+
+/-- **Theorem 6.31.** For `n ≥ 1` and `x(a) = x^Δ(a) = ⋯ = x^{Δ^{n-1}}(a) = 0` (notation as in
+`opial_higher`), `∫_a^b |(x + x^σ) x^{Δⁿ}| Δt ≤ (b - a)^n ∫_a^b |x^{Δⁿ}|² Δt`. -/
+theorem opial_higher_two {D : ℕ → ℝ → ℝ} {n : ℕ} (hn : 1 ≤ n)
+    (hD : ∀ k < n, ∀ t ∈ T.kappa, T.HasDeltaDerivAt (D k) (D (k + 1) t) t)
+    (hDn : T.IsRdContinuous (D n)) {a b : ℝ} (ha : a ∈ T) (hb : b ∈ T) (hab : a ≤ b)
+    (h0 : ∀ k < n, D k a = 0) :
+    T.deltaIntegral (fun t ↦ |(D 0 t + D 0 (T.σ t)) * D n t|) a b ≤
+      (b - a) ^ n * T.deltaIntegral (fun t ↦ D n t ^ 2) a b := by
+  have h := opial_higher (l := 1) hn le_rfl hD hDn ha hb hab h0
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, pow_zero, pow_one, Nat.sub_zero,
+    Nat.sub_self, zero_add, one_mul, mul_one, Nat.reduceAdd, sq_abs] at h
+  convert h using 3 with t
+  ring_nf
+
 end TimeScale.Inequalities
