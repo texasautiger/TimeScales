@@ -99,3 +99,11 @@ public import TimeScales.Inequalities.Opial
 public import TimeScales.Inequalities.Wirtinger
 public import TimeScales.Inequalities.Lyapunov
 public import TimeScales.Inequalities.UpperLower
+public import TimeScales.Symplectic.Basic
+public import TimeScales.Symplectic.MoorePenrose
+public import TimeScales.Symplectic.Systems
+public import TimeScales.Symplectic.ConjoinedBases
+public import TimeScales.Symplectic.FocalPoints
+public import TimeScales.Symplectic.Transformation
+public import TimeScales.Symplectic.ReductionOfOrder
+public import TimeScales.Symplectic.Trigonometric
