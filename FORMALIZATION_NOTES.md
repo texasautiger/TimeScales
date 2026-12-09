@@ -1116,3 +1116,259 @@ Throughout, `sup T = ∞` is the hypothesis `hT : ∀ t, ∃ s ∈ T, t < s`, as
     `V(y₁, y₂, y₃)`. The first two are done both by Theorem 5.105 (Corollary 5.107) and by the
     product rule. The third has determinant `(1 - t²)²` and `Δ`-derivative
     `(t + σ(t))(t² + σ(t)² - 2)` on any time scale. The fourth is Corollary 5.107 with `m = 3`.
+
+## Chapter 6 — Formalization notes
+
+Places where the Lean statements of Chapter 6 (*Dynamic Inequalities*,
+`TimeScales/Inequalities/`) deliberately differ from, or had to be reconstructed for, the text of
+Bohner & Peterson. Each entry names the Lean declaration that carries the decision.
+Gronwall's inequality (Theorem 6.4) and Corollary 6.7 were already formalized as
+`TimeScale.gronwall` and `TimeScale.gronwall_const` and are reused.
+
+### Setting
+
+1. **Real-valued functions, `C¹_rd` on `T`.** All functions are `ℝ → ℝ`. Where the book says
+   "`x` differentiable on `[a, b]`" but integrates `|x^Δ|` or `(x^Δ)²` (Opial, Wirtinger,
+   Lyapunov), we assume `x ∈ C¹_rd` on `T`: `x^Δ = x'` on `T^κ` with `x'` rd-continuous on `T`.
+   This matches the conventions of Chapters 1–2 (global rd-continuity); the inequalities only
+   involve values on `[a, b]`.
+
+2. **General left endpoint.** §6.4 assumes `0 ∈ T` and works on `[0, h]`. The Lean statements
+   are for any `a ≤ b` in `T` (the book's case is `a = 0`, `b = h`).
+
+### §6.1
+
+3. **Conclusions for `t ≥ t₀`** (`TimeScale.Inequalities.comparison`). Theorem 6.1 states its
+   conclusion "for all `t ∈ T`"; the proof and the result hold for `t ≥ t₀`. The hypothesis
+   `y^Δ ≤ p y + f` is only needed on `T^κ ∩ [t₀, ∞)`. This is what makes the proof of
+   Theorem 6.2 work for `α < 0` (`α y ≥ 0` fails for `t < s`). The local form
+   `TimeScale.Inequalities.comparison_Icc` needs the hypothesis only on `[t₀, t₁)` and concludes
+   on `[t₀, t₁]`; Example 6.26 uses it.
+
+4. **Theorem 6.9** (`TimeScale.Inequalities.comparison_nonlinear`). The text has the hypotheses
+   on `T^κ \ {t₀}`, but step II of the proof uses them at right-scattered `t ≥ t₀`, including
+   `t₀`; we assume them on `T^κ ∩ [t₀, ∞)`, and monotonicity of `g(t, ·)` only there. The
+   left-dense step uses the monotonicity lemma `TimeScale.SelfAdjoint.le_of_hasDeltaDerivAt_nonpos`,
+   which needs no rd-continuity of the derivatives.
+
+5. **Example 6.3 on `ℤ`** (`TimeScale.Inequalities.bernoulli_integers`) is derived from
+   Theorem 6.2 and `e_α(n, 0) = (1 + α)^n` (Example 2.35). **Example 6.5**
+   (`TimeScale.Inequalities.gronwall_discrete`) is stated for sequences: the point `t = kh` of
+   `hℕ₀` is indexed by `k`, and with `c = γ h` the hypothesis reads `y_k ≤ f_k + c ∑_{r<k} y_r`.
+   The extracted text drops the factor `h` in front of the sums; with the `Δ`-integral on `hℕ₀`
+   it is `γ h`, which is what the exponent `(1 + γ h)^{k-1-r}` of the conclusion requires.
+
+### §6.2–6.3
+
+6. **Hölder's inequality** (`TimeScale.Inequalities.holder`) is stated for conjugate exponents
+   `p.HolderConjugate q` (equivalently `p > 1`, `q = p/(p - 1)`) and proved from Mathlib's
+   Hölder inequality for the finite measure `μ_Δ` restricted to `[a, b)`, rather than by the
+   book's normalization argument. The book's case split "without loss of generality the
+   integrals are nonzero" is then unnecessary.
+
+7. **Jensen's inequality** (`TimeScale.Inequalities.jensen`). The book takes `F : (c, d) → ℝ`
+   continuous and convex and concludes that `F ∘ g` is rd-continuous. This can fail: if `g` has a
+   left-sided limit equal to `c` at a left-dense point, `F ∘ g` may have no left-sided limit, and
+   `∫ F(g)` need not exist. We assume `F ∘ g ∈ C_rd` instead of continuity of `F`. The interval
+   may be any open interval (an open convex `I ⊆ ℝ`), so that Example 6.19 (`(0, ∞)`) is covered;
+   `g(t) ∈ I` is only required on `[a, b)`. That the mean lies in `I`
+   (`TimeScale.Inequalities.mean_mem`) is proved, not assumed.
+
+8. **Example 6.19** is stated on an arbitrary time scale (`TimeScale.Inequalities.jensen_log`);
+   **Example 6.20** is `TimeScale.Inequalities.amgm_integers`. **Example 6.21 and Exercise 6.22**
+   are `TimeScale.Inequalities.amgm_geometric`, stated for `q^ℕ₀` with `q > 1` (Example 6.21 is
+   `q = 2`) and written with the sums that the `Δ`-integral becomes there,
+   `∫_1^{q^N} g Δt = ∑_{k<N} (q - 1) q^k g(q^k)` (`TimeScale.Inequalities.qNumbers_deltaIntegral_eq_sum`).
+   It is proved from Mathlib's weighted AM-GM inequality rather than from Jensen.
+
+### §6.4
+
+9. **The constant `α` of (6.6)** (`TimeScale.Inequalities.opialConst`). Display (6.6) is lost in
+   the text extract. From the last lines of the proof of Theorem 6.27,
+   `α = min {max {u - a, b - u} : u ∈ [a, b] ∩ T}`, which we write as
+   `(b - a)/2 + dist((a + b)/2, T)` using the function `dist(x, T)` the book introduces just
+   before the theorem; `TimeScale.Inequalities.exists_opialConst` shows that the minimum is
+   attained and equals this value. Please compare with the printed page.
+
+10. **Theorem 6.29** (`TimeScale.Inequalities.opial_weighted`). "`p, q` positive and continuous
+    on `[0, h]`, `∫ Δt/p < ∞`" is taken as: `p, q` rd-continuous on `T`, positive on `[a, b]`, and
+    `1/p` rd-continuous (which makes `∫ 1/p` exist); `q` nonincreasing on `[a, b] ∩ T`.
+
+11. **Theorems 6.30 and 6.31** (`TimeScale.Inequalities.opial_higher`,
+    `TimeScale.Inequalities.opial_higher_two`). The derivatives `x, x^Δ, …, x^{Δⁿ}` are a family
+    `D : ℕ → ℝ → ℝ` with `D (k + 1)` the `Δ`-derivative of `D k` on `T^κ` for `k < n` and `D n`
+    rd-continuous. The left-hand side carries absolute values, which is stronger than the book's
+    `∫ {∑ x^k (x^σ)^{l-k}} x^{Δⁿ}`. The proof replaces the book's iterated integral `y` by the
+    bound `|x^{Δ^{n-1-j}}(t)| ≤ (b - a)^j ∫_a^t |x^{Δⁿ}|`, proved by induction on `j`.
+    **Theorem 6.32** (`n = 1`, `TimeScale.Inequalities.opial_pow`) is proved directly, with
+    `l ≥ 1`; the display of 6.32 is lost in the text extract and was rebuilt from Theorem 6.30
+    with `n = 1`: `∫ |(∑_{k=0}^{l} x^k (x^σ)^{l-k}) x^Δ| ≤ h^l ∫ |x^Δ|^{l+1}`. Theorem 6.23 is
+    the case `l = 1`. Exercise 1.23, the power rule `(y^{l+1})^Δ = (∑ y^k (y^σ)^{l-k}) y^Δ`,
+    is `TimeScale.Inequalities.hasDeltaDerivAt_pow_succ`.
+
+12. **Theorem 6.33 (Wirtinger)** (`TimeScale.Inequalities.wirtinger`). The display of `ψ` was
+    rebuilt from the proof: `ψ = (√K₁ + √(K₁ + K₂))²` with `K₁ = sup M/M^σ`,
+    `K₂ = sup μ|M^Δ|/M^σ`. We take `K₁, K₂` to be any upper bounds on `[a, b)`. The book's
+    "`M` positive and strictly monotone" does not give `M^Δ ≠ 0` (e.g. `t³` at `0` on `ℝ`), yet
+    the proof divides by `|M^Δ|` after assuming "without loss of generality" that `M^Δ` has one
+    sign. We assume what the proof uses: `M > 0` on `[a, b]`, `M^Δ` nonzero of one sign on
+    `[a, b)`, and `1/M^Δ ∈ C_rd`. The Cauchy–Schwarz step is replaced by a pointwise weighted
+    AM-GM bound with the optimal weight, which gives the same `ψ`.
+
+13. **Exercise 6.25** is `TimeScale.Inequalities.opial_reals` (with `|2 x x'|`),
+    `opial_integers`, `opial_hIntegers` (the step `h` cancels) and `opial_qNumbers`, each written
+    with ordinary integrals or sums.
+
+    **Example 6.26** (`TimeScale.Inequalities.le_id_of_opial_ivp`). The equation is assumed on
+    `[0, 1) ∩ T`, where the proof needs it; at `t = 0` it is read with Lean's `y(0)²/0 = 0`,
+    i.e. `y^Δ(0) = 1`, which the proof uses as `|y^Δ(0)| ≤ R(0) = 1`. Only `0 ∈ T` is assumed.
+    The step `R ≤ 1` uses the local comparison theorem `comparison_Icc` with
+    `p = max(R, 0) + 1`, which equals `R + 1` on `[0, 1)`, instead of the quotient rule.
+
+    **Example 6.34** (`TimeScale.Inequalities.wirtinger_inv`). The text's "`M(t) = t`" is
+    garbled; the proof computes `M^Δ = -1/(t σ(t))`, so `M(t) = 1/t`, and
+    `M/M^σ = σ/t`, `μ|M^Δ|/M^σ = μ/t`, `M M^σ/|M^Δ| = 1`. Because Theorem 6.33 needs `M` to be
+    `Δ`-differentiable on all of `T^κ`, we assume `T ⊆ (0, ∞)`. The suprema `K₁, K₂` are replaced
+    by upper bounds, as in item 12.
+
+    **Theorem 6.35** (`TimeScale.Inequalities.genZero_subsingleton_of_wirtinger`,
+    `TimeScale.Inequalities.not_isOscillatory_of_wirtinger`). Assumptions: `T ⊆ (0, ∞)`,
+    unbounded above, and `N ∈ T` with bounds `σ(t)/t ≤ K₁`, `μ(t)/t ≤ K₂` on `[N, ∞)` such that
+    `λ (√K₁ + √(K₁ + K₂))² < 1`. The book's hypothesis `0 < limsup Φ_N = Φ < ∞`, `λ < 1/Φ` is
+    used in the proof only through such an `N` (`Φ_N` is nonincreasing in `N`), so we assume it
+    in that form. The conclusion "nonoscillatory" is proved as: every nontrivial solution has at
+    most one generalized zero in `[N, ∞)`, and the equation is not oscillatory in the sense of
+    Definition 4.44 (`TimeScale.SelfAdjoint.IsOscillatory`). The proof is the book's route made
+    explicit: Theorem 6.33 for piecewise `C¹_rd` functions
+    (`TimeScale.Inequalities.wirtinger_piecewise`, integration by parts on each piece with
+    telescoping boundary terms) gives positive definiteness of the quadratic functional on every
+    `[N, σ²(b)]`, and Jacobi's condition (Theorem 4.57) gives disconjugacy there.
+
+### §6.5
+
+14. **Solutions of (6.8)** (`TimeScale.Inequalities.IsSLSolution`): `x^Δ = x'` and
+    `x'^Δ = -q x^σ` on `T^κ`. "Nontrivial" in Theorem 6.38 is taken on `[a, b]`
+    (`x(t) ≠ 0` for some `t ∈ [a, b] ∩ T`), which is what the proof uses.
+
+15. **The point `d` in Theorem 6.38** (`TimeScale.Inequalities.lyapunov`). The display defining `d`
+    is lost; following Example 6.39, `d ∈ T` minimizes `|(a + b)/2 - d|`
+    (`TimeScale.Inequalities.exists_lyapunov_point`), and the proof only uses that `f(d)` is the
+    maximum of `f(t) = (t - a)(b - t)` on `[a, b] ∩ T`
+    (`TimeScale.Inequalities.lyapunov_point_max`).
+
+16. **Lemma 6.37** (`TimeScale.Inequalities.sq_sub_div_le_deltaIntegral`) is proved from the
+    fundamental theorem of calculus and Cauchy–Schwarz rather than from Lemma 6.36.
+    Lemma 6.36 itself is `TimeScale.Inequalities.lyapunovFunctional_sub`.
+
+17. **Example 6.39** is covered on `ℝ` by Remark 6.41 (`TimeScale.Inequalities.lyapunov_four_div`).
+    The `ℤ` case is `TimeScale.Inequalities.lyapunov_integers`: `∑_{t=a}^{b-1} q(t) ≥ 4/(b - a)`
+    if `a + b` is even and `≥ 4(b - a)/((b - a)² - 1)` if `a + b` is odd (the extracted display
+    is garbled; this is `(b - a)/f(d)` with `d = (a + b - 1)/2`).
+
+18. **Theorem 6.40** (`TimeScale.Inequalities.disconjugate_of_deltaIntegral_lt`). The proof goes
+    through Jacobi's condition (Theorem 4.57), which Chapter 4 states on `[a, σ²(b₀)]` for
+    piecewise `C¹_rd` admissible functions, so the right endpoint is written `b = σ²(b₀)` with
+    `b₀ ∈ T^{κ²}`. We assume `q ≥ 0` on `[a, b)` (§6.5 assumes `q > 0` throughout). Lemma 6.37 is
+    extended to piecewise `C¹_rd` functions
+    (`TimeScale.Inequalities.sq_sub_le_mul_deltaIntegral_of_piecewise`) by splitting along the
+    partition and using the finite Cauchy–Schwarz inequality.
+
+    **Not formalized in §6.5:** the linear Hamiltonian system results (Lemmas 6.42, 6.43,
+    Remark 6.44, Theorems 6.45, 6.47, 6.48, Remark 6.46).
+
+### §6.6
+
+19. **Existence results.** Theorems 6.50, 6.54, the existence half of 6.57, Corollary 6.52,
+    Example 6.56 and Theorem 6.59 rest on the Schauder–Tychonov fixed point theorem
+    (Theorem 6.49), which is not in Mathlib. Theorem 6.61 assumes continuous dependence of
+    initial value problems and uses the Cauchy function of Chapter 4. These, and Exercises 6.51,
+    6.55 and 6.60, are not formalized.
+
+20. **Uniqueness** (`TimeScale.Inequalities.bvp_unique`). The book proves uniqueness in
+    Theorem 6.57 for `f(t, ·)` strictly increasing by a four-case maximum principle. We prove it
+    for `f(t, ·)` nondecreasing by an energy argument (`(z z^Δ)^Δ ≥ (z^Δ)²` for the difference
+    `z` of two solutions, then Lemma 6.37). Continuity of `f` is not needed. Consequently
+    Example 6.58 (`TimeScale.Inequalities.bvp_unique_cubic`) needs only `c, d ≥ 0`, not
+    `c + d > 0`. Solutions are `C²_rd` on `T` (`TimeScale.Inequalities.IsC2rd`) and satisfy the
+    equation on `[a, b] ∩ T` (`TimeScale.Inequalities.IsBVPSolution`).
+
+21. **Blueprint.** The former `ch06_roadmap.tex` listed Chapter 8 nabla calculus under
+    "Ch. 6–8"; it is now `ch07_roadmap.tex` ("Ch. 7–8"), and Chapter 6 has its own blueprint
+    chapter `ch06_inequalities.tex`.
+
+## Chapter 7: Linear symplectic dynamic systems
+
+Lean sources: `TimeScales/Symplectic/`. Throughout, `𝒥 = (0 I; -I 0)` is `TimeScale.Symplectic.Jmat`
+(Mathlib's `Matrix.J` has a different sign convention) and `ℳ = (0 0; I 0)` is
+`TimeScale.Symplectic.Mmat`.
+
+86. **Rebuilt formulas.** Our text extract lost several displayed formulas of Chapter 7. They were
+    rebuilt from the surrounding text and proofs: `ℳ = (0 0; I 0)` from Remark 7.16
+    (`TimeScale.Symplectic.Mmat`); the Riccati equation (7.11), used in the form
+    `Q^Δ = C + DQ - Q^σ(A + BQ)` with `A + BQ` regressive, as in (7.12)–(7.13)
+    (`TimeScale.Symplectic.IsRiccatiSol`); the matrices in Remark 7.49.
+
+87. **Condition (7.1) on `T^κ`.** Definition 7.7 asks `S^*𝒥 + 𝒥S + μS^*𝒥S = 0` on `T`. Lean asks it on
+    `T^κ` (`TimeScale.Symplectic.IsSymplecticSys`), which is where solutions see `S` and where
+    the transformed coefficient of Theorem 7.44 is determined (the derivative `R^Δ` only exists
+    on `T^κ`).
+
+88. **Moore–Penrose inverse.** The book quotes existence and uniqueness of `M†` (Definition 7.36)
+    from the literature. Lean proves both (`TimeScale.Symplectic.exists_isMoorePenroseInv` via
+    the spectral theorem for `M^*M`, `TimeScale.Symplectic.IsMoorePenroseInv.unique`).
+
+89. **Definition 7.39.** The interval in the kernel and positivity conditions was lost in our
+    copy. We read it as the points `t ∈ T` with `a < t < b`, while invertibility of `X` is asked at
+    the dense points of `(a, b]` (`TimeScale.Symplectic.HasNoFocalPoints`). Theorem 7.47 is proved
+    pointwise, so it holds for any such reading.
+
+90. **Theorem 7.32** is stated for the whole time scale (`I = T`):
+    `TimeScale.Symplectic.isRiccatiSol_of_conjoinedBasis`,
+    `TimeScale.Symplectic.exists_conjoinedBasis_of_isRiccatiSol`.
+
+91. **Erratum: Theorem 7.47.** The proof claims "if `μ(t) = 0`, then `t` is dense, so `X(t)` is
+    invertible". A point with `μ(t) = 0` is right-dense but may be left-scattered, and then
+    Definition 7.39 does not make `X(t)` invertible. The conclusion can fail there.
+    Counterexample: `T = {0} ∪ [1, 2]`, `n = 2`, `S(0) = 0`, `S(t) = (0 I; 0 0)` on `[1, 2]`
+    (so `B = I`), and the conjoined basis with `U = diag(0, 1)`, `X(t) = diag(1, t - 1)` on
+    `[1, 2]` and `X(0) = X(1)`. It has no focal points in `(0, 2]`, but at the right-dense,
+    left-scattered point `t = 1` the matrix `X(1) = diag(1, 0)` is singular. Transform with the constant
+    symplectic `R = (H 0; 0 H^{*-1})`, `H⁻¹ = G = (1 0; 1 1)`. Then at `t = 1`,
+    `X̃ = GX = (1 0; 1 0)`, `B̃ = G B G^* = (1 1; 1 2)`, and `X̃ X̃† B̃ = (1 3/2; 1 3/2)`, which is not
+    Hermitian, so not positive semidefinite. Lean adds the hypothesis that `X(t)` be invertible at
+    the right-dense points `t ∈ (a, b)` (`TimeScale.Symplectic.HasNoFocalPoints.transform`,
+    `TimeScale.Symplectic.IsConjoinedBasis.transform_hasNoFocalPoints`). The pointwise core is
+    `TimeScale.Symplectic.posSemidef_transform`.
+
+92. **Corollary 7.46.** The printed first formula reads `Ã = (H^σ)⁻¹(AH - BK - H^Δ)`; from (7.16)
+    with `M = 0`, `N = H^{*-1}` it is `Ã = (H^σ)⁻¹(AH + BK - H^Δ)`. Lean formalizes the parts used
+    later: `B̃ = (H^σ)⁻¹ B H^{*-1}` (`TimeScale.Symplectic.transformSys_toBlocks₁₂`) and `x̃ = H⁻¹x`
+    (`TimeScale.Symplectic.transform_toRows₁`). Remark 7.45 (general block formulas (7.16)) is not
+    formalized separately.
+
+93. **Transformation matrices.** `TimeScale.Symplectic.IsTransformation` records that `R` is
+    symplectic on `T`, has delta derivative `R'` on `T^κ`, and that `R` and `R'` are rd-continuous.
+    Rd-continuity of `R` follows from differentiability but is kept as a field.
+
+94. **Theorem 7.48** (`TimeScale.Symplectic.reductionOfOrder`) assumes `X` invertible on all of `T`
+    (the book says on `[a, b]`; restrict the time scale for that version). The proof checks (7.19)
+    directly instead of going through Corollary 7.46. Remark 7.49 is not formalized.
+
+95. **Lemma 7.51.** The equivalence of (7.23) with `M^* + M + μM^*M = 0` for `M = P + iQ` separates
+    real and imaginary parts, so it needs `P` and `Q` real; Lean states it for real matrices
+    (`TimeScale.Symplectic.trig_eq_zero_iff_complex`).
+
+96. **Theorem 7.52** (`TimeScale.Symplectic.isTrigonometric_transform`). The book takes "any matrix
+    `H` with `HH^* = XX^* + X̃X̃^*`" without discussing its existence or smoothness. Lean takes such an
+    `H`, invertible on `T`, as a hypothesis, together with the differentiability of the resulting
+    `R = (H 0; K H^{*-1})`. It proves that `R` is symplectic, that the transformed system is
+    symplectic, and that it is trigonometric. The proof shows that the fundamental matrix
+    `R⁻¹(Z Z̃)` commutes with `𝒥`, instead of using the unitary matrix `V = H⁻¹(X + iX̃)`.
+
+97. **Not formalized in Chapter 7.** Definitions 7.41–7.42 and the Reid Roundabout Theorem 7.43
+    (quoted in the book without proof; listed as an open roadmap node in the blueprint);
+    Exercise 7.22 (the higher order Sturm–Liouville difference equation as a Hamiltonian system;
+    its matrices are garbled in our copy); Exercise 7.30 (the Riccati equation (5.21) as a special
+    case of (7.11)); Exercise 7.31 (the formula in (7.12) was lost in our copy).
+    Example 7.19 is the case `n = 1` of Example 7.20
+    (`TimeScale.Symplectic.isSymplecticSys_saSystem_unit`).
