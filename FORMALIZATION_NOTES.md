@@ -1179,3 +1179,68 @@ Lean sources: `TimeScales/Symplectic/`. Throughout, `𝒥 = (0 I; -I 0)` is `Tim
     case of (7.11)); Exercise 7.31 (the formula in (7.12) was lost in our copy).
     Example 7.19 is the case `n = 1` of Example 7.20
     (`TimeScale.Symplectic.isSymplecticSys_saSystem_unit`).
+
+## Chapter 8: Extensions
+
+Lean sources: `TimeScales/Extensions/`.
+
+98. **Alpha derivatives on arbitrary sets.** Section 8.3 works with a generalized time scale
+    `(T, α)` (Definition 8.25, `TimeScale.Alpha.GenTimeScale`). No result of §8.3 uses that `T` is
+    closed or that `α` maps `T` into `T`, so `TimeScale.Alpha.HasAlphaDerivAt` takes any `T : Set ℝ`
+    and `α : ℝ → ℝ`. This is what makes Theorem 8.37 work as stated (note 99). Definition 8.26
+    asks for the derivative only at points of `T^α` and builds uniqueness into "the" derivative;
+    Lean defines `HasAlphaDerivAt` at every point and proves uniqueness on `T^α`
+    (`TimeScale.Alpha.alphaInterior`) as Lemma 8.30 (`TimeScale.Alpha.HasAlphaDerivAt.unique`).
+    Off `T^α` every vector is a derivative (Remark 8.29,
+    `TimeScale.Alpha.hasAlphaDerivAt_of_not_mem_alphaInterior`).
+
+99. **Theorem 8.37.** The induced pair `(g(T), α̃)` need not be a time scale: `g(T)` can fail to be
+    closed (for example `g = arctan` on `T = ℝ`). Since §8.3 never uses closedness, Lean states the
+    result for sets (`TimeScale.Alpha.HasAlphaDerivAt.of_leftInverse`): if `f ∘ g = id` on `T`,
+    `g` maps `T` into `T₂`, `g ∘ α = α̃ ∘ g`, and both derivatives exist, then `g^α(t) ≠ 0` and
+    `f^α̃(g(t)) = 1/g^α(t)`. Strict monotonicity is only needed to define `f`, so it is not a
+    hypothesis. The chain rule (Theorem 8.35, `TimeScale.Alpha.HasAlphaDerivAt.comp`) is stated
+    the same way.
+
+100. **Nabla calculus by duality.** The nabla derivative is the alpha derivative with `α = ρ`
+    (`TimeScale.HasNablaDerivAt`), as in the book. Most nabla results are transported from
+    Chapter 1 through the dual time scale `T* = -T` (`TimeScale.dual`), on which `σ*(x) = -ρ(-x)`
+    and `(T*)^κ = -T_κ` (`TimeScale.hasNablaDerivAt_iff_dual`, `TimeScale.mem_kappa_dual`). The
+    nabla integral is defined by `∫_a^b f(t)∇t := ∫_{-b}^{-a} f(-x)Δx` on `T*`
+    (`TimeScale.nablaIntegral`); Definition 8.42 (via a nabla antiderivative) is recovered as
+    `TimeScale.nablaIntegral_eq_sub_of_hasNablaDerivAt`. `T_κ` is `TimeScale.kappaSub` and
+    `T^κ_κ` is `TimeScale.kappaStar`.
+
+101. **Ld-continuity (Definition 8.43).** As for rd-continuity in this repository, Lean asks for
+    continuity at every point with `ρ(t) = t` (including a right-dense minimum of `T`) and for a
+    finite right-sided limit at right-dense points (`TimeScale.IsLdContinuous`). This is exactly
+    rd-continuity of `x ↦ f(-x)` on `T*` (`TimeScale.isLdContinuous_iff_dual`).
+
+102. **Theorem 8.49.** Part (i) is `TimeScale.hasNablaDerivAt_of_hasDeltaDerivAt_of_continuousOn`
+    (`f^Δ` continuous on `T^κ`) with the pointwise core `TimeScale.hasNablaDerivAt_of_hasDeltaDerivAt`;
+    part (ii) is its dual. At left-dense points the proof uses the mean value inequality
+    (Theorem 1.14).
+
+103. **Theorem 8.50 (mixed Leibniz rules).** Part (i) is Theorem 1.117
+    (`TimeScale.hasDeltaDerivAt_deltaIntegral_param`). For parts (ii)–(iv) the book assumes
+    `f`, `f^Δ`, `f^∇` continuous; as in our Theorem 1.117, Lean instead assumes the uniform
+    difference-quotient estimate for `r` between `a` and `t`, local boundedness of `f` near
+    `(t, t)`, and continuity of `f` at `(t, t)` when `t` is dense on the relevant side
+    (`TimeScale.hasNablaDerivAt_deltaIntegral_param`, `TimeScale.hasNablaDerivAt_nablaIntegral_param`,
+    `TimeScale.hasDeltaDerivAt_nablaIntegral_param`). The common core is a Leibniz rule for
+    alpha derivatives (`TimeScale.Alpha.hasAlphaDerivAt_deltaIntegral_fixed`,
+    `TimeScale.Alpha.hasAlphaDerivAt_deltaIntegral_diag`).
+
+104. **Definition 8.51 and Theorem 8.53.** `TimeScale.Nabla.IsCauchyFunction` records the defining
+    properties of the Cauchy function but not the word "the": uniqueness of solutions of (8.11)
+    is not proved. Theorem 8.53 (`TimeScale.Nabla.variation_of_constants`) additionally assumes
+    `k(s, s) = 0` for all `s ∈ T` (the definition gives it only on `T^κ_κ`, but the derivative
+    of `x` at `t` uses `k(t, t)`), `p ≠ 0` on `T`, and the hypotheses of Theorem 8.50 for the
+    integrands `k(t, s)h(s)` and `p(t)k^Δ(t, s)h(s)`.
+
+105. **Example 8.54.** The initial value problem was garbled in our copy. We read it as
+    `(x^Δ)^∇ = t`, `x(0) = x^Δ(0) = 0` on `ℤ`, with solution `x(t) = (t + 1)t(t - 1)/3!`
+    (`TimeScale.Nabla.example_8_54`).
+
+106. **Not formalized in §8.3–8.4.** Exercises 8.28, 8.38, 8.55 and 8.56; Theorem 8.48 (ii)
+    (the nabla integral when all points are isolated), mirroring the delta case.

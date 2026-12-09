@@ -100,3 +100,9 @@ public import TimeScales.Symplectic.FocalPoints
 public import TimeScales.Symplectic.Transformation
 public import TimeScales.Symplectic.ReductionOfOrder
 public import TimeScales.Symplectic.Trigonometric
+public import TimeScales.Extensions.AlphaDeriv
+public import TimeScales.Extensions.Dual
+public import TimeScales.Extensions.Nabla
+public import TimeScales.Extensions.NablaIntegral
+public import TimeScales.Extensions.NablaLeibniz
+public import TimeScales.Extensions.NablaCauchy

@@ -1,0 +1,241 @@
+% Blueprint for: M. Bohner, A. Peterson, "Dynamic Equations on Time Scales: An Introduction
+% with Applications", Birkhauser 2001, Chapter 8 (Extensions).
+% Lean sources: TimeScales/Extensions/.
+
+\chapter{Extensions (\S 8.3--8.4)}
+
+\section{Alpha derivatives (\S 8.3)}
+
+Throughout this section $\T \subseteq \R$ is an arbitrary set and $\alpha : \R \to \R$ an
+arbitrary map; neither completeness of $\T$ nor $\alpha(\T) \subseteq \T$ is used by the
+results below.
+
+\begin{definition}[Definitions 8.25--8.26, Example 8.27]
+\label{def:8_26}
+\lean{TimeScale.Alpha.GenTimeScale, TimeScale.toGenTimeScale, TimeScale.Alpha.alphaInterior,
+  TimeScale.Alpha.HasAlphaDerivAt, TimeScale.Alpha.AlphaDifferentiableAt,
+  TimeScale.Alpha.alphaDeriv, TimeScale.Alpha.hasAlphaDerivAt_sigma_iff,
+  TimeScale.Alpha.example_8_27}
+\uses{def:time_scale, def:jump_operators, def:delta_deriv}
+\leanok
+A generalized time scale is a pair $(\T, \alpha)$ with $\alpha(\T) \subseteq \T$.
+$f$ has $\alpha$-derivative $f^\alpha(t)$ at $t$ if for every $\varepsilon > 0$ there is a
+neighborhood $U$ of $t$ with
+$|f(\alpha(t)) - f(s) - f^\alpha(t)(\alpha(t) - s)| \le \varepsilon |\alpha(t) - s|$ for all
+$s \in U \cap \T$. With $\alpha = \sigma$ this is the delta derivative.
+\end{definition}
+
+\begin{lemma}[Lemma 8.30, Remark 8.29, (8.7)]
+\label{lem:8_30}
+\lean{TimeScale.Alpha.HasAlphaDerivAt.unique, TimeScale.Alpha.HasAlphaDerivAt.alphaDeriv_eq,
+  TimeScale.Alpha.hasAlphaDerivAt_of_not_mem_alphaInterior,
+  TimeScale.Alpha.HasAlphaDerivAt.apply_alpha}
+\uses{def:8_26}
+\leanok
+The $\alpha$-derivative is unique at points $t$ of $\T^\alpha$, i.e.\ where $\alpha(t) \ne t$
+or $t$ is an accumulation point of $\T$; at other points every vector is an
+$\alpha$-derivative. Moreover $f(\alpha(t)) = f(t) + (\alpha(t) - t) f^\alpha(t)$.
+\end{lemma}
+\begin{proof}
+\leanok
+If $\alpha(t) \ne t$ take $s = t$; otherwise divide by $|t - s|$ along a sequence
+$s \to t$ in $\T \setminus \{t\}$.
+\end{proof}
+
+\begin{theorem}[Theorems 8.31--8.32]
+\label{thm:8_31}
+\lean{TimeScale.Alpha.HasAlphaDerivAt.continuousWithinAt, TimeScale.Alpha.hasAlphaDerivAt_of_ne}
+\uses{def:8_26}
+\leanok
+An $\alpha$-differentiable function is continuous at $t$ (within $\T$). If $\alpha(t) \ne t$
+and $f$ is continuous at $t$, then $f^\alpha(t) = (f(\alpha(t)) - f(t))/(\alpha(t) - t)$.
+\end{theorem}
+\begin{proof}
+\leanok
+As for Theorem 1.16.
+\end{proof}
+
+\begin{theorem}[Theorem 8.33, Exercise 8.34, Example 8.36]
+\label{thm:8_33}
+\lean{TimeScale.Alpha.HasAlphaDerivAt.add, TimeScale.Alpha.HasAlphaDerivAt.const_smul,
+  TimeScale.Alpha.HasAlphaDerivAt.sub, TimeScale.Alpha.HasAlphaDerivAt.mul,
+  TimeScale.Alpha.HasAlphaDerivAt.mul', TimeScale.Alpha.HasAlphaDerivAt.inv,
+  TimeScale.Alpha.HasAlphaDerivAt.div, TimeScale.Alpha.example_8_36}
+\uses{lem:8_30, thm:8_31}
+\leanok
+Sum, product, reciprocal and quotient rules:
+$(fg)^\alpha = f^\alpha \, (g \circ \alpha) + f g^\alpha$,
+$(1/g)^\alpha = -g^\alpha/(g\, g \circ \alpha)$.
+\end{theorem}
+\begin{proof}
+\leanok
+Little-$o$ algebra using (8.7) and continuity of $g$.
+\end{proof}
+
+\begin{theorem}[Theorems 8.35, 8.37]
+\label{thm:8_35}
+\lean{TimeScale.Alpha.HasAlphaDerivAt.comp, TimeScale.Alpha.HasAlphaDerivAt.of_leftInverse}
+\uses{thm:8_31}
+\leanok
+Chain rule: if $g$ maps $\T$ into $\tilde\T$ and $g \circ \alpha = \tilde\alpha \circ g$,
+then $(w \circ g)^\alpha = (w^{\tilde\alpha} \circ g)\, g^\alpha$. Inverse rule: if $f$ is
+a left inverse of $g$, then $f^{\tilde\alpha}(g(t)) = 1/g^\alpha(t)$.
+\end{theorem}
+\begin{proof}
+\leanok
+Compose the little-$o$ estimates; for the inverse apply the chain rule to $f \circ g = \mathrm{id}$.
+\end{proof}
+
+\section{Nabla calculus (\S 8.4)}
+
+\begin{definition}[Dual time scale]
+\label{def:8_dual}
+\lean{TimeScale.dual, TimeScale.ν, TimeScale.kappaSub, TimeScale.sigma_dual,
+  TimeScale.rho_dual, TimeScale.mu_dual, TimeScale.mem_kappa_dual,
+  TimeScale.isRightDense_dual, TimeScale.isLeftDense_dual}
+\uses{def:jump_operators, def:classification}
+\leanok
+$\T^* = -\T$ is a time scale with $\sigma^*(x) = -\rho(-x)$ and $\mu^*(x) = \nu(-x)$, where
+$\nu(t) = t - \rho(t)$; $x \in (\T^*)^\kappa$ iff $-x \in \T_\kappa$.
+\end{definition}
+
+\begin{definition}[Definition 8.38]
+\label{def:8_38}
+\lean{TimeScale.HasNablaDerivAt, TimeScale.NablaDifferentiableAt, TimeScale.nablaDeriv,
+  TimeScale.hasNablaDerivAt_iff_dual, TimeScale.HasNablaDerivAt.unique}
+\uses{def:8_26, def:8_dual}
+\leanok
+The nabla derivative is the $\alpha$-derivative with $\alpha = \rho$. Equivalently,
+$f^\nabla(t) = f'$ iff $x \mapsto f(-x)$ has delta derivative $-f'$ at $-t$ on $\T^*$.
+\end{definition}
+
+\begin{theorem}[Theorem 8.39, Example 8.40]
+\label{thm:8_39}
+\lean{TimeScale.HasNablaDerivAt.continuousWithinAt, TimeScale.HasNablaDerivAt.apply_rho,
+  TimeScale.hasNablaDerivAt_of_isLeftScattered, TimeScale.hasNablaDerivAt_iff_hasDerivWithinAt,
+  TimeScale.hasNablaDerivAt_reals_iff, TimeScale.hasNablaDerivAt_integers}
+\uses{def:8_38, thm:8_31}
+\leanok
+Continuity, $f^\rho = f - \nu f^\nabla$, the difference quotient at left-scattered points,
+the limit characterization at left-dense points; on $\R$ and $\Z$ the nabla derivative is
+$f'$ and the backward difference.
+\end{theorem}
+\begin{proof}
+\leanok
+Specialize Section 8.3 or transport Theorem 1.16 through the dual.
+\end{proof}
+
+\begin{theorem}[Theorem 8.41]
+\label{thm:8_41}
+\lean{TimeScale.HasNablaDerivAt.add, TimeScale.HasNablaDerivAt.const_smul,
+  TimeScale.HasNablaDerivAt.mul, TimeScale.HasNablaDerivAt.mul',
+  TimeScale.HasNablaDerivAt.inv, TimeScale.HasNablaDerivAt.div}
+\uses{thm:8_33}
+\leanok
+Sum, product and quotient rules for the nabla derivative.
+\end{theorem}
+\begin{proof}
+\leanok
+Specialize Theorem 8.33.
+\end{proof}
+
+\begin{definition}[Definitions 8.42--8.43, Exercise 8.44]
+\label{def:8_43}
+\lean{TimeScale.IsLdContinuous, TimeScale.isLdContinuous_iff_dual, TimeScale.isRdContinuous_iff_dual,
+  TimeScale.IsLdContinuous.of_continuous, TimeScale.isLdContinuous_rho,
+  TimeScale.isLdContinuous_comp_rho, TimeScale.isLdContinuous_reals,
+  TimeScale.isLdContinuous_of_forall_isolated}
+\uses{def:rd_cont, def:8_dual}
+\leanok
+$f$ is ld-continuous if it is continuous wherever $\rho(t) = t$ and has finite right-sided
+limits at right-dense points; equivalently $x \mapsto f(-x)$ is rd-continuous on $\T^*$.
+\end{definition}
+
+\begin{definition}[Definition 8.42, Theorems 8.45--8.47]
+\label{def:8_45}
+\lean{TimeScale.nablaIntegral, TimeScale.hasNablaDerivAt_nablaIntegral,
+  TimeScale.nablaIntegral_eq_sub_of_hasNablaDerivAt, TimeScale.nablaIntegral_rho,
+  TimeScale.nablaIntegral_add, TimeScale.nablaIntegral_const_smul,
+  TimeScale.nablaIntegral_symm, TimeScale.nablaIntegral_add_adjacent,
+  TimeScale.nablaIntegral_mul_deriv_rho, TimeScale.nablaIntegral_mul_deriv}
+\uses{def:delta_integral, thm:ftc, def:8_43, def:8_38}
+\leanok
+$\int_a^b f(t)\nabla t := \int_{-b}^{-a} f(-x)\Delta x$ on $\T^*$. Every ld-continuous $f$ has
+the nabla antiderivative $t \mapsto \int_{t_0}^t f(\tau)\nabla\tau$, which agrees with
+$F(b) - F(a)$ for any nabla antiderivative $F$; $\int_{\rho(t)}^t f\nabla = \nu(t) f(t)$;
+linearity, additivity and integration by parts hold.
+\end{definition}
+
+\begin{theorem}[Theorem 8.48]
+\label{thm:8_48}
+\lean{TimeScale.dual_reals, TimeScale.dual_integers, TimeScale.dual_hIntegers,
+  TimeScale.reals_nablaIntegral_eq_intervalIntegral, TimeScale.integers_nablaIntegral_eq_sum,
+  TimeScale.hIntegers_nablaIntegral_eq_sum}
+\uses{def:8_45, ex:canonical_scales}
+\leanok
+On $\R$ the nabla integral is the Riemann integral; on $\Z$ it is
+$\sum_{t = a+1}^{b} f(t)$ and on $h\Z$ it is $\sum h f(t)$ over $t \in (a, b]$.
+\end{theorem}
+\begin{proof}
+\leanok
+Each scale is self-dual; reindex the delta sum by $t \mapsto -t$.
+\end{proof}
+
+\begin{theorem}[Theorem 8.49]
+\label{thm:8_49}
+\lean{TimeScale.hasNablaDerivAt_of_hasDeltaDerivAt,
+  TimeScale.hasNablaDerivAt_of_hasDeltaDerivAt_of_continuousOn,
+  TimeScale.hasDeltaDerivAt_of_hasNablaDerivAt,
+  TimeScale.hasDeltaDerivAt_of_hasNablaDerivAt_of_continuousOn}
+\uses{def:8_38, thm:mvi}
+\leanok
+If $f$ is delta differentiable on $\Tk$ with continuous $f^\Delta$, then
+$f^\nabla = f^\Delta \circ \rho$ on $\T_\kappa$; dually $f^\Delta = f^\nabla \circ \sigma$.
+\end{theorem}
+\begin{proof}
+\leanok
+At left-scattered points compare difference quotients; at left-dense points use the
+mean value inequality and continuity of $f^\Delta$.
+\end{proof}
+
+\begin{theorem}[Theorem 8.50]
+\label{thm:8_50}
+\lean{TimeScale.hasNablaDerivAt_deltaIntegral_param, TimeScale.hasNablaDerivAt_deltaIntegral_param_left,
+  TimeScale.hasNablaDerivAt_nablaIntegral_param, TimeScale.hasDeltaDerivAt_nablaIntegral_param,
+  TimeScale.Alpha.hasAlphaDerivAt_deltaIntegral_fixed, TimeScale.Alpha.hasAlphaDerivAt_deltaIntegral_diag}
+\uses{thm:leibniz, def:8_45, def:8_26}
+\leanok
+Leibniz rules for $\left(\int_a^t f(t, \tau)\Delta\tau\right)^\nabla$,
+$\left(\int_a^t f(t, \tau)\nabla\tau\right)^\Delta$ and
+$\left(\int_a^t f(t, \tau)\nabla\tau\right)^\nabla$.
+\end{theorem}
+\begin{proof}
+\leanok
+A generic $\alpha$-version for delta integrals, specialized to $\alpha = \rho$, and the dual
+for nabla integrals.
+\end{proof}
+
+\begin{definition}[Definition 8.51, Example 8.52]
+\label{def:8_51}
+\lean{TimeScale.kappaStar, TimeScale.Nabla.IsSolution, TimeScale.Nabla.IsCauchyFunction,
+  TimeScale.Nabla.isCauchyFunction_deltaIntegral_inv, TimeScale.Nabla.isCauchyFunction_sub}
+\uses{def:8_38, def:delta_deriv}
+\leanok
+Solutions of $(p x^\Delta)^\nabla + q x = h$ and the Cauchy function $k(t, s)$: for each
+$s$, $k(\cdot, s)$ solves the homogeneous equation with $k(s, s) = 0$ and
+$k^\Delta(s, s) = 1/p(s)$.
+\end{definition}
+
+\begin{theorem}[Theorem 8.53, Example 8.54]
+\label{thm:8_53}
+\lean{TimeScale.Nabla.variation_of_constants, TimeScale.Nabla.example_8_54}
+\uses{def:8_51, thm:8_50}
+\leanok
+$x(t) = \int_a^t k(t, s) h(s)\nabla s$ solves $(p x^\Delta)^\nabla + q x = h$ with
+$x(a) = x^\Delta(a) = 0$.
+\end{theorem}
+\begin{proof}
+\leanok
+Differentiate twice with Theorem 8.50: the boundary terms vanish because $k(t,t) = 0$
+and $p(t) k^\Delta(t,t) = 1$.
+\end{proof}

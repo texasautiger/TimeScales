@@ -150,6 +150,12 @@ BP_MODULES = [
         "Symplectic and Hamiltonian systems, conjoined bases, Riccati equations, Moore–Penrose inverse, focal points, transformations and trigonometric systems",
         "ch07_symplectic",
     ),
+    (
+        "TimeScales/Extensions/Nabla.lean",
+        "§8.3–8.4",
+        "Alpha derivatives, nabla derivative and integral via the dual time scale, mixed Leibniz rules, Cauchy functions and variation of constants",
+        "ch08_extensions",
+    ),
 ]
 
 SANDBOX_SPECS = [
