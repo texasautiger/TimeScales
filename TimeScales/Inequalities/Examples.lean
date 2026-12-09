@@ -256,7 +256,8 @@ theorem le_id_of_opial_ivp {y y' : ℝ → ℝ} (h0 : (0 : ℝ) ∈ T)
   -- Step 2: `R ≤ 1` on `[0, 1]`, by the comparison theorem applied to `u = R - 1`.
   set p : ℝ → ℝ := fun t ↦ max (R t) 0 + 1 with hpdef
   have hp : T.IsPosRegressive p := ⟨IsRdContinuous.of_continuousOn
-      ((continuous_max.comp_continuousOn (hRc.prodMk continuousOn_const)).add continuousOn_const), fun t _ ↦ by
+      ((continuous_max.comp_continuousOn (hRc.prodMk continuousOn_const)).add
+        continuousOn_const), fun t _ ↦ by
     have : 0 ≤ T.μ t * p t := mul_nonneg (T.mu_nonneg t) (by positivity)
     linarith⟩
   have hcmp := comparison_Icc (y := fun t ↦ R t - 1) (y' := fun t ↦ -1 + y' t ^ 2)

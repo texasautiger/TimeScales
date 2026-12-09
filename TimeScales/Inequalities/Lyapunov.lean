@@ -284,7 +284,8 @@ theorem lyapunov_integers {q x x' : ℝ → ℝ} {a b : ℤ} (hab : a < b)
       push_cast at this; linarith
     have hd : ∀ t ∈ integers, |((a : ℝ) + b) / 2 - m| ≤ |((a : ℝ) + b) / 2 - t| := by
       rintro t ⟨k, rfl⟩
-      rw [hmR, show (2 * (m : ℝ) + 1) / 2 - m = 1 / 2 by ring, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
+      rw [hmR, show (2 * (m : ℝ) + 1) / 2 - m = 1 / 2 by ring,
+        abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
       have hk : (1 : ℝ) ≤ |2 * (m : ℝ) + 1 - 2 * k| := by
         have hne : 2 * m + 1 - 2 * k ≠ 0 := by omega
         have : (1 : ℤ) ≤ |2 * m + 1 - 2 * k| := Int.one_le_abs hne
