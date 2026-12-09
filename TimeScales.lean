@@ -102,6 +102,7 @@ public import TimeScales.Inequalities.Opial
 public import TimeScales.Inequalities.Wirtinger
 public import TimeScales.Inequalities.Examples
 public import TimeScales.Inequalities.Lyapunov
+public import TimeScales.Inequalities.Hamiltonian
 public import TimeScales.Inequalities.UpperLower
 public import TimeScales.Inequalities.Disconjugacy
 public import TimeScales.Inequalities.Nonoscillation

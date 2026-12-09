@@ -1299,18 +1299,47 @@ Gronwall's inequality (Theorem 6.4) and Corollary 6.7 were already formalized as
     (`TimeScale.Inequalities.sq_sub_le_mul_deltaIntegral_of_piecewise`) by splitting along the
     partition and using the finite Cauchy–Schwarz inequality.
 
-    **Not formalized in §6.5:** the linear Hamiltonian system results (Lemmas 6.42, 6.43,
-    Remark 6.44, Theorems 6.45, 6.47, 6.48, Remark 6.46).
+19. **Linear Hamiltonian systems (6.12)** (`TimeScales/Inequalities/Hamiltonian.lean`). The
+    standing hypotheses are `TimeScale.Inequalities.HamHyp` (`B`, `G` positive semidefinite on
+    `T`, `I - μA` invertible on `T^κ`). Matrix integrals are entrywise
+    (`TimeScale.Inequalities.mInt`), and `F` carries the base point of `W` as a separate argument:
+    `hamF T A B p r s = ∫_r^s W*(t, p) B W(t, p) Δt`, so the book's `F(s, r)` is
+    `hamF T A B r r s`. Squared norms `‖v‖²` are written `Re (v* v)`.
+
+20. **Lemma 6.43** (`TimeScale.Inequalities.HamHyp.qf_inv_le_hamFunctional_B`) is proved directly,
+    not by constructing the solution `(x, u)` of the book's proof: with `w = W* y`,
+    `w^Δ = W* B v`, so `2 Re η*(w(s) - w(r)) ≤ η* F η + ∫ v* B v` for every `η`
+    (`TimeScale.Inequalities.HamHyp.two_re_le_qf_hamF_add`), and `η = F⁻¹ (w(s) - w(r))` gives the
+    claim. The general form `TimeScale.Inequalities.HamHyp.qf_inv_le_deltaIntegral_of_base` allows
+    any base point of `W` and is what Theorems 6.45 and 6.48 use (base point `c`), so the book's
+    change of base appears only in the invertibility hypothesis
+    (`TimeScale.Inequalities.HamHyp.isUnit_hamF_iff`). Remark 6.44 is
+    `TimeScale.Inequalities.HamHyp.isUnit_hamF_of_posDef` (positive definiteness of `B` is needed
+    only on `[r, s)`).
+
+21. **Theorems 6.45 and 6.48** (`TimeScale.Inequalities.HamHyp.ham_lyapunov`,
+    `TimeScale.Inequalities.HamHyp.ham_lyapunov_rightFocal`). "Nontrivial" is taken on `[a, b]`.
+    The maximum point `c` (over `[a, b)` in Theorem 6.45, `[a, b]` in Theorem 6.48) is a
+    hypothesis. The inequality `M⁻¹ + N⁻¹ ≥ 4 (M + N)⁻¹`, cited from the literature in the book, is
+    proved for the quadratic forms at one vector (`TimeScale.Inequalities.four_qf_add_inv_le`), as
+    is the step `(M + N)⁻¹ ≤ M⁻¹` of Theorem 6.48 (`TimeScale.Inequalities.qf_inv_add_le`). For
+    `∫ ν` to be meaningful we prove that `λ_max` is continuous
+    (`TimeScale.Inequalities.continuous_lamMax`), so `ν = λ_max ∘ G` is rd-continuous. Remark 6.46
+    is `TimeScale.Inequalities.hamF_of_A_eq_zero` and `..._of_B_eq_one`.
+
+    **Not formalized in §6.5:** Theorem 6.47 (disconjugacy of (6.12)). Its proof, like that of
+    Theorem 6.40, goes through positive definiteness of the quadratic functional, and for systems
+    this needs Reid's roundabout theorem (Theorem 7.43), which is not formalized.
 
 ### §6.6
 
-19. **Existence results.** Theorems 6.50, 6.54, the existence half of 6.57, Corollary 6.52,
+22. **Existence results.** Theorems 6.50, 6.54, the existence half of 6.57, Corollary 6.52,
     Example 6.56 and Theorem 6.59 rest on the Schauder–Tychonov fixed point theorem
     (Theorem 6.49), which is not in Mathlib. Theorem 6.61 assumes continuous dependence of
     initial value problems and uses the Cauchy function of Chapter 4. These, and Exercises 6.51,
     6.55 and 6.60, are not formalized.
 
-20. **Uniqueness** (`TimeScale.Inequalities.bvp_unique`). The book proves uniqueness in
+23. **Uniqueness** (`TimeScale.Inequalities.bvp_unique`). The book proves uniqueness in
     Theorem 6.57 for `f(t, ·)` strictly increasing by a four-case maximum principle. We prove it
     for `f(t, ·)` nondecreasing by an energy argument (`(z z^Δ)^Δ ≥ (z^Δ)²` for the difference
     `z` of two solutions, then Lemma 6.37). Continuity of `f` is not needed. Consequently
@@ -1318,7 +1347,7 @@ Gronwall's inequality (Theorem 6.4) and Corollary 6.7 were already formalized as
     `c + d > 0`. Solutions are `C²_rd` on `T` (`TimeScale.Inequalities.IsC2rd`) and satisfy the
     equation on `[a, b] ∩ T` (`TimeScale.Inequalities.IsBVPSolution`).
 
-21. **Blueprint.** The former `ch06_roadmap.tex` listed Chapter 8 nabla calculus under
+24. **Blueprint.** The former `ch06_roadmap.tex` listed Chapter 8 nabla calculus under
     "Ch. 6–8"; it is now `ch07_roadmap.tex` ("Ch. 7–8"), and Chapter 6 has its own blueprint
     chapter `ch06_inequalities.tex`.
 
