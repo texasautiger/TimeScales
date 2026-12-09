@@ -138,6 +138,12 @@ BP_MODULES = [
         "Self-adjoint equations, oscillation, boundary value problems and eigenvalues",
         "ch04_self_adjoint",
     ),
+    (
+        "TimeScales/Inequalities/Opial.lean",
+        "§6.1–6.6",
+        "Comparison, Hölder, Jensen, Opial, Wirtinger and Lyapunov inequalities; upper and lower solutions",
+        "ch06_inequalities",
+    ),
 ]
 
 SANDBOX_SPECS = [

@@ -2,7 +2,7 @@
 
 A canonical, versioned Lean 4 / Mathlib formalization of Martin Bohner and Allan Peterson's
 *Dynamic Equations on Time Scales: An Introduction with Applications* (Birkhäuser, 2001),
-covering **Chapters 1–5** (plus Gronwall's inequality) with zero `sorry`s and standard axioms
+covering **Chapters 1–6** with zero `sorry`s and standard axioms
 only — paired with the **Archive of Formalized Time Scales (AFTS)** community portal.
 
 - **Web Portal:** `https://timescales.org/`
@@ -13,7 +13,7 @@ only — paired with the **Archive of Formalized Time Scales (AFTS)** community 
 ## Two-Tier Ecosystem
 
 1. **Tier 1 — Core Foundation (`TimeScales`, this repository):** Clean, versioned Lake package for
-   Bohner & Peterson Chapters 1–5, plus the AFTS registry (`papers.yml`), automated verification CI
+   Bohner & Peterson Chapters 1–6, plus the AFTS registry (`papers.yml`), automated verification CI
    gate, opt-in community project scraper (`timescales-lean`), starter template (`template/`),
    browser sandboxes (`examples/live/`), and static portal (`site/`).
 2. **Tier 2 — Individual Formalized Papers:** Independent, author-owned repositories importing
@@ -40,6 +40,7 @@ only — paired with the **Archive of Formalized Time Scales (AFTS)** community 
 | `TimeScales/Laplace/` | §3.10 | Laplace transforms and convolution |
 | `TimeScales/SelfAdjoint/` | §4.1–4.5 | Self-adjoint equations, oscillation, boundary value problems and Sturm–Liouville eigenvalues |
 | `TimeScales/Systems/` | §5.1–5.5 | Linear systems, matrix exponentials, self-adjoint systems, asymptotics, and higher-order equations |
+| `TimeScales/Inequalities/` | §6.1–6.6 | Comparison theorems, Bernoulli and Bihari inequalities, Hölder, Cauchy–Schwarz, Minkowski and Jensen inequalities, Opial and Wirtinger inequalities, Lyapunov's inequality, upper and lower solutions and uniqueness for boundary value problems |
 
 The Chapter 3–5 formalizations and blueprint prose were contributed by John M. Davis
 ([@texasautiger](https://github.com/texasautiger)), adapted from
