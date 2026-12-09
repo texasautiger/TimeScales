@@ -1523,13 +1523,16 @@ Lean sources: `TimeScales/Extensions/`.
     asks local boundedness (`IsLocallyBoundedFn`), which the book's statement includes ("such
     that `f` is bounded on `I_a × U_b`").
 
-116. **Corollary 8.22 and Theorem 8.24 (forward halves).**
+116. **Corollary 8.22 and Theorem 8.24.**
     `TimeScale.Nonlinear.IsMaximalSolution.forward_window`: if `‖f‖ ≤ M` on
     `[t₀, t₀ + α] × U_b(x₀)` with `αM < b`, the maximal solution exists on `[t₀, t₀ + α]` and
     stays in the ball (strict `αM < b` so that it stays in the open ball). No condition `αL < 1`
-    is needed. `TimeScale.Nonlinear.IsMaximalSolution.forall_ge_mem` is Theorem 8.24 for
-    `t ≥ t₀`, with `p, q` continuous (positivity is not used). The backward halves (Exercise
-    8.25 and Corollary 8.22 for `t ≤ t₀`) are not formalized. Backward, a jump
-    `x(ρ(t)) = (id + μ f)⁻¹ x(t)` given by regressivity need not stay in the ball `U_b` when `X`
-    is infinite-dimensional, so the backward half of Corollary 8.22 needs more than the stated
-    hypotheses. Exercise 8.23 is Corollary 8.22.
+    is needed. The backward half `IsMaximalSolution.backward_window` asks in addition that
+    every backward jump `w + μ(s) f(s, w) = z` from a point `z` of the window lands in `U_b(x₀)`.
+    The book states Corollary 8.22 on `[t₀ - α, t₀ + α]` without this. Regressivity makes the
+    jump solvable but does not keep `w` in the ball, and in an infinite-dimensional `X` a
+    self-map of the ball need not have a fixed point there. Theorem 8.24 is
+    `IsMaximalSolution.forall_mem`, with halves `forall_ge_mem` and `forall_le_mem`
+    (Exercise 8.25), for `p, q` continuous (positivity is not used). Backward, near a
+    right-dense point the graininess is small, so the linear growth bound keeps the backward
+    jumps in the ball and `backward_window` applies. Exercise 8.23 is Corollary 8.22.

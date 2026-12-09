@@ -196,27 +196,32 @@ left and $x^\sigma = x + \mu x^\ddelta$. Restriction: at a left-dense right endp
 derivative is $f(d, x(d))$ by the mean value inequality and left continuity of $f(t, x(t))$.
 \end{proof}
 
-\begin{theorem}[Theorem 8.20 (maximal solution), Corollary 8.22, Theorem 8.24]
+\begin{theorem}[Theorem 8.20 (maximal solution), Corollary 8.22, Theorem 8.24, Exercise 8.25]
 \label{thm:8_20_max}
 \lean{TimeScale.Nonlinear.exists_isMaximalSolution, TimeScale.Nonlinear.IsMaximalSolution.unique,
   TimeScale.Nonlinear.IsMaximalSolution.isOpen, TimeScale.Nonlinear.IsMaximalSolution.sigma_mem,
   TimeScale.Nonlinear.IsMaximalSolution.rho_mem,
   TimeScale.Nonlinear.IsMaximalSolution.forward_window,
-  TimeScale.Nonlinear.IsMaximalSolution.forall_ge_mem}
+  TimeScale.Nonlinear.IsMaximalSolution.backward_window,
+  TimeScale.Nonlinear.IsMaximalSolution.forall_ge_mem,
+  TimeScale.Nonlinear.IsMaximalSolution.forall_le_mem,
+  TimeScale.Nonlinear.IsMaximalSolution.forall_mem}
 \uses{def:8_19, lem:8_glue, thm:8_16, thm:8_18, thm:induction}
 \leanok
 Under the hypotheses of Theorem 8.20 the IVP has exactly one maximal solution, and its
 interval is open and contains $\sigma(t)$ and $\rho(t)$ with every $t$. If $|f| \le M$ on
 $[t_0, t_0 + \alpha] \times U_b(x_0)$ with $\alpha M < b$, the maximal solution exists on
-$[t_0, t_0 + \alpha]$. If $|f(t, x)| \le p(t)|x| + q(t)$ with $p, q$ continuous, it exists on
-$[t_0, \infty) \cap \T$.
+$[t_0, t_0 + \alpha]$ (and on $[t_0 - \alpha, t_0]$ if the backward jumps stay in $U_b(x_0)$).
+If $|f(t, x)| \le p(t)|x| + q(t)$ with $p, q$ continuous, it exists on all of $\T$.
 \end{theorem}
 \begin{proof}
 \leanok
 The maximal interval is the union of all intervals carrying a solution; by uniqueness the
 solutions agree. Openness by Theorem 8.16 at dense points. Corollary 8.22 by induction, with a
 Cauchy argument at left-dense points. Theorem 8.24 applies Corollary 8.22 from a point $r$
-close to a left-dense $t$ with a window chosen from the linear growth bound.
+close to a left-dense $t$ with a window chosen from the linear growth bound; backward, the
+same argument near a right-dense $t$, where the graininess is small enough that the backward
+jumps stay in the ball.
 \end{proof}
 
 \section{Alpha derivatives (\S 8.3)}

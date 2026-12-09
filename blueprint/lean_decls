@@ -1391,3 +1391,6 @@ TimeScale.Nonlinear.IsMaximalSolution.sigma_mem
 TimeScale.Nonlinear.IsMaximalSolution.rho_mem
 TimeScale.Nonlinear.IsMaximalSolution.forward_window
 TimeScale.Nonlinear.IsMaximalSolution.forall_ge_mem
+TimeScale.Nonlinear.IsMaximalSolution.backward_window
+TimeScale.Nonlinear.IsMaximalSolution.forall_le_mem
+TimeScale.Nonlinear.IsMaximalSolution.forall_mem

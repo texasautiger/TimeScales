@@ -1658,3 +1658,8 @@ Every line must report only [propext, Classical.choice, Quot.sound].
 #print axioms TimeScale.Nonlinear.IsMaximalSolution.forward_window
 #print axioms TimeScale.Nonlinear.IsMaximalSolution.forall_ge_mem
 #print axioms TimeScale.Nonlinear.isLocallyRdContinuousFn_of_continuousOn
+#print axioms TimeScale.Nonlinear.IsMaximalSolution.backward_window
+#print axioms TimeScale.Nonlinear.IsMaximalSolution.forall_le_mem
+#print axioms TimeScale.Nonlinear.IsMaximalSolution.forall_mem
+#print axioms TimeScale.Nonlinear.hasDeltaDerivAt_left_endpoint
+#print axioms TimeScale.Nonlinear.hasDeltaDerivAt_right_endpoint

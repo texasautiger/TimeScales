@@ -22,8 +22,12 @@ Global theory for the initial value problem `x^Δ = f(t, x)`, `x(t₀) = x₀` (
   (Theorem 8.20): there is exactly one maximal solution.
 * `TimeScale.Nonlinear.IsMaximalSolution.isOpen`, `.sigma_mem`, `.rho_mem` (Theorem 8.20): the
   maximal interval is open in `T` and contains `σ(t)` and `ρ(t)` with every `t`.
-* `TimeScale.Nonlinear.IsMaximalSolution.forward_window` (Corollary 8.22, forward half).
-* `TimeScale.Nonlinear.IsMaximalSolution.forall_ge_mem` (Theorem 8.24, forward half).
+* `TimeScale.Nonlinear.IsMaximalSolution.forward_window` (Corollary 8.22) and
+  `TimeScale.Nonlinear.IsMaximalSolution.backward_window` (its backward half, with a hypothesis
+  on the backward jumps).
+* `TimeScale.Nonlinear.IsMaximalSolution.forall_mem` (Theorem 8.24): under linear growth every
+  solution exists on all of `T`; `forall_ge_mem` and `forall_le_mem` (Exercise 8.25) are the
+  two halves.
 
 The hypotheses of Theorem 8.20 are `IsLocallyRdContinuousFn` (rd-continuity of `t ↦ f(t, x(t))`
 on every `[c, d] ∩ T`), `IsLocallyBoundedFn`, `IsLocallyLipschitzFn` and `IsRegressiveFn`. The
@@ -689,6 +693,49 @@ theorem hasDeltaDerivAt_right_endpoint {S : TimeScale} {d : ℝ} (hd : d ∈ S) 
   rw [hid] at hmvi
   rwa [abs_of_nonneg (sub_nonneg.mpr hsd)]
 
+/-- At a right-dense left endpoint `c` with `σ(c) = c`, a function whose derivatives `g(r)` on
+`(c, d]` are continuous at `c` has derivative `g(c)` at `c`. -/
+theorem hasDeltaDerivAt_left_endpoint {S : TimeScale} {c : ℝ} (hc : c ∈ S) (hσ : S.σ c = c)
+    (hmin : ∀ s ∈ S, c ≤ s) {g : ℝ → X} (hint : ∀ r ∈ S, c < r → S.HasDeltaDerivAt y (g r) r)
+    (hyc : ContinuousWithinAt y S c) (hgc : ContinuousWithinAt g S c) :
+    S.HasDeltaDerivAt y (g c) c := by
+  intro ε hε
+  rw [Metric.continuousWithinAt_iff] at hgc
+  obtain ⟨δ, hδ, hδg⟩ := hgc ε hε
+  rw [hσ, eventually_nhdsWithin_iff]
+  filter_upwards [Metric.ball_mem_nhds c hδ] with s hsb hsS
+  rw [mem_ball, Real.dist_eq] at hsb
+  have hcs : c ≤ s := hmin s hsS
+  rcases hcs.eq_or_lt with rfl | hcs'
+  · simp
+  set h : ℝ → X := fun r ↦ y r - r • g c
+  have hbound : ∀ a ∈ S, c < a → a ≤ s → ‖h s - h a‖ ≤ ε * (s - a) := by
+    intro a ha hca has
+    refine S.norm_sub_le_of_hasDeltaDerivAt ha hsS has (fun r hr har hrs ↦
+      ⟨g r - g c, (hint r hr (hca.trans_le har)).sub (hasDeltaDerivAt_smul_const S (g c) r), ?_⟩)
+      fun _ ↦ ?_
+    · rw [← dist_eq_norm]
+      refine (hδg hr ?_).le
+      rw [Real.dist_eq, abs_of_pos (by linarith)]
+      rw [abs_of_nonneg (by linarith)] at hsb
+      linarith
+    · have := (hint s hsS hcs').continuousWithinAt hsS
+      exact this.sub (continuousWithinAt_id.smul continuousWithinAt_const)
+  have hrd : S.IsRightDense c := ⟨hc, hσ, s, hsS, hcs'⟩
+  have := (S.isRightDense_iff_nhdsWithin_Ioi_neBot hc).mp hrd
+  have hlim : Tendsto (fun a ↦ ‖h s - h a‖) (𝓝[(S : Set ℝ) ∩ Ioi c] c) (𝓝 ‖h s - h c‖) :=
+    (tendsto_const_nhds.sub ((hyc.sub (continuousWithinAt_id.smul
+      continuousWithinAt_const)).tendsto.mono_left (nhdsWithin_mono _ inter_subset_left))).norm
+  have hle : ‖h s - h c‖ ≤ ε * (s - c) := by
+    refine le_of_tendsto hlim ?_
+    filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds (Iio_mem_nhds hcs')] with a ha has
+    have hca : c < a := ha.2
+    exact (hbound a ha.1 hca has.le).trans (mul_le_mul_of_nonneg_left (by linarith) hε.le)
+  have hid : y c - y s - (c - s) • g c = -(h s - h c) := by
+    simp only [h, sub_smul]; abel
+  rw [hid, norm_neg, abs_of_nonpos (by linarith)]
+  linarith
+
 /-- The mean value inequality along a solution on `[a, b]`. -/
 theorem IsSolution.norm_sub_le {a b : ℝ} (ha : a ∈ T) (hb : b ∈ T) (hab : a ≤ b)
     (hx : IsSolution (T.restrictIcc ha hab) f x) {M : ℝ}
@@ -874,6 +921,178 @@ theorem IsMaximalSolution.forward_window {t₀ : ℝ} {x₀ : X} {I : Set ℝ}
     filter_upwards [hFmem, hFt₀] with s hs hst₀
     exact (hprev' s hs.1 hst₀ hs.2).2.trans (mul_le_mul_of_nonneg_left (by linarith [hs.2]) hM0)
 
+/-- **Corollary 8.22** (backward half), under a hypothesis `hjump` on the backward jumps: if
+`‖f‖ ≤ M` on `[t₀ - α, t₀] × U_b(x₀)` with `αM < b`, and every backward jump
+`w + μ(s) f(s, w) = z` from a point `z` with `‖z - x₀‖ ≤ M (t₀ - σ(s))` lands in `U_b(x₀)`, then
+the maximal solution exists on `[t₀ - α, t₀]`. Without `hjump` the backward jump given by
+regressivity can leave the ball. -/
+theorem IsMaximalSolution.backward_window {t₀ : ℝ} {x₀ : X} {I : Set ℝ}
+    (h : IsMaximalSolution T f t₀ x₀ I x) (ht₀ : t₀ ∈ T) {α b M : ℝ} (hM0 : 0 ≤ M)
+    (hαM : α * M < b) (hM : ∀ s ∈ T, t₀ - α ≤ s → s ≤ t₀ → ∀ u ∈ ball x₀ b, ‖f s u‖ ≤ M)
+    (hjump : ∀ s ∈ T, t₀ - α ≤ s → s < t₀ → T.IsRightScattered s → ∀ z w : X,
+      ‖z - x₀‖ ≤ M * (t₀ - T.σ s) → w + T.μ s • f s w = z → w ∈ ball x₀ b) :
+    ∀ t ∈ T, t₀ - α ≤ t → t ≤ t₀ → t ∈ I ∧ ‖x t - x₀‖ ≤ M * (t₀ - t) := by
+  have hball : ∀ t z, t₀ - α ≤ t → ‖z - x₀‖ ≤ M * (t₀ - t) → z ∈ ball x₀ b := fun t z ht hz ↦ by
+    rw [mem_ball, dist_eq_norm]
+    calc ‖z - x₀‖ ≤ M * (t₀ - t) := hz
+      _ ≤ M * α := mul_le_mul_of_nonneg_left (by linarith) hM0
+      _ < b := by linarith
+  have key := T.induction_left ht₀
+    (S := fun t ↦ t₀ - α ≤ t → t ∈ I ∧ ‖x t - x₀‖ ≤ M * (t₀ - t))
+    (fun _ ↦ ⟨h.2.1, by simp [h.2.2.2.1]⟩) ?hls ?hld ?hrd
+  · exact fun t ht h1 h2 ↦ key t ht h2 h1
+  case hls =>
+    intro t ht htt₀ hls hSt hρ
+    obtain ⟨htI, hbd⟩ := hSt (hρ.trans (T.rho_le t))
+    have hrs := T.isRightScattered_rho_of_isLeftScattered hls
+    have hσρ : T.σ (T.ρ t) = t := T.sigma_rho_of_isLeftScattered hls
+    have hρI := h.rho_mem hH hL hreg ht htI
+    have hstep := (h.sigma_mem hH hL hreg hrs.mem hρI).2
+    rw [hσρ] at hstep
+    have hw := hjump (T.ρ t) hrs.mem hρ (hls.rho_lt.trans_le htt₀) hrs (x t) (x (T.ρ t))
+      (by rw [hσρ]; exact hbd) hstep.symm
+    refine ⟨hρI, ?_⟩
+    have hf := hM (T.ρ t) hrs.mem hρ (hls.rho_lt.le.trans htt₀) _ hw
+    have hμ : T.μ (T.ρ t) = t - T.ρ t := by rw [μ, hσρ]
+    calc ‖x (T.ρ t) - x₀‖ = ‖(x t - x₀) - T.μ (T.ρ t) • f (T.ρ t) (x (T.ρ t))‖ := by
+          rw [hstep]; abel_nf
+      _ ≤ ‖x t - x₀‖ + ‖T.μ (T.ρ t) • f (T.ρ t) (x (T.ρ t))‖ := norm_sub_le _ _
+      _ = ‖x t - x₀‖ + T.μ (T.ρ t) * ‖f (T.ρ t) (x (T.ρ t))‖ := by
+          rw [norm_smul, Real.norm_of_nonneg (T.mu_nonneg _)]
+      _ ≤ M * (t₀ - t) + T.μ (T.ρ t) * M :=
+          add_le_add hbd (mul_le_mul_of_nonneg_left hf (T.mu_nonneg _))
+      _ = M * (t₀ - T.ρ t) := by rw [hμ]; ring
+  case hld =>
+    intro t ht htt₀ hld hSt
+    by_cases hlt : t₀ - α < t
+    swap
+    · exact ⟨1, one_pos, fun s _ _ hst hs ↦ absurd hs (by linarith)⟩
+    obtain ⟨htI, hbd⟩ := hSt hlt.le
+    obtain ⟨ε, hε, hεI⟩ := h.isOpen hH hL hreg hB ht htI
+    obtain ⟨c, hc, hcε, hct⟩ := (T.isLeftDense_iff ht).mp hld ε hε
+    have hIc : Icc c t ⊆ I :=
+      h.1.out (hεI c hc (by rw [abs_of_neg (by linarith)]; linarith)) htI
+    have hsol := h.2.2.1 c t hc ht hct.le hIc
+    have hxc := hsol.continuousOn t ⟨ht, hct.le, le_rfl⟩
+    have hη : 0 < b - ‖x t - x₀‖ := by
+      have := hball t (x t) hlt.le hbd
+      rw [mem_ball, dist_eq_norm] at this; linarith
+    rw [Metric.continuousWithinAt_iff] at hxc
+    obtain ⟨δ₁, hδ₁, hδx⟩ := hxc _ hη
+    have hm1 := min_le_left (min δ₁ (t - c)) (t - (t₀ - α))
+    have hm2 := min_le_left δ₁ (t - c)
+    have hm3 := min_le_right δ₁ (t - c)
+    refine ⟨min (min δ₁ (t - c)) (t - (t₀ - α)), lt_min (lt_min hδ₁ (by linarith))
+      (by linarith), fun s hs hsδ hst hsα ↦ ?_⟩
+    have hcs : c < s := by linarith
+    refine ⟨hIc ⟨hcs.le, hst.le⟩, ?_⟩
+    have hmvi := (h.2.2.1 s t hs ht hst.le
+      ((Icc_subset_Icc_left hcs.le).trans hIc)).norm_sub_le hs ht hst.le (M := M)
+      fun r hr hsr hrt ↦ by
+        refine hM r hr (by linarith) (by linarith) _ ?_
+        have h1 : dist (x r) (x t) < b - ‖x t - x₀‖ :=
+          hδx ⟨hr, by linarith, hrt.le⟩
+            (by rw [Real.dist_eq, abs_of_neg (by linarith)]; linarith)
+        rw [mem_ball, dist_eq_norm]
+        rw [dist_eq_norm] at h1
+        calc ‖x r - x₀‖ = ‖(x r - x t) + (x t - x₀)‖ := by abel_nf
+          _ ≤ ‖x r - x t‖ + ‖x t - x₀‖ := norm_add_le _ _
+          _ < b := by linarith
+    calc ‖x s - x₀‖ = ‖(x t - x₀) - (x t - x s)‖ := by abel_nf
+      _ ≤ ‖x t - x₀‖ + ‖x t - x s‖ := norm_sub_le _ _
+      _ ≤ M * (t₀ - t) + M * (t - s) := add_le_add hbd hmvi
+      _ = M * (t₀ - s) := by ring
+  case hrd =>
+    intro t ht htt₀ hrd hprev htα
+    have hprev' : ∀ s ∈ T, t < s → s ≤ t₀ → s ∈ I ∧ ‖x s - x₀‖ ≤ M * (t₀ - s) :=
+      fun s hs h1 h2 ↦ hprev s hs h1 h2 (by linarith)
+    have hlip : ∀ s₁ ∈ T, ∀ s₂ ∈ T, t < s₁ → s₁ ≤ s₂ → s₂ ≤ t₀ →
+        ‖x s₂ - x s₁‖ ≤ M * (s₂ - s₁) := by
+      intro s₁ hs₁ s₂ hs₂ h1 h12 h2
+      have hsub : Icc s₁ s₂ ⊆ I :=
+        h.1.out (hprev' s₁ hs₁ h1 (by linarith)).1 (hprev' s₂ hs₂ (by linarith) h2).1
+      refine (h.2.2.1 s₁ s₂ hs₁ hs₂ h12 hsub).norm_sub_le hs₁ hs₂ h12 fun r hr h1r hr2 ↦ ?_
+      have := hprev' r hr (by linarith) (by linarith)
+      exact hM r hr (by linarith) (by linarith) _ (hball r (x r) (by linarith) this.2)
+    set F := 𝓝[(T : Set ℝ) ∩ Ioi t] t
+    have hFne : F.NeBot := (T.isRightDense_iff_nhdsWithin_Ioi_neBot ht).mp hrd
+    have hFt₀ : ∀ᶠ s in F, s ≤ t₀ := by
+      filter_upwards [nhdsWithin_le_nhds (Iio_mem_nhds htt₀)] with s hs using le_of_lt hs
+    have hFmem : ∀ᶠ s in F, s ∈ T ∧ t < s := by
+      filter_upwards [self_mem_nhdsWithin] with s hs using hs
+    have hcauchy : Cauchy (map x F) := by
+      rw [Metric.cauchy_iff]
+      refine ⟨Filter.map_neBot, fun ε hε ↦ ?_⟩
+      have hFδ : ∀ᶠ s in F, s < t + ε / (M + 1) := by
+        filter_upwards [nhdsWithin_le_nhds (Iio_mem_nhds (by
+          have : 0 < ε / (M + 1) := by positivity
+          linarith : t < t + ε / (M + 1)))] with s hs using hs
+      refine ⟨x '' {s | s ∈ T ∧ t < s ∧ s ≤ t₀ ∧ s < t + ε / (M + 1)},
+        image_mem_map (by filter_upwards [hFmem, hFt₀, hFδ] with s h1 h2 h3 using
+          ⟨h1.1, h1.2, h2, h3⟩), ?_⟩
+      rintro _ ⟨s₁, ⟨hs₁, hs₁t, hs₁₀, hs₁δ⟩, rfl⟩ _ ⟨s₂, ⟨hs₂, hs₂t, hs₂₀, hs₂δ⟩, rfl⟩
+      have hbound : ∀ a ∈ T, ∀ c ∈ T, t < a → a ≤ c → c ≤ t₀ → c < t + ε / (M + 1) →
+          dist (x a) (x c) < ε := fun a ha c hc h1 h2 h3 h4 ↦ by
+        rw [dist_comm, dist_eq_norm]
+        calc ‖x c - x a‖ ≤ M * (c - a) := hlip a ha c hc h1 h2 h3
+          _ ≤ M * (ε / (M + 1)) := mul_le_mul_of_nonneg_left (by linarith) hM0
+          _ < ε := by
+              rw [mul_div_assoc', div_lt_iff₀ (by positivity)]; nlinarith
+      rcases le_total s₁ s₂ with h12 | h21
+      · exact hbound s₁ hs₁ s₂ hs₂ hs₁t h12 hs₂₀ hs₂δ
+      · rw [dist_comm]; exact hbound s₂ hs₂ s₁ hs₁ hs₂t h21 hs₁₀ hs₁δ
+    obtain ⟨w, hw⟩ := CompleteSpace.complete hcauchy
+    have hw' : Tendsto x F (𝓝 w) := hw
+    set y := Function.update x t w
+    have hyx : ∀ s, s ≠ t → y s = x s := fun s hs ↦ Function.update_of_ne hs _ _
+    have hyt : y t = w := Function.update_self _ _ _
+    set S := T.restrictIcc ht htt₀.le
+    have hσS : S.σ t = t := by
+      rw [T.sigma_restrictIcc_eq ht ht₀ _ ⟨ht, le_rfl, htt₀⟩]; exact hrd.sigma_eq
+    have hint : ∀ r ∈ S, t < r → S.HasDeltaDerivAt y (f r (y r)) r := by
+      intro r ⟨hrT, _, hrt₀⟩ htr
+      obtain ⟨r', hr', htr', hr'r⟩ := (T.isRightDense_iff ht).mp hrd (r - t) (by linarith)
+      have hr'r : r' < r := by linarith
+      have hsub : Icc r' t₀ ⊆ I := h.1.out (hprev' r' hr' htr' (by linarith)).1 h.2.1
+      have hx' := (h.2.2.1 r' t₀ hr' ht₀ (by linarith) hsub).hasDeltaDerivAt
+        ⟨hrT, hr'r.le, hrt₀⟩
+      have hσ₁ : (T.restrictIcc hr' (by linarith : r' ≤ t₀)).σ r = S.σ r := by
+        rcases hrt₀.lt_or_eq with hlt | rfl
+        · rw [T.sigma_restrictIcc_eq hr' ht₀ _ ⟨hrT, hr'r.le, hlt⟩,
+            T.sigma_restrictIcc_eq ht ht₀ _ ⟨hrT, htr.le, hlt⟩]
+        · rw [T.sigma_restrictIcc_right hr' hrT _, T.sigma_restrictIcc_right ht hrT _]
+      have hS := hasDeltaDerivAt_of_subset hx' hσ₁ (Ioi_mem_nhds hr'r)
+        fun s ⟨hs, hss'⟩ ↦ ⟨hs.1, le_of_lt hss', hs.2.2⟩
+      rw [← hyx r htr.ne'] at hS
+      refine hS.congr_of_eventuallyEq ?_ ?_
+      · filter_upwards [nhdsWithin_le_nhds (Ioi_mem_nhds htr)] with s hs
+        exact (hyx s hs.ne').symm
+      · exact (hyx _ (lt_of_lt_of_le htr (S.le_sigma r)).ne').symm
+    have hyct : ContinuousWithinAt y S t := by
+      rw [← continuousWithinAt_sdiff_self, ContinuousWithinAt, hyt]
+      have hsubF : (S : Set ℝ) \ {t} ⊆ (T : Set ℝ) ∩ Ioi t := fun s hs ↦
+        ⟨hs.1.1, lt_of_le_of_ne hs.1.2.1 (Ne.symm hs.2)⟩
+      refine (hw'.mono_left (nhdsWithin_mono _ hsubF)).congr' ?_
+      filter_upwards [self_mem_nhdsWithin] with s hs
+      exact (hyx s hs.2).symm
+    have hyc : ContinuousOn y S := fun r hr ↦ by
+      rcases hr.2.1.lt_or_eq with htr | rfl
+      · exact (hint r hr htr).continuousWithinAt hr
+      · exact hyct
+    have hgc : ContinuousWithinAt (fun r ↦ f r (y r)) S t :=
+      (hH t t₀ ht htt₀.le y hyc).continuousWithinAt_of_sigma_eq t ⟨ht, le_rfl, htt₀.le⟩ hσS
+    have hysol : IsSolution S f y := isSolution_of_forall fun r hr ↦ by
+      rcases hr.2.1.lt_or_eq with htr | rfl
+      · exact hint r hr htr
+      · exact hasDeltaDerivAt_left_endpoint hr hσS (fun s hs ↦ hs.2.1) hint hyct hgc
+    have hext := h.extend hL hreg ordConnected_Icc ht₀ h.2.1 ⟨htt₀.le, le_rfl⟩
+      (isSolutionOn_Icc hH ht ht₀ htt₀.le hysol) (hyx t₀ htt₀.ne') t ht ⟨le_rfl, htt₀.le⟩
+    refine ⟨hext.1, ?_⟩
+    rw [← hext.2, hyt]
+    refine le_of_tendsto (hw'.sub_const x₀).norm ?_
+    filter_upwards [hFmem, hFt₀] with s hs hst₀
+    exact (hprev' s hs.1 hs.2 hst₀).2.trans (mul_le_mul_of_nonneg_left (by linarith [hs.2]) hM0)
+
 /-- **Theorem 8.24** (forward half): if `‖f(t, x)‖ ≤ p(t)‖x‖ + q(t)` with `p, q ≥ 0` continuous,
 then the maximal solution exists on all of `[t₀, ∞) ∩ T`. The book asks `p, q > 0`; only
 continuity is used. -/
@@ -927,6 +1146,108 @@ theorem IsMaximalSolution.forall_ge_mem {t₀ : ℝ} {x₀ : X} {I : Set ℝ}
       _ ≤ P * (‖x r‖ + b) + Q :=
           add_le_add (mul_le_mul hps hu' (norm_nonneg _) hP0) hqs
   exact (hmaxr.forward_window hH hB hL hreg hr hM0 hαM hM t ht hrt.le (by linarith)).1
+
+/-- **Theorem 8.24** (backward half, Exercise 8.25): under the linear growth bound the maximal
+solution also exists on all of `(-∞, t₀] ∩ T`. Near a right-dense point the graininess is small,
+so the backward jumps `w + μ f(s, w) = z` stay bounded. -/
+theorem IsMaximalSolution.forall_le_mem {t₀ : ℝ} {x₀ : X} {I : Set ℝ}
+    (h : IsMaximalSolution T f t₀ x₀ I x) (ht₀ : t₀ ∈ T) {p q : ℝ → ℝ}
+    (hp : ContinuousOn p T) (hq : ContinuousOn q T)
+    (hgrowth : ∀ t ∈ T, ∀ u, ‖f t u‖ ≤ p t * ‖u‖ + q t) :
+    ∀ t ∈ T, t ≤ t₀ → t ∈ I := by
+  refine T.induction_left ht₀ (S := (· ∈ I)) h.2.1
+    (fun t ht _ _ hSt ↦ h.rho_mem hH hL hreg ht hSt) (fun t ht _ _ hSt ↦ ?_) ?_
+  · obtain ⟨ε, hε, hεI⟩ := h.isOpen hH hL hreg hB ht hSt
+    exact ⟨ε, hε, fun s hs hsε hst ↦ hεI s hs (by rw [abs_of_neg (by linarith)]; linarith)⟩
+  intro t ht htt₀ hrd hprev
+  have hK : IsCompact ((T : Set ℝ) ∩ Icc t t₀) := isCompact_Icc.inter_left T.isClosed
+  obtain ⟨P, hP⟩ := hK.exists_bound_of_continuousOn (hp.mono inter_subset_left)
+  obtain ⟨Q, hQ⟩ := hK.exists_bound_of_continuousOn (hq.mono inter_subset_left)
+  have hP0 : 0 ≤ P := (norm_nonneg _).trans (hP t ⟨ht, le_rfl, htt₀.le⟩)
+  have hQ0 : 0 ≤ Q := (norm_nonneg _).trans (hQ t ⟨ht, le_rfl, htt₀.le⟩)
+  set δ := 1 / (4 * (P + 1))
+  have hδ : 0 < δ := by positivity
+  have hδP : δ * P < 1 / 4 := by
+    simp only [δ]; rw [div_mul_eq_mul_div, one_mul, div_lt_iff₀ (by positivity)]; linarith
+  obtain ⟨r, hr, htr, hrt'⟩ := (T.isRightDense_iff ht).mp hrd (min δ (t₀ - t))
+    (lt_min hδ (by linarith))
+  have hrt₀ : r ≤ t₀ := by linarith [min_le_right δ (t₀ - t)]
+  set α := r - t
+  have hα0 : 0 ≤ α := by simp only [α]; linarith
+  have hαδ : α < δ := by simp only [α]; linarith [min_le_left δ (t₀ - t)]
+  have hαP : α * P ≤ 1 / 4 := by nlinarith
+  have hrI : r ∈ I := hprev r hr htr hrt₀
+  have hmaxr := h.of_mem hL hreg hr hrI
+  set c := α * (P * ‖x r‖ + Q)
+  have hc : 0 ≤ c := by positivity
+  set b := 4 * c + 1
+  have hb : 0 < b := by positivity
+  set M := P * (‖x r‖ + b) + Q
+  have hM0 : 0 ≤ M := by positivity
+  have hαM_eq : α * M = c + α * P * b := by simp only [M, c]; ring
+  have hαPb : α * P * b ≤ 1 / 4 * b := mul_le_mul_of_nonneg_right hαP hb.le
+  have hαM : α * M < b := by linarith
+  have hKs : ∀ s ∈ T, r - α ≤ s → s ≤ r → s ∈ (T : Set ℝ) ∩ Icc t t₀ :=
+    fun s hs h1 h2 ↦ ⟨hs, by simp only [α] at h1; linarith, by linarith⟩
+  have hf : ∀ s ∈ T, r - α ≤ s → s ≤ r → ∀ u, ‖f s u‖ ≤ P * ‖u‖ + Q := fun s hs h1 h2 u ↦
+    (hgrowth s hs u).trans (add_le_add (mul_le_mul_of_nonneg_right
+      ((le_abs_self _).trans (hP s (hKs s hs h1 h2))) (norm_nonneg _))
+      ((le_abs_self _).trans (hQ s (hKs s hs h1 h2))))
+  have hM : ∀ s ∈ T, r - α ≤ s → s ≤ r → ∀ u ∈ ball (x r) b, ‖f s u‖ ≤ M := by
+    intro s hs h1 h2 u hu
+    have hu' : ‖u‖ ≤ ‖x r‖ + b := by
+      rw [mem_ball, dist_eq_norm] at hu
+      calc ‖u‖ = ‖(u - x r) + x r‖ := by abel_nf
+        _ ≤ ‖u - x r‖ + ‖x r‖ := norm_add_le _ _
+        _ ≤ ‖x r‖ + b := by linarith
+    exact (hf s hs h1 h2 u).trans (add_le_add_left (mul_le_mul_of_nonneg_left hu' hP0) _)
+  have hjump : ∀ s ∈ T, r - α ≤ s → s < r → T.IsRightScattered s → ∀ z w : X,
+      ‖z - x r‖ ≤ M * (r - T.σ s) → w + T.μ s • f s w = z → w ∈ ball (x r) b := by
+    intro s hs h1 h2 _ z w hz hw
+    have hσr : T.σ s ≤ r := T.sigma_le_of_lt hr h2
+    have hμ : T.μ s ≤ α := by
+      have := T.add_mu s; simp only [α] at h1 ⊢; linarith
+    have hμ0 := T.mu_nonneg s
+    set D := ‖w - x r‖
+    have hD0 : 0 ≤ D := norm_nonneg _
+    have hfw : ‖f s w‖ ≤ P * D + (P * ‖x r‖ + Q) := by
+      have hw' : ‖w‖ ≤ D + ‖x r‖ := by
+        calc ‖w‖ = ‖(w - x r) + x r‖ := by abel_nf
+          _ ≤ D + ‖x r‖ := norm_add_le _ _
+      calc ‖f s w‖ ≤ P * ‖w‖ + Q := hf s hs h1 h2.le w
+        _ ≤ P * (D + ‖x r‖) + Q := add_le_add_left (mul_le_mul_of_nonneg_left hw' hP0) _
+        _ = _ := by ring
+    have hσs : s ≤ T.σ s := T.le_sigma s
+    have hrσ : r - T.σ s ≤ α := by simp only [α] at h1 ⊢; linarith
+    have hzb : ‖z - x r‖ ≤ α * M :=
+      hz.trans (by rw [mul_comm M]; exact mul_le_mul_of_nonneg_right hrσ hM0)
+    have hDle : D ≤ α * M + T.μ s * ‖f s w‖ := by
+      have : w - x r = (z - x r) - T.μ s • f s w := by rw [← hw]; abel
+      calc D = ‖(z - x r) - T.μ s • f s w‖ := by simp only [D]; rw [this]
+        _ ≤ ‖z - x r‖ + ‖T.μ s • f s w‖ := norm_sub_le _ _
+        _ = ‖z - x r‖ + T.μ s * ‖f s w‖ := by rw [norm_smul, Real.norm_of_nonneg hμ0]
+        _ ≤ α * M + T.μ s * ‖f s w‖ := by linarith
+    have h3 : T.μ s * ‖f s w‖ ≤ α * P * D + c := by
+      calc T.μ s * ‖f s w‖ ≤ α * (P * D + (P * ‖x r‖ + Q)) :=
+            mul_le_mul hμ hfw (norm_nonneg _) hα0
+        _ = α * P * D + c := by simp only [c]; ring
+    have h4 : α * P * D ≤ 1 / 4 * D := mul_le_mul_of_nonneg_right hαP hD0
+    rw [mem_ball, dist_eq_norm]
+    show D < b
+    have hb' : c = (b - 1) / 4 := by simp only [b]; ring
+    linarith
+  exact (hmaxr.backward_window hH hB hL hreg hr hM0 hαM hM hjump t ht
+    (by simp only [α]; linarith) htr.le).1
+
+/-- **Theorem 8.24**: if `‖f(t, x)‖ ≤ p(t)‖x‖ + q(t)` with `p, q` continuous, every solution
+exists on all of `T`: the maximal interval contains `T`. -/
+theorem IsMaximalSolution.forall_mem {t₀ : ℝ} {x₀ : X} {I : Set ℝ}
+    (h : IsMaximalSolution T f t₀ x₀ I x) (ht₀ : t₀ ∈ T) {p q : ℝ → ℝ}
+    (hp : ContinuousOn p T) (hq : ContinuousOn q T)
+    (hgrowth : ∀ t ∈ T, ∀ u, ‖f t u‖ ≤ p t * ‖u‖ + q t) : ∀ t ∈ T, t ∈ I := fun t ht ↦ by
+  rcases le_total t₀ t with h1 | h1
+  · exact h.forall_ge_mem hH hB hL hreg ht₀ hp hq hgrowth t ht h1
+  · exact h.forall_le_mem hH hB hL hreg ht₀ hp hq hgrowth t ht h1
 
 end Window
 
