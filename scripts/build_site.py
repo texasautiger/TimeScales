@@ -162,6 +162,12 @@ BP_MODULES = [
         "Measure chains, nonlinear existence and uniqueness, maximal solutions, alpha derivatives, nabla derivative and integral via the dual time scale, mixed Leibniz rules, Cauchy functions and variation of constants",
         "ch08_extensions",
     ),
+    (
+        "TimeScales/Nabla/SecondOrder.lean",
+        "Advances (2003) Ch. 3, §§2–11",
+        r"Nabla calculus by duality with $-\mathbb{T}$: ∇-derivative, ld-continuity, ∇-integral, ν-regressive group, nabla exponential, first and second order linear equations, Abel, hyperbolic/trigonometric functions, reduction of order, Riccati, ν-regressive matrices, nabla matrix exponential, Liouville, generalized polynomials",
+        "advances_ch3_nabla",
+    ),
 ]
 
 SANDBOX_SPECS = [
