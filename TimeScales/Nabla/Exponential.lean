@@ -87,6 +87,12 @@ theorem nablaExp_eq_dual (p : ℝ → ℂ) (t s : ℝ) :
     rw [mu_dual, nuCylinder]
   rw [h, T.dual.deltaIntegral_neg, ← T.dual.deltaIntegral_symm]
 
+/-- `ê_p` only depends on the values of `p` on `T`. -/
+theorem nablaExp_congr_on {p q : ℝ → ℂ} (h : ∀ s ∈ T, p s = q s) (t s : ℝ) :
+    T.nablaExp p t s = T.nablaExp q t s := by
+  unfold nablaExp
+  rw [T.nablaIntegral_congr_on (fun r hr ↦ by rw [h r hr])]
+
 theorem nablaExp_ne_zero (p : ℝ → ℂ) (t s : ℝ) : T.nablaExp p t s ≠ 0 :=
   Complex.exp_ne_zero _
 
