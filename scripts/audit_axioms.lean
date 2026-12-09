@@ -83,6 +83,31 @@ import TimeScales
 #print axioms TimeScale.hIntegers_deltaIntegral_eq_sum
 #print axioms TimeScale.monotoneOn_of_deltaDeriv_nonneg
 
+-- Chapter 1.4 (Def. 1.62, Thms. 1.67, 1.70, Cor. 1.68, Def. 1.71, Thm. 8.13): pre-differentiability
+#print axioms TimeScale.HasPreDeltaDeriv.mem_of_isRightScattered
+#print axioms TimeScale.hasPreDeltaDeriv_kappa
+#print axioms TimeScale.HasPreDeltaDeriv.add
+#print axioms TimeScale.HasPreDeltaDeriv.sub
+#print axioms TimeScale.exists_weight_of_countable
+#print axioms TimeScale.norm_sub_le_of_countable
+#print axioms TimeScale.HasPreDeltaDeriv.norm_sub_le
+#print axioms TimeScale.HasPreDeltaDeriv.norm_sub_le_mul
+#print axioms TimeScale.HasPreDeltaDeriv.eq_of_zero
+#print axioms TimeScale.HasPreDeltaDeriv.sub_eq_of_eq
+#print axioms TimeScale.IsRegulated.countable_not_continuousWithinAt
+#print axioms TimeScale.IsRegulated.measurable_indicator
+#print axioms TimeScale.IsRegulated.integrableOn_Ico
+#print axioms TimeScale.deltaIntegral_add_adjacent_of_forall_integrableOn
+#print axioms TimeScale.hasDeltaDerivAt_deltaIntegral_of_integrableOn
+#print axioms TimeScale.hasPreDeltaDeriv_deltaIntegral
+#print axioms TimeScale.IsRegulated.exists_isPreAntiderivative
+#print axioms TimeScale.IsPreAntiderivative.sub_eq_deltaIntegral
+#print axioms TimeScale.IsPreAntiderivative.sub_eq
+#print axioms TimeScale.IsPreAntiderivative.hasDeltaDerivAt
+#print axioms TimeScale.exists_preAntiderivative_eq
+#print axioms TimeScale.IsPreAntiderivative.eqOn
+#print axioms TimeScale.existsUnique_preAntiderivative
+
 -- Chapter 1.5: Chain Rules and Substitution
 #print axioms TimeScale.exists_hasDeltaDerivAt_comp
 #print axioms TimeScale.hasDeltaDerivAt_comp
@@ -1355,6 +1380,39 @@ Every line must report only [propext, Classical.choice, Quot.sound].
 #print axioms TimeScale.Inequalities.lyapunovFunctional_eq_zero
 #print axioms TimeScale.Inequalities.lyapunov
 #print axioms TimeScale.Inequalities.lyapunov_four_div
+-- Hamiltonian (§6.5)
+#print axioms TimeScale.Inequalities.HamHyp
+#print axioms TimeScale.Inequalities.IsHamAdmissible
+#print axioms TimeScale.Inequalities.IsHamSolution
+#print axioms TimeScale.Inequalities.hamFunctional
+#print axioms TimeScale.Inequalities.hamW
+#print axioms TimeScale.Inequalities.hamF
+#print axioms TimeScale.Inequalities.mInt
+#print axioms TimeScale.Inequalities.HamHyp.isMRegressive
+#print axioms TimeScale.Inequalities.hamFunctional_sub
+#print axioms TimeScale.Inequalities.HamHyp.hasDeltaDerivAt_hamW_mulVec
+#print axioms TimeScale.Inequalities.HamHyp.qf_hamF
+#print axioms TimeScale.Inequalities.HamHyp.two_re_le_qf_hamF_add
+#print axioms TimeScale.Inequalities.HamHyp.qf_inv_le_deltaIntegral_of_base
+#print axioms TimeScale.Inequalities.HamHyp.qf_inv_le_hamFunctional_B
+#print axioms TimeScale.Inequalities.HamHyp.isUnit_hamF_of_posDef
+#print axioms TimeScale.Inequalities.hamF_of_A_eq_zero
+#print axioms TimeScale.Inequalities.hamF_of_A_eq_zero_of_B_eq_one
+#print axioms TimeScale.Inequalities.HamHyp.isHermitian_hamF
+#print axioms TimeScale.Inequalities.HamHyp.posSemidef_hamF
+#print axioms TimeScale.Inequalities.HamHyp.hamF_base_change
+#print axioms TimeScale.Inequalities.HamHyp.isUnit_hamF_iff
+#print axioms TimeScale.Inequalities.HamHyp.hamF_add_adjacent
+#print axioms TimeScale.Inequalities.two_re_sub_qf_le_qf_inv
+#print axioms TimeScale.Inequalities.div_lamMax_le_qf_inv
+#print axioms TimeScale.Inequalities.four_qf_add_inv_le
+#print axioms TimeScale.Inequalities.qf_inv_add_le
+#print axioms TimeScale.Inequalities.continuous_lamMax
+#print axioms TimeScale.Inequalities.HamHyp.isRdContinuous_lamMax_G
+#print axioms TimeScale.Inequalities.HamHyp.hamFunctional_eq_zero
+#print axioms TimeScale.Inequalities.HamHyp.deltaIntegral_qf_G_le
+#print axioms TimeScale.Inequalities.HamHyp.ham_lyapunov
+#print axioms TimeScale.Inequalities.HamHyp.ham_lyapunov_rightFocal
 -- UpperLower
 #print axioms TimeScale.Inequalities.IsC2rd
 #print axioms TimeScale.Inequalities.IsBVPSolution
@@ -1652,6 +1710,15 @@ Every line must report only [propext, Classical.choice, Quot.sound].
 #print axioms TimeScale.MeasureChain.norm_sub_le_of_ordConnected
 #print axioms TimeScale.MeasureChain.uniformCauchySeqOn_of_hasChainDerivAt
 #print axioms TimeScale.MeasureChain.hasChainDerivAt_of_tendstoUniformlyOn
+#print axioms TimeScale.MeasureChain.HasPreChainDeriv.sub
+#print axioms TimeScale.MeasureChain.norm_sub_le_of_countable
+#print axioms TimeScale.MeasureChain.HasPreChainDeriv.norm_sub_le
+#print axioms TimeScale.MeasureChain.HasPreChainDeriv.norm_sub_le_mul
+#print axioms TimeScale.MeasureChain.HasPreChainDeriv.norm_sub_le_abs
+#print axioms TimeScale.MeasureChain.HasPreChainDeriv.eq_of_zero
+#print axioms TimeScale.MeasureChain.uniformCauchySeqOn_of_hasPreChainDeriv
+#print axioms TimeScale.MeasureChain.cauchySeq_of_hasPreChainDeriv
+#print axioms TimeScale.MeasureChain.hasPreChainDeriv_of_tendstoUniformlyOn
 #print axioms TimeScale.Nonlinear.IsSolution.glue
 #print axioms TimeScale.Nonlinear.IsSolution.restrict
 #print axioms TimeScale.Nonlinear.IsSolutionOn.union

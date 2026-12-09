@@ -132,6 +132,32 @@ may fail another standing hypothesis.
     positivity `g > 0` in Theorem 1.119 (for `g' < 0`) is deduced automatically from `g → 0`
     and `g' < 0` rather than assumed separately.
 
+13. **Pre-differentiability (Definition 1.62 through Theorem 1.74).**
+    `TimeScales/PreDifferentiable.lean`. `TimeScale.HasPreDeltaDeriv T f f' D` is Definition 1.62
+    with the derivative named: `f'` is the derivative on `D`, and its values off `D` are
+    irrelevant. The mean value theorem (Theorem 1.67) is `TimeScale.norm_sub_le_of_countable`, in a
+    local form that only asks for the hypotheses on `[r, s]`, and `TimeScale.HasPreDeltaDeriv.norm_sub_le`
+    as printed. The proof follows the book's induction, but the weight `∑_{t_n < t} 2^{-n}` is
+    replaced by any bounded nondecreasing `φ` that jumps after each exceptional point
+    (`TimeScale.exists_weight_of_countable`). Corollary 1.68 (i) is stated with a bound `M` on
+    `D ∩ [r, s)` instead of a supremum over `U^κ ∩ D`, which is equivalent. In (iii) the two
+    functions may have different regions of differentiation. Theorem 1.70 is not proved by the
+    construction of Theorem 8.13: the pre-antiderivative is the Lebesgue `Δ`-integral
+    (`TimeScale.hasPreDeltaDeriv_deltaIntegral`). This needs two facts the book does not state:
+    a regulated function is continuous within `T` off a countable set
+    (`TimeScale.IsRegulated.countable_not_continuousWithinAt`) and is `μ_Δ`-integrable on every
+    `[a, b)` (`TimeScale.IsRegulated.integrableOn_Ico`, for values in a second-countable Banach
+    space). The region of differentiation is `TimeScale.regulatedDiffSet`, the right-scattered
+    points of `T^κ` and the points of continuity of `f`. Definition 1.71 is
+    `TimeScale.IsPreAntiderivative`; the Cauchy integral `F(s) - F(r)` equals
+    `TimeScale.deltaIntegral f r s` for every pre-antiderivative
+    (`TimeScale.IsPreAntiderivative.sub_eq_deltaIntegral`). The proof of Theorem 1.74 in the book
+    (a pre-antiderivative of an rd-continuous function is an antiderivative) is
+    `TimeScale.IsPreAntiderivative.hasDeltaDerivAt`; Theorem 1.74 itself was already proved
+    directly (`TimeScale.hasDeltaDerivAt_deltaIntegral`), which now goes through the more general
+    `TimeScale.hasDeltaDerivAt_deltaIntegral_of_integrableOn`. Not formalized: Example 1.63 and
+    Exercise 1.64 (routine examples).
+
 ## Other formalization choices
 
 - **Theorem 3.45** is stated in `TimeScales/SecondOrder/NonconstantCoeff.lean` (not with §3.4) because it is
@@ -1273,18 +1299,47 @@ Gronwall's inequality (Theorem 6.4) and Corollary 6.7 were already formalized as
     (`TimeScale.Inequalities.sq_sub_le_mul_deltaIntegral_of_piecewise`) by splitting along the
     partition and using the finite Cauchy–Schwarz inequality.
 
-    **Not formalized in §6.5:** the linear Hamiltonian system results (Lemmas 6.42, 6.43,
-    Remark 6.44, Theorems 6.45, 6.47, 6.48, Remark 6.46).
+19. **Linear Hamiltonian systems (6.12)** (`TimeScales/Inequalities/Hamiltonian.lean`). The
+    standing hypotheses are `TimeScale.Inequalities.HamHyp` (`B`, `G` positive semidefinite on
+    `T`, `I - μA` invertible on `T^κ`). Matrix integrals are entrywise
+    (`TimeScale.Inequalities.mInt`), and `F` carries the base point of `W` as a separate argument:
+    `hamF T A B p r s = ∫_r^s W*(t, p) B W(t, p) Δt`, so the book's `F(s, r)` is
+    `hamF T A B r r s`. Squared norms `‖v‖²` are written `Re (v* v)`.
+
+20. **Lemma 6.43** (`TimeScale.Inequalities.HamHyp.qf_inv_le_hamFunctional_B`) is proved directly,
+    not by constructing the solution `(x, u)` of the book's proof: with `w = W* y`,
+    `w^Δ = W* B v`, so `2 Re η*(w(s) - w(r)) ≤ η* F η + ∫ v* B v` for every `η`
+    (`TimeScale.Inequalities.HamHyp.two_re_le_qf_hamF_add`), and `η = F⁻¹ (w(s) - w(r))` gives the
+    claim. The general form `TimeScale.Inequalities.HamHyp.qf_inv_le_deltaIntegral_of_base` allows
+    any base point of `W` and is what Theorems 6.45 and 6.48 use (base point `c`), so the book's
+    change of base appears only in the invertibility hypothesis
+    (`TimeScale.Inequalities.HamHyp.isUnit_hamF_iff`). Remark 6.44 is
+    `TimeScale.Inequalities.HamHyp.isUnit_hamF_of_posDef` (positive definiteness of `B` is needed
+    only on `[r, s)`).
+
+21. **Theorems 6.45 and 6.48** (`TimeScale.Inequalities.HamHyp.ham_lyapunov`,
+    `TimeScale.Inequalities.HamHyp.ham_lyapunov_rightFocal`). "Nontrivial" is taken on `[a, b]`.
+    The maximum point `c` (over `[a, b)` in Theorem 6.45, `[a, b]` in Theorem 6.48) is a
+    hypothesis. The inequality `M⁻¹ + N⁻¹ ≥ 4 (M + N)⁻¹`, cited from the literature in the book, is
+    proved for the quadratic forms at one vector (`TimeScale.Inequalities.four_qf_add_inv_le`), as
+    is the step `(M + N)⁻¹ ≤ M⁻¹` of Theorem 6.48 (`TimeScale.Inequalities.qf_inv_add_le`). For
+    `∫ ν` to be meaningful we prove that `λ_max` is continuous
+    (`TimeScale.Inequalities.continuous_lamMax`), so `ν = λ_max ∘ G` is rd-continuous. Remark 6.46
+    is `TimeScale.Inequalities.hamF_of_A_eq_zero` and `..._of_B_eq_one`.
+
+    **Not formalized in §6.5:** Theorem 6.47 (disconjugacy of (6.12)). Its proof, like that of
+    Theorem 6.40, goes through positive definiteness of the quadratic functional, and for systems
+    this needs Reid's roundabout theorem (Theorem 7.43), which is not formalized.
 
 ### §6.6
 
-19. **Existence results.** Theorems 6.50, 6.54, the existence half of 6.57, Corollary 6.52,
+22. **Existence results.** Theorems 6.50, 6.54, the existence half of 6.57, Corollary 6.52,
     Example 6.56 and Theorem 6.59 rest on the Schauder–Tychonov fixed point theorem
     (Theorem 6.49), which is not in Mathlib. Theorem 6.61 assumes continuous dependence of
     initial value problems and uses the Cauchy function of Chapter 4. These, and Exercises 6.51,
     6.55 and 6.60, are not formalized.
 
-20. **Uniqueness** (`TimeScale.Inequalities.bvp_unique`). The book proves uniqueness in
+23. **Uniqueness** (`TimeScale.Inequalities.bvp_unique`). The book proves uniqueness in
     Theorem 6.57 for `f(t, ·)` strictly increasing by a four-case maximum principle. We prove it
     for `f(t, ·)` nondecreasing by an energy argument (`(z z^Δ)^Δ ≥ (z^Δ)²` for the difference
     `z` of two solutions, then Lemma 6.37). Continuity of `f` is not needed. Consequently
@@ -1292,7 +1347,7 @@ Gronwall's inequality (Theorem 6.4) and Corollary 6.7 were already formalized as
     `c + d > 0`. Solutions are `C²_rd` on `T` (`TimeScale.Inequalities.IsC2rd`) and satisfy the
     equation on `[a, b] ∩ T` (`TimeScale.Inequalities.IsBVPSolution`).
 
-21. **Blueprint.** The former `ch06_roadmap.tex` listed Chapter 8 nabla calculus under
+24. **Blueprint.** The former `ch06_roadmap.tex` listed Chapter 8 nabla calculus under
     "Ch. 6–8"; it is now `ch07_roadmap.tex` ("Ch. 7–8"), and Chapter 6 has its own blueprint
     chapter `ch06_inequalities.tex`.
 
@@ -1472,8 +1527,9 @@ Lean sources: `TimeScales/Extensions/`.
     Theorem 8.12 is `uniformCauchySeqOn_of_hasChainDerivAt` (part (i), as uniform Cauchy
     convergence on `[c, d]`) and `hasChainDerivAt_of_tendstoUniformlyOn` (part (ii), on an
     order-connected set `U` at points `t` with `U ∈ 𝓝 t` and `σ(t) ∈ U`), again for differentiable
-    rather than pre-differentiable functions. Not formalized: Exercise 8.10 and Theorem 8.13
-    (antiderivatives of regulated functions, which needs pre-differentiability).
+    rather than pre-differentiable functions. The pre-differentiable versions are in
+    `TimeScales/Extensions/PreDifferentiableChain.lean` (note 119). Theorem 8.13 is formalized on
+    a time scale (note 118).
 
 111. **Theorem 8.16** (`TimeScale.Nonlinear.exists_unique_solution`). Lean states it for a time
     scale `S` with `|t - t₀| ≤ α` on `S`. In applications `S` is `T ∩ [c, d]`
@@ -1543,6 +1599,28 @@ Lean sources: `TimeScales/Extensions/`.
     and `σ` and `μ` follow (`sigma_embed`, `mu_embed`). Lean asks `a_k → ∞`, so that the image is
     closed. If `a_k` converges, the image misses its supremum and the lexicographic chain is
     still conditionally complete, but it is no longer a time scale.
+
+118. **Theorem 8.13 on a time scale.** `TimeScale.existsUnique_preAntiderivative` (with
+    `TimeScale.exists_preAntiderivative_eq` and `TimeScale.IsPreAntiderivative.eqOn`). The book
+    states the theorem on a measure chain and proves it by a transfinite construction of
+    approximate pre-antiderivatives. The repository has no integral on a general measure chain,
+    so Lean states it on a time scale, for regulated `f : ℝ → X` with `X` a second-countable
+    Banach space. Existence is `F(t) = x₀ + ∫_{t₀}^t f(τ) Δτ` (Theorem 1.70, note 13 of the
+    Chapter 1 notes). Uniqueness holds on `T` for any two pre-antiderivatives, even with different
+    regions of differentiation (Corollary 1.68 (iii)).
+
+119. **Exercise 8.10, Corollary 8.11 and Theorem 8.12 for pre-differentiable functions.**
+    `TimeScale.MeasureChain.HasPreChainDeriv` is Definition 1.62 on a measure chain (with `f`
+    continuous on all of `𝕋`). Theorem 1.67 on a measure chain is
+    `TimeScale.MeasureChain.norm_sub_le_of_countable` (local, hypotheses on `[r, s]`) and
+    `HasPreChainDeriv.norm_sub_le`. Corollary 8.11 is `HasPreChainDeriv.norm_sub_le_mul` and
+    `HasPreChainDeriv.norm_sub_le_abs`, with a bound `M` in place of the supremum. In Theorem 8.12
+    the book asks, for each `t ∈ 𝕋^κ`, a compact interval neighborhood `U(t)` on which `F_n^Δ`
+    converges uniformly on `U(t) ∩ D`. Lean asks for this on `[c, d] ∩ D` for every compact
+    interval `[c, d]`. Part (i) is `uniformCauchySeqOn_of_hasPreChainDeriv`. Part (ii) is
+    `cauchySeq_of_hasPreChainDeriv`, which is part (i) on `[min t₀ t, max t₀ t]` (no induction is
+    needed under the Lean hypothesis). Part (iii) is `hasPreChainDeriv_of_tendstoUniformlyOn`. The
+    earlier everywhere-differentiable versions (note 110) are kept.
 
 ## Nabla dynamic equations — Formalization notes
 

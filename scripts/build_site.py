@@ -73,6 +73,12 @@ BP_MODULES = [
         "ch01_calculus",
     ),
     (
+        "TimeScales/PreDifferentiable.lean",
+        "§1.4 (Def. 1.62, Thms. 1.67, 1.70, Cor. 1.68, Def. 1.71), Thm. 8.13",
+        "Pre-differentiable functions, mean value theorem with a countable exceptional set, discontinuities and integrability of regulated functions, pre-antiderivatives, Cauchy integral, unique pre-antiderivative with an initial value",
+        "ch01_calculus",
+    ),
+    (
         "TimeScales/ChainRule.lean",
         "§1.5 (Thms. 1.87, 1.90, 1.93, 1.97–1.98; Ex. 1.92)",
         "Mean-value and Pötzsche chain rules, jump commutation, change of time scale, inverse derivative, and Δ-integral substitution",
@@ -147,7 +153,7 @@ BP_MODULES = [
     (
         "TimeScales/Inequalities/Opial.lean",
         "§6.1–6.6",
-        "Comparison, Hölder, Jensen, Opial, Wirtinger and Lyapunov inequalities; upper and lower solutions",
+        "Comparison, Hölder, Jensen, Opial, Wirtinger and Lyapunov inequalities (scalar and for linear Hamiltonian systems); upper and lower solutions",
         "ch06_inequalities",
     ),
     (
@@ -159,7 +165,7 @@ BP_MODULES = [
     (
         "TimeScales/Extensions/Nabla.lean",
         "§8.1–8.4",
-        "Measure chains, nonlinear existence and uniqueness, maximal solutions, alpha derivatives, nabla derivative and integral via the dual time scale, mixed Leibniz rules, Cauchy functions and variation of constants",
+        "Measure chains, pre-differentiability and the mean value theorem on measure chains, nonlinear existence and uniqueness, maximal solutions, alpha derivatives, nabla derivative and integral via the dual time scale, mixed Leibniz rules, Cauchy functions and variation of constants",
         "ch08_extensions",
     ),
     (

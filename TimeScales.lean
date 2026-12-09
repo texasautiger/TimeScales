@@ -11,6 +11,7 @@ public import TimeScales.DeltaDeriv
 public import TimeScales.Examples
 public import TimeScales.RdContinuous
 public import TimeScales.DeltaIntegral
+public import TimeScales.PreDifferentiable
 public import TimeScales.Limits
 public import TimeScales.ChainRule
 public import TimeScales.Regressive
@@ -101,6 +102,7 @@ public import TimeScales.Inequalities.Opial
 public import TimeScales.Inequalities.Wirtinger
 public import TimeScales.Inequalities.Examples
 public import TimeScales.Inequalities.Lyapunov
+public import TimeScales.Inequalities.Hamiltonian
 public import TimeScales.Inequalities.UpperLower
 public import TimeScales.Inequalities.Disconjugacy
 public import TimeScales.Inequalities.Nonoscillation
@@ -121,6 +123,7 @@ public import TimeScales.Extensions.NablaCauchy
 public import TimeScales.Extensions.Nonlinear
 public import TimeScales.Extensions.MaximalSolution
 public import TimeScales.Extensions.MeasureChain
+public import TimeScales.Extensions.PreDifferentiableChain
 public import TimeScales.Extensions.Pospisil
 public import TimeScales.Nabla.Basic
 public import TimeScales.Nabla.Regressive
