@@ -907,9 +907,7 @@ Throughout, `sup T = ∞` is the hypothesis `hT : ∀ t, ∃ s ∈ T, t < s`, as
     these integrals is finite, so `tendsto_holder_Ici` assumes a uniform bound `C`.
 
 62. **Examples 5.85 and 5.86** are formalized in a form that covers every time scale (note 76).
-    **Example 5.87** (a worked q-difference computation whose asymptotic claims rely on
-    Theorem 5.76 applied to explicit scalar equations) is not formalized; its formulas are also
-    badly garbled in our copy of the text.
+    **Example 5.87** is note 86.
 
 ## §5.5 Higher order linear dynamic equations
 
@@ -938,10 +936,9 @@ Throughout, `sup T = ∞` is the hypothesis `hT : ∀ t, ∃ s ∈ T, t < s`, as
     Corollary 5.110 (`TimeScale.Systems.abel`) gives `W^Δ = -(∑_{i=1}^n (-μ)^{i-1} p_i) W`; the exponent is
     regressive because `1 + μ` times it is (5.87).
 
-68. **Not formalized in §5.5:** Exercise 5.106 (the matrices are unreadable in our copy of the
-    text) and the converse direction of Lemma 5.124 (note 75). Exercises 5.93 (iv) and 5.113 are
-    formalized under our reading of their garbled equations (note 78). Everything else in §5.5 is
-    formalized; see notes 72–80.
+68. **§5.5 is fully formalized.** Exercise 5.106 is note 87 and Lemma 5.124 is note 84.
+    Exercises 5.93 (iv) and 5.113 are formalized under our reading of their garbled equations
+    (note 78); see also notes 72–80.
 
 69. **Theorem 5.95** (`TimeScale.Systems.IsHRegressive.deriv`) is stated for the monic equation (5.85). The
     coefficients of `(L y)^Δ` are `â_k = a_k^Δ + a_{k-1}^σ` (`TimeScale.Systems.derivCoeff`), and the
@@ -1102,6 +1099,23 @@ Throughout, `sup T = ∞` is the hypothesis `hT : ∀ t, ∃ s ∈ T, t < s`, as
     sorted `Matrix.IsHermitian.eigenvalues₀`. It agrees with `λ_max` and `λ_min` at the ends
     (`TimeScale.Systems.lamK_zero`, `TimeScale.Systems.lamK_last`). The proofs replace Courant–Fischer with one dimension
     count: fewer than `n` linear conditions on `v ∈ 𝕂ⁿ` have a nonzero solution.
+
+86. **Example 5.87** (`TimeScales/Systems/Asymptotic/QDifference.lean`), read from page images of the book.
+    All the computations of the example are checked: `x = q/t`, the second order equation,
+    (5.81), `P⁻¹ Ã P = A*`, `A = Λ + V`, `h^Δ` for `h = 1/t²`, the scalar equations of
+    `w^Δ = Λ w`, `w₁`, and `w̃` with (5.83).
+    For (5.84) we do not go through Theorems 5.81 and 5.76 (which need the growth condition on
+    `V^Δ(I + μΛ̂)` and `o(1)` bookkeeping for `W`). Instead we use the recursion
+    `y(qt) = (1 + y(t))/t`: every solution is bounded, then tends to `0`, so
+    `(t/q) y(t) = 1 + y(t/q) → 1` (`TimeScale.Systems.ex87_asymptotic`). This proves more than the book:
+    *every* solution of (5.80) satisfies (5.84), not only some solution. The asymptotics of `w₂`
+    are an intermediate step of the book's route and are not stated separately.
+
+87. **Exercise 5.106** (`TimeScales/Systems/Higher/DetExamples.lean`), read from page images of the book. The
+    matrices are `(y₁, y₂; y₁^{ΔΔ}, y₂^{ΔΔ})`, `V(y₁, y₂)`, `(1, t, t²; t, 1, t; t², t, 1)` and
+    `V(y₁, y₂, y₃)`. The first two are done both by Theorem 5.105 (Corollary 5.107) and by the
+    product rule. The third has determinant `(1 - t²)²` and `Δ`-derivative
+    `(t + σ(t))(t² + σ(t)² - 2)` on any time scale. The fourth is Corollary 5.107 with `m = 3`.
 
 ## Chapter 6 — Formalization notes
 
