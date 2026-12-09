@@ -1103,6 +1103,139 @@ Throughout, `sup T = ∞` is the hypothesis `hT : ∀ t, ∃ s ∈ T, t < s`, as
     (`TimeScale.Systems.lamK_zero`, `TimeScale.Systems.lamK_last`). The proofs replace Courant–Fischer with one dimension
     count: fewer than `n` linear conditions on `v ∈ 𝕂ⁿ` have a nonzero solution.
 
+## Chapter 6 — Formalization notes
+
+Places where the Lean statements of Chapter 6 (*Dynamic Inequalities*,
+`TimeScales/Inequalities/`) deliberately differ from, or had to be reconstructed for, the text of
+Bohner & Peterson. Each entry names the Lean declaration that carries the decision.
+Gronwall's inequality (Theorem 6.4) and Corollary 6.7 were already formalized as
+`TimeScale.gronwall` and `TimeScale.gronwall_const` and are reused.
+
+### Setting
+
+1. **Real-valued functions, `C¹_rd` on `T`.** All functions are `ℝ → ℝ`. Where the book says
+   "`x` differentiable on `[a, b]`" but integrates `|x^Δ|` or `(x^Δ)²` (Opial, Wirtinger,
+   Lyapunov), we assume `x ∈ C¹_rd` on `T`: `x^Δ = x'` on `T^κ` with `x'` rd-continuous on `T`.
+   This matches the conventions of Chapters 1–2 (global rd-continuity); the inequalities only
+   involve values on `[a, b]`.
+
+2. **General left endpoint.** §6.4 assumes `0 ∈ T` and works on `[0, h]`. The Lean statements
+   are for any `a ≤ b` in `T` (the book's case is `a = 0`, `b = h`).
+
+### §6.1
+
+3. **Conclusions for `t ≥ t₀`** (`TimeScale.Inequalities.comparison`). Theorem 6.1 states its
+   conclusion "for all `t ∈ T`"; the proof and the result hold for `t ≥ t₀`. The hypothesis
+   `y^Δ ≤ p y + f` is only needed on `T^κ ∩ [t₀, ∞)`. This is what makes the proof of
+   Theorem 6.2 work for `α < 0` (`α y ≥ 0` fails for `t < s`).
+
+4. **Theorem 6.9** (`TimeScale.Inequalities.comparison_nonlinear`). The text has the hypotheses
+   on `T^κ \ {t₀}`, but step II of the proof uses them at right-scattered `t ≥ t₀`, including
+   `t₀`; we assume them on `T^κ ∩ [t₀, ∞)`, and monotonicity of `g(t, ·)` only there. The
+   left-dense step uses the monotonicity lemma `TimeScale.SelfAdjoint.le_of_hasDeltaDerivAt_nonpos`,
+   which needs no rd-continuity of the derivatives.
+
+5. **Example 6.3 on `ℤ`** (`TimeScale.Inequalities.bernoulli_integers`) is derived from
+   Theorem 6.2 and `e_α(n, 0) = (1 + α)^n` (Example 2.35). **Example 6.5** (`T = hℕ₀`) is not
+   formalized separately.
+
+### §6.2–6.3
+
+6. **Hölder's inequality** (`TimeScale.Inequalities.holder`) is stated for conjugate exponents
+   `p.HolderConjugate q` (equivalently `p > 1`, `q = p/(p - 1)`) and proved from Mathlib's
+   Hölder inequality for the finite measure `μ_Δ` restricted to `[a, b)`, rather than by the
+   book's normalization argument. The book's case split "without loss of generality the
+   integrals are nonzero" is then unnecessary.
+
+7. **Jensen's inequality** (`TimeScale.Inequalities.jensen`). The book takes `F : (c, d) → ℝ`
+   continuous and convex and concludes that `F ∘ g` is rd-continuous. This can fail: if `g` has a
+   left-sided limit equal to `c` at a left-dense point, `F ∘ g` may have no left-sided limit, and
+   `∫ F(g)` need not exist. We assume `F ∘ g ∈ C_rd` instead of continuity of `F`. The interval
+   may be any open interval (an open convex `I ⊆ ℝ`), so that Example 6.19 (`(0, ∞)`) is covered;
+   `g(t) ∈ I` is only required on `[a, b)`. That the mean lies in `I`
+   (`TimeScale.Inequalities.mean_mem`) is proved, not assumed.
+
+8. **Example 6.19** is stated on an arbitrary time scale (`TimeScale.Inequalities.jensen_log`);
+   **Example 6.20** is `TimeScale.Inequalities.amgm_integers`. Example 6.21 and Exercise 6.22
+   (`T = 2^ℕ₀`, `q^ℕ₀`) are not formalized.
+
+### §6.4
+
+9. **The constant `α` of (6.6)** (`TimeScale.Inequalities.opialConst`). Display (6.6) is lost in
+   the text extract. From the last lines of the proof of Theorem 6.27,
+   `α = min {max {u - a, b - u} : u ∈ [a, b] ∩ T}`, which we write as
+   `(b - a)/2 + dist((a + b)/2, T)` using the function `dist(x, T)` the book introduces just
+   before the theorem; `TimeScale.Inequalities.exists_opialConst` shows that the minimum is
+   attained and equals this value. Please compare with the printed page.
+
+10. **Theorem 6.29** (`TimeScale.Inequalities.opial_weighted`). "`p, q` positive and continuous
+    on `[0, h]`, `∫ Δt/p < ∞`" is taken as: `p, q` rd-continuous on `T`, positive on `[a, b]`, and
+    `1/p` rd-continuous (which makes `∫ 1/p` exist); `q` nonincreasing on `[a, b] ∩ T`.
+
+11. **Theorems 6.30 and 6.31** (higher-order derivatives, `n ≥ 2`) are not formalized.
+    **Theorem 6.32** (`n = 1`, `TimeScale.Inequalities.opial_pow`) is proved directly, with
+    `l ≥ 1`; the display of 6.32 is lost in the text extract and was rebuilt from Theorem 6.30
+    with `n = 1`: `∫ |(∑_{k=0}^{l} x^k (x^σ)^{l-k}) x^Δ| ≤ h^l ∫ |x^Δ|^{l+1}`. Theorem 6.23 is
+    the case `l = 1`. Exercise 1.23, the power rule `(y^{l+1})^Δ = (∑ y^k (y^σ)^{l-k}) y^Δ`,
+    is `TimeScale.Inequalities.hasDeltaDerivAt_pow_succ`.
+
+12. **Theorem 6.33 (Wirtinger)** (`TimeScale.Inequalities.wirtinger`). The display of `ψ` was
+    rebuilt from the proof: `ψ = (√K₁ + √(K₁ + K₂))²` with `K₁ = sup M/M^σ`,
+    `K₂ = sup μ|M^Δ|/M^σ`. We take `K₁, K₂` to be any upper bounds on `[a, b)`. The book's
+    "`M` positive and strictly monotone" does not give `M^Δ ≠ 0` (e.g. `t³` at `0` on `ℝ`), yet
+    the proof divides by `|M^Δ|` after assuming "without loss of generality" that `M^Δ` has one
+    sign. We assume what the proof uses: `M > 0` on `[a, b]`, `M^Δ` nonzero of one sign on
+    `[a, b)`, and `1/M^Δ ∈ C_rd`. The Cauchy–Schwarz step is replaced by a pointwise weighted
+    AM-GM bound with the optimal weight, which gives the same `ψ`.
+
+13. **Example 6.26, Example 6.34 and Theorem 6.35** are not formalized. (From the proof of
+    Example 6.34, the function there is `M(t) = 1/t`, so that `M/M^σ = σ/t`,
+    `μ|M^Δ|/M^σ = μ/t` and `M M^σ/|M^Δ| = 1`.) Exercise 6.25 is not formalized.
+
+### §6.5
+
+14. **Solutions of (6.8)** (`TimeScale.Inequalities.IsSLSolution`): `x^Δ = x'` and
+    `x'^Δ = -q x^σ` on `T^κ`. "Nontrivial" in Theorem 6.38 is taken on `[a, b]`
+    (`x(t) ≠ 0` for some `t ∈ [a, b] ∩ T`), which is what the proof uses.
+
+15. **The point `d` in Theorem 6.38** (`TimeScale.Inequalities.lyapunov`). The display defining `d`
+    is lost; following Example 6.39, `d ∈ T` minimizes `|(a + b)/2 - d|`
+    (`TimeScale.Inequalities.exists_lyapunov_point`), and the proof only uses that `f(d)` is the
+    maximum of `f(t) = (t - a)(b - t)` on `[a, b] ∩ T`
+    (`TimeScale.Inequalities.lyapunov_point_max`).
+
+16. **Lemma 6.37** (`TimeScale.Inequalities.sq_sub_div_le_deltaIntegral`) is proved from the
+    fundamental theorem of calculus and Cauchy–Schwarz rather than from Lemma 6.36.
+    Lemma 6.36 itself is `TimeScale.Inequalities.lyapunovFunctional_sub`.
+
+17. **Example 6.39** is covered on `ℝ` by Remark 6.41 (`TimeScale.Inequalities.lyapunov_four_div`);
+    the `ℤ` case analysis is not formalized separately.
+
+18. **Not formalized in §6.5:** Theorem 6.40 (its proof goes through Theorem 4.57, which in
+    Chapter 4 is stated on `[a, σ²(b)]` for piecewise `C¹_rd` admissible functions; it needs
+    Lemma 6.37 for piecewise functions), and the linear Hamiltonian system results
+    (Lemmas 6.42, 6.43, Remark 6.44, Theorems 6.45, 6.47, 6.48, Remark 6.46).
+
+### §6.6
+
+19. **Existence results.** Theorems 6.50, 6.54, the existence half of 6.57, Corollary 6.52,
+    Example 6.56 and Theorem 6.59 rest on the Schauder–Tychonov fixed point theorem
+    (Theorem 6.49), which is not in Mathlib. Theorem 6.61 assumes continuous dependence of
+    initial value problems and uses the Cauchy function of Chapter 4. These, and Exercises 6.51,
+    6.55 and 6.60, are not formalized.
+
+20. **Uniqueness** (`TimeScale.Inequalities.bvp_unique`). The book proves uniqueness in
+    Theorem 6.57 for `f(t, ·)` strictly increasing by a four-case maximum principle. We prove it
+    for `f(t, ·)` nondecreasing by an energy argument (`(z z^Δ)^Δ ≥ (z^Δ)²` for the difference
+    `z` of two solutions, then Lemma 6.37). Continuity of `f` is not needed. Consequently
+    Example 6.58 (`TimeScale.Inequalities.bvp_unique_cubic`) needs only `c, d ≥ 0`, not
+    `c + d > 0`. Solutions are `C²_rd` on `T` (`TimeScale.Inequalities.IsC2rd`) and satisfy the
+    equation on `[a, b] ∩ T` (`TimeScale.Inequalities.IsBVPSolution`).
+
+21. **Blueprint.** The former `ch06_roadmap.tex` listed Chapter 8 nabla calculus under
+    "Ch. 6–8"; it is now `ch07_roadmap.tex` ("Ch. 7–8"), and Chapter 6 has its own blueprint
+    chapter `ch06_inequalities.tex`.
+
 ## Chapter 7: Linear symplectic dynamic systems
 
 Lean sources: `TimeScales/Symplectic/`. Throughout, `𝒥 = (0 I; -I 0)` is `TimeScale.Symplectic.Jmat`

@@ -145,6 +145,12 @@ BP_MODULES = [
         "ch05_linear_systems",
     ),
     (
+        "TimeScales/Inequalities/Opial.lean",
+        "§6.1–6.6",
+        "Comparison, Hölder, Jensen, Opial, Wirtinger and Lyapunov inequalities; upper and lower solutions",
+        "ch06_inequalities",
+    ),
+    (
         "TimeScales/Symplectic/Basic.lean",
         "§7.1–7.3",
         "Symplectic and Hamiltonian systems, conjoined bases, Riccati equations, Moore–Penrose inverse, focal points, transformations and trigonometric systems",
