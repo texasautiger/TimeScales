@@ -27,8 +27,8 @@ notes:
     repo_url: "https://github.com/texasautiger/lean-reid-roundabout"
     commit: "32550bb6b289af889c7844216e1d1e8b1744959d"
     pdf_path: "paper/reid-roundabout-note.pdf"
-    doi: "10.5072/zenodo.659255"
-    zenodo_id: 659255
+    doi: "10.5281/zenodo.25072307"
+    zenodo_id: 25072307
     doi_commit: "32550bb6b289af889c7844216e1d1e8b1744959d"
     code_license: "Apache-2.0"
     text_license: "CC-BY-4.0"
