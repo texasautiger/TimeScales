@@ -370,7 +370,7 @@ def build_index(
     body = f"""
 <section class="hero">
   <span class="eyebrow">Lean 4 + Mathlib · Machine-Verified Dynamic Equations</span>
-  <h1>Time Scales Calculus, Verified from First Principles</h1>
+  <h1>Dynamic Equations on Time Scales, Verified from First Principles</h1>
   <p class="lead">
     The <strong>Archive of Formalized Time Scales (AFTS)</strong> pairs a canonical, versioned Lean 4
     formalization of Bohner &amp; Peterson's <em>Dynamic Equations on Time Scales</em> (Chapters 1–8)
