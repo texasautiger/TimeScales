@@ -25,7 +25,7 @@ notes:
     year: 2026
     status: verified
     repo_url: "https://github.com/texasautiger/lean-reid-roundabout"
-    commit: "00914f6586669aff2c5123d5645f497e79994887"
+    commit: "32550bb6b289af889c7844216e1d1e8b1744959d"
     pdf_path: "paper/reid-roundabout-note.pdf"
     doi: "pending"
     code_license: "Apache-2.0"
