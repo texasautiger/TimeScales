@@ -400,7 +400,7 @@ def build_index(
   </div>
 </section>
 
-<h2>Why Formalize Time Scales Calculus in Lean 4?</h2>
+<h2>Why Formalize Time Scales in Lean 4?</h2>
 <div class="grid-2">
   <article class="card">
     <h3>Eliminating Case-Explosion &amp; Boundary Pitfalls</h3>
