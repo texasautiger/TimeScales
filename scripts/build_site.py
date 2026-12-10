@@ -91,27 +91,33 @@ BP_MODULES = [
         "ch01_calculus",
     ),
     (
+        "TimeScales/HilgerPlane.lean",
+        "§2.1",
+        "Hilger complex plane, real and alternating axes, imaginary circle, Hilger real and imaginary parts, pointwise circle operations, generalized square, inverse cylinder transformation",
+        "ch02_first_order",
+    ),
+    (
         "TimeScales/Regressive.lean",
-        "§2.1–2.2 (Thm. 2.26)",
+        "§2.2 (Thms. 2.26, 2.46)",
         "Regressive functions ℛ, circle operations ⊕ / ⊖, bundled AddCommGroup (Regressive T 𝕂), positively regressive subgroup ℛ⁺",
         "ch02_first_order",
     ),
     (
         "TimeScales/Exponential.lean",
-        "§2.2 (Thms. 2.33, 2.36, 2.48)",
-        r"Hilger cylinder transformation $\xi_h$, generalized exponential $e_p(t, t_0)$, IVP existence/uniqueness, algebraic identities, positivity on ℛ⁺",
+        "§2.2–2.3 (Thms. 2.33, 2.36, 2.48)",
+        r"Hilger cylinder transformation $\xi_h$, generalized exponential $e_p(t, t_0)$, IVP existence/uniqueness, algebraic identities, positivity on ℛ⁺, examples of exponential functions",
         "ch02_first_order",
     ),
     (
         "TimeScales/LinearEquations.lean",
-        "§2.3–2.4, §6.1 (Thms. 2.74, 2.77, 6.4)",
+        "§2.4, §6.1 (Thms. 2.74, 2.77, 6.4)",
         "Variation of constants for y^Δ = py + f and adjoint y^Δ = −py^σ + f (complex & real), Gronwall's inequality on time scales",
         "ch02_first_order",
     ),
     (
         "TimeScales/Leibniz.lean",
-        "§1.7 (Thm. 1.117)",
-        "Differentiation of parameter-dependent delta integrals",
+        "§1.7 (Thm. 1.117, Ex. 1.118)",
+        "Leibniz rule for parameter-dependent delta integrals, with the printed hypotheses and a weaker form",
         "ch01_calculus",
     ),
     (
@@ -127,49 +133,49 @@ BP_MODULES = [
         "ch03_second_order",
     ),
     (
-        "TimeScales/SecondOrder/SecondOrder.lean",
+        "TimeScales/SecondOrder/",
         "§3.1–3.9",
-        "Second-order equations, Wronskians, factoring and variation of parameters",
+        "Wronskians and Abel's theorem, uniqueness for initial value problems (Thm. 3.4; existence not formalized), hyperbolic and trigonometric functions, reduction of order, factoring, nonconstant coefficients, Euler–Cauchy equations, variation of parameters, annihilator method",
         "ch03_second_order",
     ),
     (
-        "TimeScales/Laplace/Convolution.lean",
+        "TimeScales/Laplace/",
         "§3.10",
-        "Laplace transforms and convolution",
+        "Laplace transform and convolution",
         "ch03_second_order",
     ),
     (
-        "TimeScales/SelfAdjoint/Basic.lean",
+        "TimeScales/SelfAdjoint/",
         "§4.1–4.5",
-        "Self-adjoint equations, oscillation, boundary value problems and eigenvalues",
+        "Self-adjoint form, Lagrange identity, Cauchy function, Riccati equation, Prüfer transformation, disconjugacy and oscillation, boundary value problems and Green's functions, Sturm–Liouville eigenvalue problems",
         "ch04_self_adjoint",
     ),
     (
-        "TimeScales/Systems/Matrix/Exponential.lean",
+        "TimeScales/Systems/",
         "§5.1–5.5",
-        "Linear systems, matrix exponentials, self-adjoint systems, asymptotics and higher-order equations",
+        "Regressive matrices and the matrix exponential, Liouville's formula, constant coefficients, self-adjoint matrix equations (Riccati, Picone, Jacobi, Sturm comparison, oscillation), asymptotic behavior (Levinson, Hartman–Wintner, dichotomies), higher order equations (Wronskians, Cauchy functions, generalized zeros)",
         "ch05_linear_systems",
     ),
     (
-        "TimeScales/Inequalities/Opial.lean",
+        "TimeScales/Inequalities/",
         "§6.1–6.6",
-        "Comparison, Hölder, Jensen, Opial, Wirtinger and Lyapunov inequalities (scalar and for linear Hamiltonian systems); upper and lower solutions",
+        "Gronwall, comparison, Bernoulli and Bihari inequalities; Hölder, Cauchy–Schwarz, Minkowski, Jensen, Opial and Wirtinger inequalities; Lyapunov inequalities (scalar and Thms. 6.45 and 6.48 for linear Hamiltonian systems); upper and lower solutions and uniqueness (§6.6). Not formalized: Thm. 6.47 and the Schauder-based existence results of §6.6",
         "ch06_inequalities",
     ),
     (
-        "TimeScales/Symplectic/Basic.lean",
+        "TimeScales/Symplectic/",
         "§7.1–7.3",
-        "Symplectic and Hamiltonian systems, conjoined bases, Riccati equations, Moore–Penrose inverse, focal points, transformations and trigonometric systems",
+        "Symplectic and Hamiltonian matrices and systems, Wronskian identity, conjoined bases, Riccati equations, Moore–Penrose inverse, focal points and disconjugacy, the quadratic functional, transformations, reduction of order and trigonometric systems. Reid's roundabout Thm. 7.43 (stated without proof in the book) is formalized separately in texasautiger/lean-reid-roundabout",
         "ch07_symplectic",
     ),
     (
-        "TimeScales/Extensions/Nabla.lean",
+        "TimeScales/Extensions/",
         "§8.1–8.4",
-        "Measure chains, pre-differentiability and the mean value theorem on measure chains, nonlinear existence and uniqueness, maximal solutions, alpha derivatives, nabla derivative and integral via the dual time scale, mixed Leibniz rules, Cauchy functions and variation of constants",
+        "Measure chains and their derivative (every time scale is a measure chain; Pospíšil's lexicographic chain), pre-differentiability, the mean value theorem and Thm. 8.12 on measure chains, local existence and uniqueness by Picard iteration, maximal solutions and global existence under linear growth, alpha derivatives, nabla derivative and integral via the dual time scale, mixed Leibniz rules, Cauchy functions and variation of constants",
         "ch08_extensions",
     ),
     (
-        "TimeScales/Nabla/SecondOrder.lean",
+        "TimeScales/Nabla/",
         "Advances (2003) Ch. 3, §§2–11",
         r"Nabla calculus by duality with $-\mathbb{T}$: ∇-derivative, ld-continuity, ∇-integral, ν-regressive group, nabla exponential, first and second order linear equations, Abel, hyperbolic/trigonometric functions, reduction of order, Riccati, ν-regressive matrices, nabla matrix exponential, Liouville, generalized polynomials",
         "advances_ch3_nabla",
@@ -339,7 +345,8 @@ def build_index(
 ) -> str:
     rows = []
     for mod, sec, desc, _ in BP_MODULES:
-        mod_url = f"{GITHUB_REPO_URL}/blob/main/{mod}"
+        kind = "tree" if mod.endswith("/") else "blob"
+        mod_url = f"{GITHUB_REPO_URL}/{kind}/main/{mod.rstrip('/')}"
         rows.append(
             f"""<tr>
           <th><a href="{esc(mod_url)}"><code>{esc(mod)}</code></a></th>
@@ -428,8 +435,12 @@ def build_index(
 <h2 id="bp-table-heading">Bohner &amp; Peterson Cross-Reference (Chapters 1–8)</h2>
 <p class="lead">
   Every definition and theorem below is compiled with 0 <code>sorry</code>s and audited against
-  <code>[propext, Classical.choice, Quot.sound]</code>. Open Chapter 6–8 targets appear as unproved
-  roadmap nodes in the <a href="blueprint/">interactive blueprint</a>.
+  <code>[propext, Classical.choice, Quot.sound]</code>. All eight chapters are covered. The
+  remaining gaps are the existence half of Theorem 3.4, Theorem 6.47 and the Schauder-based
+  existence results of §6.6, and Reid's roundabout Theorem 7.43, which the book states without proof
+  and which is formalized in a separate repository. Routine numerical examples and exercises are
+  omitted; <code>FORMALIZATION_NOTES.md</code> lists every gap and every deviation from the printed
+  text, and the <a href="blueprint/">interactive blueprint</a> links each result to its Lean proof.
 </p>
 <div tabindex="0" role="region" aria-labelledby="bp-table-heading" class="table-wrapper">
   <table>
