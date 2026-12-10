@@ -24,6 +24,12 @@ WAYBACK_URL = "https://web.archive.org/web/*/timescales.org"
 GITHUB_REPO_URL = f"https://github.com/{ORG}/{REPO}"
 RAW_BASE_URL = f"https://raw.githubusercontent.com/{ORG}/{REPO}/main"
 ISSUE_SUBMIT_URL = f"{GITHUB_REPO_URL}/issues/new?template=submit-paper.yml"
+NOTE_SUBMIT_URL = f"{GITHUB_REPO_URL}/issues/new?template=submit-note.yml"
+NOTE_KIND_LABELS = {
+    "gap": "Fills a gap",
+    "correction": "Correction",
+    "extension": "Extension",
+}
 
 NAV_ITEMS = [
     ("index.html", "Overview"),
@@ -339,6 +345,7 @@ def count_core_lines(root: pathlib.Path) -> tuple[int, int]:
 
 def build_index(
     papers: list[dict[str, Any]],
+    notes: list[dict[str, Any]],
     community: list[dict[str, Any]],
     num_modules: int,
     core_lines: int,
@@ -381,8 +388,8 @@ def build_index(
   <p class="lead">
     The <strong>Archive of Formalized Time Scales (AFTS)</strong> pairs a canonical, versioned Lean 4
     formalization of Bohner &amp; Peterson's <em>Dynamic Equations on Time Scales</em> (Chapters 1–8)
-    with a community overlay archive of machine-verified research papers, interactive dependency blueprints,
-    and zero-install browser sandboxes.
+    with a community overlay archive of machine-verified research papers, short verified notes with citable
+    DOIs, interactive dependency blueprints, and zero-install browser sandboxes.
   </p>
   <div class="cta-row">
     <a class="btn btn-primary" href="blueprint/">Explore Interactive Blueprint</a>
@@ -398,8 +405,8 @@ def build_index(
     <div class="stat-label">Verified lines in core <code>TimeScales</code> ({num_modules} modules, 0 <code>sorry</code>s)</div>
   </div>
   <div class="card">
-    <div class="stat-value">{len(papers)}</div>
-    <div class="stat-label">Machine-verified paper(s) archived in AFTS (<code>papers.yml</code>)</div>
+    <div class="stat-value">{len(papers) + len(notes)}</div>
+    <div class="stat-label">Machine-verified entries archived in AFTS: {len(papers)} paper(s) (<code>papers.yml</code>) and {len(notes)} note(s) (<code>notes.yml</code>)</div>
   </div>
   <div class="card">
     <div class="stat-value">{len(community)}</div>
@@ -420,12 +427,14 @@ def build_index(
     </p>
   </article>
   <article class="card">
-    <h3>Two-Tier Ecosystem Built for Researchers</h3>
+    <h3>Three-Tier Ecosystem Built for Researchers</h3>
     <p>
       <strong>Tier 1 (<code>timescales-lean/TimeScales</code>)</strong> packages Chapters 1–8 of Bohner &amp; Peterson
       as a clean Lake dependency. <strong>Tier 2</strong> lets individual research papers live in their own
       author-owned repositories importing <code>TimeScales</code>, with interactive <code>leanblueprint</code>
-      dependency graphs and automated CI verification — with zero copyright transfer and zero journal embargo.
+      dependency graphs and automated CI verification. <strong>Tier 3</strong> archives short verified notes
+      that fill a gap in, or correct, the book, each with a human-readable PDF and a citable Zenodo DOI —
+      all with zero copyright transfer and zero journal embargo.
     </p>
   </article>
 </div>
@@ -438,7 +447,7 @@ def build_index(
   <code>[propext, Classical.choice, Quot.sound]</code>. All eight chapters are covered. The
   remaining gaps are the existence half of Theorem 3.4, Theorem 6.47 and the Schauder-based
   existence results of §6.6, and Reid's roundabout Theorem 7.43, which the book states without proof
-  and which is formalized in a separate repository. Routine numerical examples and exercises are
+  and which is formalized in the Tier 3 note <a href="archive.html#AFTS-N-2026-001">AFTS-N-2026-001</a>. Routine numerical examples and exercises are
   omitted; <code>FORMALIZATION_NOTES.md</code> lists every gap and every deviation from the printed
   text, and the <a href="blueprint/">interactive blueprint</a> links each result to its Lean proof.
 </p>
@@ -487,7 +496,82 @@ def build_index(
     )
 
 
-def build_archive(papers: list[dict[str, Any]], community_data: dict[str, Any]) -> str:
+def note_bibtex(n: dict[str, Any]) -> str:
+    authors = " and ".join(
+        a if "," in a else f"{a.split()[-1]}, {' '.join(a.split()[:-1])}" for a in n.get("authors", [])
+    )
+    key = str(n["id"]).lower()
+    lines = [
+        f"@misc{{{key},",
+        f"  author       = {{{authors}}},",
+        f"  title        = {{{n['title']}}},",
+        f"  year         = {{{n.get('year', '')}}},",
+        f"  howpublished = {{Archive of Formalized Time Scales, {n['id']}}},",
+    ]
+    doi = str(n.get("doi", ""))
+    if doi and doi != "pending":
+        lines.append(f"  doi          = {{{doi}}},")
+        lines.append(f"  url          = {{https://doi.org/{doi}}},")
+    lines.append(f"  note         = {{Lean 4 formalization: {n['repo_url']}}}")
+    lines.append("}")
+    return "\n".join(lines)
+
+
+def build_note_cards(notes: list[dict[str, Any]]) -> str:
+    cards = []
+    for idx, n in enumerate(notes):
+        nid = n["id"]
+        repo_url = str(n["repo_url"]).rstrip("/")
+        commit = str(n.get("commit", ""))
+        pdf_url = f"{repo_url}/blob/{commit}/{n['pdf_path']}"
+        doi = str(n.get("doi", "pending"))
+        if doi and doi != "pending":
+            doi_badge = f'<a class="badge badge-ok" href="https://doi.org/{esc(doi)}">DOI {esc(doi)}</a>'
+            doi_btn = f'<a class="btn btn-primary btn-sm" href="https://doi.org/{esc(doi)}">Read PDF (DOI) ↗</a>'
+            pdf_btn = f'<a class="btn btn-sm" href="{esc(pdf_url)}">PDF on GitHub ↗</a>'
+        else:
+            doi_badge = '<span class="badge">DOI pending</span>'
+            doi_btn = ""
+            pdf_btn = f'<a class="btn btn-primary btn-sm" href="{esc(pdf_url)}">Read PDF ↗</a>'
+        bp_btn = (
+            f'<a class="btn btn-sm" href="{esc(n["blueprint_url"])}">Blueprint ↗</a>'
+            if n.get("blueprint_url")
+            else ""
+        )
+        cards.append(
+            f"""
+<article class="card" id="{esc(nid)}" style="margin-block-end: 1.5rem;">
+  <div class="badge-row">
+    <span class="badge badge-brand">{esc(nid)}</span>
+    <span class="badge badge-ok">{esc(n.get('status', 'verified')).upper()}</span>
+    <span class="badge">{esc(NOTE_KIND_LABELS.get(str(n.get('kind')), str(n.get('kind', ''))))}: B&amp;P {esc(n.get('bp_reference', ''))}</span>
+    {doi_badge}
+    <span class="badge">Lean {esc(n.get('lean_version', 'v4.36.0'))}</span>
+    <span class="badge">Code: {esc(n.get('code_license', 'Apache-2.0'))}</span>
+    <span class="badge">Text: {esc(n.get('text_license', 'CC-BY-4.0'))}</span>
+  </div>
+  <h3 style="margin-block: 0.25rem 0.35rem;">{esc(n['title'])}</h3>
+  <p style="margin-block: 0 0.75rem; color: var(--muted);"><strong>{esc(', '.join(n.get('authors', [])))}</strong> · {esc(n.get('year', ''))}</p>
+  <p>{esc(n.get('abstract', ''))}</p>
+  <div class="callout callout-ok" style="margin-block: 0.9rem;">
+    <strong>Formalization Notes:</strong> {esc(n.get('notes', ''))}
+  </div>
+  <p style="font-size: 0.9rem; color: var(--muted);">Pinned commit: <code>{esc(commit[:10])}</code></p>
+  <div class="cta-row" style="margin-block-end: 0.9rem;">
+    {doi_btn}
+    {pdf_btn}
+    <a class="btn btn-sm" href="{esc(repo_url)}/tree/{esc(commit)}">Lean Repository ↗</a>
+    {bp_btn}
+  </div>
+  {render_copyable_code(f"note-bib-{idx}", note_bibtex(n), f"BibTeX for {nid}")}
+</article>"""
+        )
+    return "".join(cards)
+
+
+def build_archive(
+    papers: list[dict[str, Any]], notes: list[dict[str, Any]], community_data: dict[str, Any]
+) -> str:
     paper_cards = []
     for idx, p in enumerate(papers):
         pid = p["id"]
@@ -568,18 +652,27 @@ def build_archive(papers: list[dict[str, Any]], community_data: dict[str, Any]) 
   <span class="eyebrow">Machine-Refereed Overlay Archive</span>
   <h1>Archive of Formalized Time Scales</h1>
   <p class="lead">
-    Every archived paper below imports the canonical <code>timescales-lean/TimeScales</code> library
-    and passed our automated CI gate (<code>lake build</code>, 0 <code>sorry</code>s, standard axioms
-    only, live blueprint). Authors retain 100% copyright and face zero publication embargo.
+    Every archived paper and note below imports the canonical <code>timescales-lean/TimeScales</code>
+    library and passed our automated CI gate (<code>lake build</code>, 0 <code>sorry</code>s, standard
+    axioms only). Authors retain 100% copyright and face zero publication embargo.
   </p>
   <div class="cta-row">
     <a class="btn btn-primary" href="{esc(ISSUE_SUBMIT_URL)}">Submit a Formalized Paper</a>
+    <a class="btn" href="{esc(NOTE_SUBMIT_URL)}">Submit a Verified Note</a>
     <a class="btn" href="policies.html">Verification Scope &amp; Policies</a>
   </div>
 </section>
 
-<h2>Archived Formalizations ({len(papers)})</h2>
+<h2>Tier 2: Archived Paper Formalizations ({len(papers)})</h2>
 {"".join(paper_cards)}
+
+<h2 id="notes">Tier 3: Verified Notes ({len(notes)})</h2>
+<p class="lead">
+  Short, Lean-verified notes that fill a gap in Bohner &amp; Peterson, correct existing material, or
+  record a small new result. Each note lives in its own repository with a human-readable PDF, which
+  AFTS deposits on Zenodo with a citable DOI once the note passes verification.
+</p>
+{build_note_cards(notes) if notes else '<div class="card card-muted"><p>No notes yet.</p></div>'}
 
 <h2>Active Community Projects (Opt-In Feed)</h2>
 <p class="lead">
@@ -735,13 +828,15 @@ rev = "main"
     body = f"""
 <section class="hero">
   <span class="eyebrow">Join the Community</span>
-  <h1>Contribute &amp; Archive Your Paper</h1>
+  <h1>Contribute &amp; Archive Your Work</h1>
   <p class="lead">
-    Whether you want to formalize an open theorem from Bohner &amp; Peterson Chapters 5–8 or archive a
-    newly formalized research paper with an interactive dependency graph, getting started takes minutes.
+    Whether you want to extend the core library, archive a newly formalized research paper with an
+    interactive dependency graph, or publish a short verified note with a citable DOI, getting started
+    takes minutes.
   </p>
   <div class="cta-row">
     <a class="btn btn-primary" href="{esc(ISSUE_SUBMIT_URL)}">Submit a Paper via Issue Form</a>
+    <a class="btn" href="{esc(NOTE_SUBMIT_URL)}">Submit a Verified Note</a>
     <a class="btn" href="{esc(GITHUB_REPO_URL)}/tree/main/template">Browse Starter Template ↗</a>
     <a class="btn" href="blueprint/">Inspect Open Roadmap Nodes</a>
   </div>
@@ -769,16 +864,32 @@ rev = "main"
   </ol>
 </div>
 
+<h2>Tier 3: Publishing a Verified Note with a DOI</h2>
+<div class="card">
+  <p>
+    A Tier 3 note is a short contribution that does not warrant a standalone research paper: it proves
+    a result Bohner &amp; Peterson state without proof, corrects a statement or hypothesis in Chapters 1–8,
+    or records a small extension. Notes are verified like papers but are never merged into the core
+    library.
+  </p>
+  <ol>
+    <li>Create a public GitHub repository that depends on <code>TimeScales</code> (the same <code>lakefile.toml</code> snippet as above) and holds your Lean files, a <code>scripts/audit_axioms.lean</code>, and the note as a PDF with its LaTeX source (for example <code>paper/note.pdf</code>). <a href="{esc(GITHUB_REPO_URL)}/tree/main/template-note"><code>template-note/</code></a> has a starter layout.</li>
+    <li>Open a <a href="{esc(NOTE_SUBMIT_URL)}">Note Submission Issue</a>, or a PR adding an entry with <code>doi: pending</code> to <code>notes.yml</code>, with the full commit SHA whose PDF should be deposited.</li>
+    <li>The verification gate builds the repository at that commit and checks the PDF. Once a maintainer merges the PR, a workflow deposits the PDF on Zenodo under your name and license, publishes it, and writes the DOI back to <code>notes.yml</code>; the note then appears with its DOI on the <a href="archive.html#notes">Archive</a>.</li>
+    <li>To revise a note, open a PR changing its <code>commit</code>. The new PDF becomes a new version of the same Zenodo record, and earlier versions stay citable.</li>
+  </ol>
+</div>
+
 <h2>What Our Automated CI Verification Gate Checks</h2>
 <div class="card">
-  <p>On every pull request modifying <code>papers.yml</code>, <code>.github/workflows/verify-submission.yml</code> runs automatically and posts a public verification summary verifying:</p>
+  <p>On every pull request modifying <code>papers.yml</code> or <code>notes.yml</code>, <code>.github/workflows/verify-submission.yml</code> runs automatically and posts a public verification summary verifying:</p>
   <ul>
-    <li>Valid metadata schema in <code>papers.yml</code> (pinned commit SHA, open licenses, URLs).</li>
+    <li>Valid metadata schema in <code>papers.yml</code> / <code>notes.yml</code> (pinned commit SHA, open licenses, URLs).</li>
     <li>Clean checkout of <code>repo_url</code> at exact <code>commit</code>.</li>
     <li>Explicit dependency on canonical <code>{esc(ORG)}/{esc(REPO)}</code>.</li>
     <li>Clean <code>lake exe cache get &amp;&amp; lake build</code> with exit code 0.</li>
     <li>Zero <code>sorry</code>, zero <code>admit</code>, zero custom <code>axiom</code> declarations, and standard axioms only (<code>[propext, Classical.choice, Quot.sound]</code>).</li>
-    <li>Reachable <code>blueprint_url</code> returning HTTP 200.</li>
+    <li>Papers: reachable <code>blueprint_url</code> returning HTTP 200. Notes: a PDF file at <code>pdf_path</code> in the pinned commit.</li>
   </ul>
 </div>
 """
@@ -805,7 +916,7 @@ def build_policies() -> str:
   <h2 id="h-scope" style="margin-block-start: 0.2rem;">1. Verification Scope &amp; Non-Endorsement Disclaimer</h2>
   <p>
     Listing a paper as <strong>Verified</strong> in the Archive of Formalized Time Scales certifies
-    <strong>solely</strong> that, at the pinned Git commit recorded in <code>papers.yml</code>:
+    <strong>solely</strong> that, at the pinned Git commit recorded in <code>papers.yml</code> or <code>notes.yml</code>:
   </p>
   <ul>
     <li>The repository compiles cleanly under Lean 4 (<code>lake build</code> exits with status 0) against the canonical <code>{esc(ORG)}/{esc(REPO)}</code> foundation;</li>
@@ -826,14 +937,24 @@ def build_policies() -> str:
 <section class="callout callout-ok" id="copyright-policy" aria-labelledby="h-copyright">
   <h2 id="h-copyright" style="margin-block-start: 0.2rem;">2. Zero Copyright Claim &amp; Zero Publication Embargo Policy</h2>
   <ul>
-    <li><strong>100% Author Copyright:</strong> AFTS is a lightweight metadata overlay archive (<code>papers.yml</code>) linking to author-controlled repositories. AFTS claims <strong>zero copyright</strong> and requests no copyright transfer or exclusive license over your code, blueprint, or manuscript.</li>
+    <li><strong>100% Author Copyright:</strong> AFTS is a lightweight metadata overlay archive (<code>papers.yml</code>, <code>notes.yml</code>) linking to author-controlled repositories. AFTS claims <strong>zero copyright</strong> and requests no copyright transfer or exclusive license over your code, blueprint, or manuscript.</li>
     <li><strong>Zero Embargo:</strong> Archiving a Lean formalization in AFTS imposes <strong>zero restrictions</strong> on submitting, revising, preprinting (e.g., arXiv), or publishing prose versions in traditional peer-reviewed journals before, during, or after archiving here.</li>
     <li><strong>Recommended Licenses:</strong> To maximize reuse across the Lean / Mathlib ecosystem, we recommend <code>Apache-2.0</code> for Lean source code and <code>CC-BY-4.0</code> for blueprint LaTeX exposition (other OSI-approved / Creative Commons licenses are welcome).</li>
   </ul>
 </section>
 
+<section class="callout" id="notes-doi-policy" aria-labelledby="h-notes">
+  <h2 id="h-notes" style="margin-block-start: 0.2rem;">3. Tier 3 Notes &amp; DOIs</h2>
+  <ul>
+    <li><strong>What is deposited:</strong> after a note passes verification and its PR is merged, AFTS deposits the PDF at the pinned commit on Zenodo, listing the note's authors as creators and recording the license chosen by the authors (we recommend <code>CC-BY-4.0</code>). The Zenodo record links back to the Lean repository at that commit.</li>
+    <li><strong>Copyright:</strong> as for papers, authors keep 100% copyright. The deposit is made under the open license the authors choose; AFTS acquires no other rights.</li>
+    <li><strong>Permanence:</strong> DOIs are permanent and published Zenodo records cannot be deleted. Revisions are published as new versions of the same record, and every version stays citable.</li>
+    <li><strong>Scope:</strong> a DOI makes a note citable; it is not peer review. The verification scope and non-endorsement disclaimer above apply to notes in full.</li>
+  </ul>
+</section>
+
 <section class="callout" id="optin-policy" aria-labelledby="h-optin">
-  <h2 id="h-optin" style="margin-block-start: 0.2rem;">3. Opt-In Community Discovery Policy</h2>
+  <h2 id="h-optin" style="margin-block-start: 0.2rem;">4. Opt-In Community Discovery Policy</h2>
   <p>
     The <strong>Active Community Projects</strong> feed on the <a href="archive.html">Archive</a> page
     is strictly opt-in. Our daily workflow only queries public GitHub repositories whose owners have
@@ -843,7 +964,7 @@ def build_policies() -> str:
 </section>
 
 <section class="callout" id="domain-stewardship" aria-labelledby="h-stewardship">
-  <h2 id="h-stewardship" style="margin-block-start: 0.2rem;">4. Domain Stewardship &amp; History</h2>
+  <h2 id="h-stewardship" style="margin-block-start: 0.2rem;">5. Domain Stewardship &amp; History</h2>
   <p>
     The <code>timescales.org</code> domain was originally registered in December 2003 and stewarded for
     over two decades by <strong>Robert J. Marks II</strong> and the <strong>Baylor University Time Scales
@@ -873,6 +994,11 @@ def main() -> int:
 
     papers_doc = yaml.safe_load((root / "papers.yml").read_text(encoding="utf-8")) or {}
     papers = papers_doc.get("papers", [])
+    notes_path = root / "notes.yml"
+    notes_doc = (
+        yaml.safe_load(notes_path.read_text(encoding="utf-8")) or {} if notes_path.exists() else {}
+    )
+    notes = notes_doc.get("notes", [])
 
     comm_path = root / "data" / "community_projects.json"
     community_data = (
@@ -893,8 +1019,8 @@ def main() -> int:
 
     # Emit HTML pages
     pages = {
-        "index.html": build_index(papers, community, num_modules, core_lines),
-        "archive.html": build_archive(papers, community_data),
+        "index.html": build_index(papers, notes, community, num_modules, core_lines),
+        "archive.html": build_archive(papers, notes, community_data),
         "playground.html": build_playground(root),
         "contribute.html": build_contribute(),
         "policies.html": build_policies(),
