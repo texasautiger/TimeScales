@@ -1,0 +1,83 @@
+name: Mint Zenodo DOIs for Tier 3 Notes
+
+# After a notes.yml change lands on main, deposit the PDF of every note with `doi: pending`
+# (or with a new pinned commit) on Zenodo, publish it, and commit the DOI back to notes.yml.
+#
+# Repository settings used:
+#   secret   ZENODO_TOKEN      Zenodo token with scopes deposit:write and deposit:actions.
+#                              Without it this workflow does nothing.
+#   variable ZENODO_ENV        Set to `production` to mint real DOIs on zenodo.org.
+#                              Unset (the default) uses sandbox.zenodo.org test DOIs.
+#   variable ZENODO_COMMUNITY  Optional Zenodo community identifier (e.g. `afts`).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "notes.yml"
+  workflow_dispatch:
+    inputs:
+      note_id:
+        description: "Only mint for this note ID (e.g. AFTS-N-2026-001)"
+        required: false
+        default: ""
+      dry_run:
+        description: "Print the Zenodo metadata without depositing anything"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: mint-note-doi
+  cancel-in-progress: false
+
+jobs:
+  mint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml
+
+      - name: Deposit PDFs on Zenodo
+        env:
+          ZENODO_TOKEN: ${{ secrets.ZENODO_TOKEN }}
+          ZENODO_ENV: ${{ vars.ZENODO_ENV }}
+          ZENODO_COMMUNITY: ${{ vars.ZENODO_COMMUNITY }}
+          NOTE_ID: ${{ inputs.note_id }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          ARGS=""
+          if [ -n "$NOTE_ID" ]; then ARGS="$ARGS --note-id $NOTE_ID"; fi
+          if [ "$DRY_RUN" = "true" ]; then ARGS="$ARGS --dry-run"; fi
+          python3 scripts/mint_note_doi.py --notes notes.yml $ARGS
+
+      - name: Commit minted DOIs
+        id: commit
+        run: |
+          if git diff --quiet notes.yml; then
+            echo "No DOIs minted."
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add notes.yml
+          git commit -m "chore(notes): record minted Zenodo DOIs"
+          git push
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+
+      # Pushes made with GITHUB_TOKEN do not trigger other workflows, so start the site deploy
+      # explicitly to publish the new DOIs.
+      - name: Redeploy the site
+        if: steps.commit.outputs.pushed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --ref main

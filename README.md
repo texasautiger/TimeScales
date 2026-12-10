@@ -10,15 +10,20 @@ only — paired with the **Archive of Formalized Time Scales (AFTS)** community 
 - **Searchable API Docs:** `https://timescales.org/docs/`
 - **Flagship Tier-2 Formalized Paper (`AFTS-2026-001`):** [`drspoulsen/ergodic-plane-lean`](https://github.com/drspoulsen/ergodic-plane-lean)
 
-## Two-Tier Ecosystem
+## Three-Tier Ecosystem
 
 1. **Tier 1 — Core Foundation (`TimeScales`, this repository):** Clean, versioned Lake package for
-   Bohner & Peterson Chapters 1–8, plus the AFTS registry (`papers.yml`), automated verification CI
-   gate, opt-in community project scraper (`timescales-lean`), starter template (`template/`),
-   browser sandboxes (`examples/live/`), and static portal (`site/`).
+   Bohner & Peterson Chapters 1–8, plus the AFTS registries (`papers.yml`, `notes.yml`), automated
+   verification CI gate, opt-in community project scraper (`timescales-lean`), starter templates
+   (`template/`, `template-note/`), browser sandboxes (`examples/live/`), and static portal (`site/`).
 2. **Tier 2 — Individual Formalized Papers:** Independent, author-owned repositories importing
    `TimeScales` via Lake and publishing their own `leanblueprint` dependency graphs — with **zero
    copyright claim** and **zero publication embargo**.
+3. **Tier 3 — Verified Notes:** Short, author-owned repositories that fill a gap in Bohner & Peterson,
+   correct existing material, or record a small extension, each with a human-readable PDF. They are
+   listed in `notes.yml` and verified by the same CI gate. After merge,
+   `.github/workflows/mint-note-doi.yml` deposits the PDF on Zenodo and records its DOI
+   (`scripts/mint_note_doi.py`). They are never merged into the core library.
 
 ## Core Library Structure (`TimeScales`)
 

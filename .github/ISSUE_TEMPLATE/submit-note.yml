@@ -1,0 +1,128 @@
+name: Submit a Verified Note to AFTS (Tier 3)
+description: Submit a short Lean-verified note (a gap, correction or small extension to Bohner & Peterson) for listing in `notes.yml` and a Zenodo DOI.
+title: "[AFTS Note] "
+labels: ["afts-note"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Tier 3 notes** are short, Lean-verified contributions that are not standalone research papers:
+        they fill a gap in Bohner & Peterson Chapters 1–8, correct existing material, or record a small new result.
+        Each note lives in its own public repository with a human-readable PDF. After verification, AFTS deposits
+        the PDF on Zenodo and mints a citable DOI for it. AFTS claims **zero copyright** and imposes **zero embargo**.
+
+  - type: input
+    id: title
+    attributes:
+      label: Note Title
+      placeholder: "Reid's roundabout theorem on time scales: one-sided dense points matter"
+    validations:
+      required: true
+
+  - type: input
+    id: authors
+    attributes:
+      label: Authors (and ORCID iDs, optional)
+      description: Comma-separated. Add ORCID iDs in parentheses if you want them on the Zenodo record.
+      placeholder: "Jane Doe (0000-0002-1825-0097), John Roe"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of Note
+      options:
+        - "gap: proves a result Bohner & Peterson state without proof, or omit"
+        - "correction: corrects a statement, hypothesis or proof in Bohner & Peterson"
+        - "extension: a small new result building on Chapters 1–8"
+    validations:
+      required: true
+
+  - type: input
+    id: bp_reference
+    attributes:
+      label: Bohner & Peterson Reference
+      placeholder: "Theorem 7.43"
+    validations:
+      required: true
+
+  - type: input
+    id: repo_url
+    attributes:
+      label: Note GitHub Repository URL
+      description: Must be a public repository depending on `timescales-lean/TimeScales`.
+      placeholder: "https://github.com/username/my-timescales-note"
+    validations:
+      required: true
+
+  - type: input
+    id: commit
+    attributes:
+      label: Pinned Git Commit SHA
+      description: Full 40-character commit hash to verify. The DOI is minted for the PDF at this commit.
+      placeholder: "0123456789abcdef0123456789abcdef01234567"
+    validations:
+      required: true
+
+  - type: input
+    id: pdf_path
+    attributes:
+      label: Path to the PDF in the Repository
+      placeholder: "paper/note.pdf"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: code_license
+    attributes:
+      label: Lean Code License
+      options:
+        - "Apache-2.0 (Recommended)"
+        - "MIT"
+        - "BSD-3-Clause"
+        - "Other OSI-approved license"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: text_license
+    attributes:
+      label: PDF / Exposition License
+      description: This license is recorded on the Zenodo deposit.
+      options:
+        - "CC-BY-4.0 (Recommended)"
+        - "CC0-1.0"
+        - "Other open license"
+    validations:
+      required: true
+
+  - type: textarea
+    id: abstract
+    attributes:
+      label: Abstract
+      description: Three to six sentences. This becomes the description of the Zenodo record.
+    validations:
+      required: true
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: Formalization Notes
+      description: Main verified results, hypotheses added or changed, and anything stated in the PDF but not formalized.
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Author Verification & Policy Confirmations
+      options:
+        - label: My repository imports `timescales-lean/TimeScales` and compiles cleanly (`lake build`, 0 `sorry`s, no custom axioms).
+          required: true
+        - label: The PDF at the pinned commit is the final version I want deposited. I understand a DOI is permanent and cannot be deleted; later changes get a new Zenodo version.
+          required: true
+        - label: I understand AFTS certifies only machine compilation at the pinned commit and does not constitute mathematical peer review or endorsement.
+          required: true
+        - label: I retain 100% copyright and agree to AFTS depositing the PDF on Zenodo under the license chosen above, listing me as author.
+          required: true

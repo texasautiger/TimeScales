@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
-"""Automated AFTS verification gate for submissions in `papers.yml`.
+"""Automated AFTS verification gate for submissions in `papers.yml` (Tier 2 papers) and
+`notes.yml` (Tier 3 notes).
 
-Checks for each new/modified paper entry:
+Checks for each new/modified entry:
   1. Schema & metadata completeness.
   2. Git clone at pinned commit (or local checkout in dry-run mode).
   3. Dependency on the canonical `TimeScales` Lake package.
   4. Clean `lake exe cache get && lake build`.
   5. Zero `sorry`, zero `admit`, zero custom `axiom` declarations, and standard axioms only.
-  6. `blueprint_url` responds with HTTP 200.
+  6. Papers: `blueprint_url` responds with HTTP 200.
+     Notes: `pdf_path` is a PDF file at the pinned commit (and `blueprint_url`, if given,
+     responds with HTTP 200).
 """
 
 from __future__ import annotations
@@ -43,57 +46,126 @@ REQUIRED_FIELDS = [
     "notes",
 ]
 
+REQUIRED_NOTE_FIELDS = [
+    "id",
+    "title",
+    "authors",
+    "kind",
+    "bp_reference",
+    "status",
+    "repo_url",
+    "commit",
+    "pdf_path",
+    "doi",
+    "code_license",
+    "text_license",
+    "abstract",
+    "notes",
+]
+
+NOTE_KINDS = {"gap", "correction", "extension"}
+
 CANONICAL_TS_REPO = "timescales-lean/TimeScales"
+
+# Registry kind -> (top-level YAML key, file name)
+REGISTRIES = {"papers": ("papers", "papers.yml"), "notes": ("notes", "notes.yml")}
+
+
+def load_entries(path: pathlib.Path, registry: str = "papers") -> list[dict[str, Any]]:
+    key, _ = REGISTRIES[registry]
+    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    entries = data.get(key, [])
+    if not isinstance(entries, list):
+        raise ValueError(f"`{key}` must be a list in {path.name}")
+    return entries
 
 
 def load_papers(path: pathlib.Path) -> list[dict[str, Any]]:
-    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-    papers = data.get("papers", [])
-    if not isinstance(papers, list):
-        raise ValueError("`papers` must be a list in papers.yml")
-    return papers
+    return load_entries(path, "papers")
+
+
+# Bookkeeping fields written by the DOI bot; changing only these does not trigger re-verification.
+BOT_FIELDS = {"doi", "zenodo_id", "doi_commit"}
 
 
 def diff_entries(
-    head_papers: list[dict[str, Any]], base_ref: str | None
+    head_entries: list[dict[str, Any]],
+    base_ref: str | None,
+    registry: str = "papers",
+    path: pathlib.Path | None = None,
 ) -> list[dict[str, Any]]:
     if not base_ref:
-        return head_papers
+        return head_entries
+    key, default_name = REGISTRIES[registry]
+    file_name = path.as_posix() if path is not None else default_name
     proc = subprocess.run(
-        ["git", "show", f"{base_ref}:papers.yml"],
+        ["git", "show", f"{base_ref}:{file_name}"],
         capture_output=True,
         text=True,
     )
     if proc.returncode != 0:
-        return head_papers
+        return head_entries
     base_data = yaml.safe_load(proc.stdout) or {}
-    base_map = {p["id"]: p for p in base_data.get("papers", []) if "id" in p}
+    base_map = {p["id"]: p for p in base_data.get(key, []) if "id" in p}
+
+    def strip(e: dict[str, Any]) -> dict[str, Any]:
+        return {k: v for k, v in e.items() if k not in BOT_FIELDS}
+
     changed: list[dict[str, Any]] = []
-    for p in head_papers:
+    for p in head_entries:
         pid = p.get("id")
-        if pid not in base_map or base_map[pid] != p:
+        if pid not in base_map or strip(base_map[pid]) != strip(p):
             changed.append(p)
     return changed
 
 
-def validate_metadata(entry: dict[str, Any]) -> list[str]:
+def validate_metadata(entry: dict[str, Any], registry: str = "papers") -> list[str]:
     errors: list[str] = []
-    for field in REQUIRED_FIELDS:
+    required = REQUIRED_FIELDS if registry == "papers" else REQUIRED_NOTE_FIELDS
+    for field in required:
         if field not in entry or entry[field] in (None, "", []):
             errors.append(f"Missing required field `{field}`.")
     pid = str(entry.get("id", ""))
-    if not re.match(r"^AFTS-\d{4}-\d{3,}$", pid):
-        errors.append(f"Invalid `id` format `{pid}` (expected `AFTS-YYYY-NNN`).")
+    if registry == "papers":
+        if not re.match(r"^AFTS-\d{4}-\d{3,}$", pid):
+            errors.append(f"Invalid `id` format `{pid}` (expected `AFTS-YYYY-NNN`).")
+    elif not re.match(r"^AFTS-N-\d{4}-\d{3,}$", pid):
+        errors.append(f"Invalid `id` format `{pid}` (expected `AFTS-N-YYYY-NNN`).")
     commit = str(entry.get("commit", ""))
-    if not re.match(r"^[0-9a-fA-F]{7,40}$", commit):
-        errors.append(
-            f"Invalid `commit` `{commit}` (expected a 7–40 hex Git commit SHA)."
-        )
-    for url_field in ("paper_url", "repo_url", "blueprint_url"):
+    commit_pattern = r"^[0-9a-fA-F]{7,40}$" if registry == "papers" else r"^[0-9a-fA-F]{40}$"
+    if not re.match(commit_pattern, commit):
+        expected = "a 7–40" if registry == "papers" else "a full 40-character"
+        errors.append(f"Invalid `commit` `{commit}` (expected {expected} hex Git commit SHA).")
+    url_fields = ("paper_url", "repo_url", "blueprint_url") if registry == "papers" else ("repo_url",)
+    for url_field in url_fields:
         val = str(entry.get(url_field, ""))
         if not val.startswith(("http://", "https://")):
             errors.append(f"Field `{url_field}` must be an HTTP(S) URL.")
+    if registry == "notes":
+        if entry.get("kind") not in NOTE_KINDS:
+            errors.append(f"Field `kind` must be one of {sorted(NOTE_KINDS)}.")
+        if not str(entry.get("pdf_path", "")).lower().endswith(".pdf"):
+            errors.append("Field `pdf_path` must name a `.pdf` file in the repository.")
+        doi = str(entry.get("doi", ""))
+        if doi != "pending" and not re.match(r"^10\.\d{4,}/\S+$", doi):
+            errors.append("Field `doi` must be `pending` (minted after merge) or a DOI.")
     return errors
+
+
+def check_pdf(repo_dir: pathlib.Path, pdf_path: str) -> tuple[bool, str]:
+    target = (repo_dir / pdf_path).resolve()
+    try:
+        target.relative_to(repo_dir.resolve())
+    except ValueError:
+        return False, f"`pdf_path` `{pdf_path}` points outside the repository."
+    if not target.is_file():
+        return False, f"No file at `{pdf_path}` in the pinned commit."
+    with target.open("rb") as fh:
+        magic = fh.read(5)
+    if magic != b"%PDF-":
+        return False, f"`{pdf_path}` is not a PDF file."
+    size_kb = target.stat().st_size / 1024
+    return True, f"`{pdf_path}` is a PDF ({size_kb:.0f} KB)."
 
 
 def check_timescales_dependency(repo_dir: pathlib.Path, allow_local_path: bool) -> tuple[bool, str]:
@@ -142,7 +214,7 @@ def check_http_200(url: str) -> tuple[bool, str]:
 
 def discover_lean_sources(repo_dir: pathlib.Path) -> list[pathlib.Path]:
     """Return top-level Lean files and library directories (excluding `.lake`, `docbuild`, etc.)."""
-    skip_dirs = {".lake", ".git", "docbuild", "blueprint", "scripts", "examples", "template"}
+    skip_dirs = {".lake", ".git", "docbuild", "blueprint", "scripts", "examples", "template", "template-note"}
     sources: list[pathlib.Path] = []
     for item in sorted(repo_dir.iterdir()):
         if item.name in skip_dirs:
@@ -157,13 +229,14 @@ def discover_lean_sources(repo_dir: pathlib.Path) -> list[pathlib.Path]:
 def verify_entry(
     entry: dict[str, Any],
     *,
+    registry: str = "papers",
     local_repo: pathlib.Path | None = None,
     skip_http: bool = False,
     skip_cache: bool = False,
 ) -> tuple[bool, list[tuple[str, bool, str]]]:
     checks: list[tuple[str, bool, str]] = []
 
-    meta_errors = validate_metadata(entry)
+    meta_errors = validate_metadata(entry, registry)
     if local_repo is not None:
         # Allow placeholder commit SHA only in local dry-run mode
         meta_errors = [e for e in meta_errors if not e.startswith("Invalid `commit`")]
@@ -257,7 +330,12 @@ def verify_entry(
                 )
             )
 
-        if skip_http:
+        if registry == "notes":
+            pdf_ok, pdf_msg = check_pdf(repo_dir, str(entry.get("pdf_path", "")))
+            checks.append(("Human-Readable PDF", pdf_ok, pdf_msg))
+        if registry == "notes" and not entry.get("blueprint_url"):
+            pass
+        elif skip_http:
             checks.append(("Blueprint URL Reachability", True, "Skipped (`--skip-http`)."))
         else:
             bp_ok, bp_msg = check_http_200(str(entry["blueprint_url"]))
@@ -270,10 +348,14 @@ def verify_entry(
     return overall, checks
 
 
-def format_report(results: list[tuple[dict[str, Any], bool, list[tuple[str, bool, str]]]]) -> str:
-    lines = ["## AFTS Automated Verification Report", ""]
+def format_report(
+    results: list[tuple[dict[str, Any], bool, list[tuple[str, bool, str]]]],
+    registry: str = "papers",
+) -> str:
+    _, file_name = REGISTRIES[registry]
+    lines = [f"## AFTS Automated Verification Report (`{file_name}`)", ""]
     if not results:
-        lines.append("No new or modified entries detected in `papers.yml`.")
+        lines.append(f"No new or modified entries detected in `{file_name}`.")
         return "\n".join(lines)
     for entry, ok, checks in results:
         badge = "PASS" if ok else "FAIL"
@@ -289,15 +371,26 @@ def format_report(results: list[tuple[dict[str, Any], bool, list[tuple[str, bool
     lines.append(
         "> *Scope reminder: AFTS verification certifies clean Lean compilation (`0 sorry`s, "
         "standard axioms only) at the pinned commit. It does not constitute mathematical peer "
-        "review or endorsement; inspect the linked `leanblueprint` to compare formal statements "
-        "against prose claims.*"
+        "review or endorsement; compare the formal statements against the prose claims.*"
     )
+    if registry == "notes":
+        lines.append("")
+        lines.append(
+            "> *After this PR merges, the PDF of each entry with `doi: pending` is deposited on "
+            "Zenodo and its DOI is written back to `notes.yml`.*"
+        )
     return "\n".join(lines)
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--papers", type=pathlib.Path, default=pathlib.Path("papers.yml"))
+    parser.add_argument("--registry", choices=sorted(REGISTRIES), default="papers")
+    parser.add_argument(
+        "--papers",
+        type=pathlib.Path,
+        default=None,
+        help="Registry file (defaults to papers.yml or notes.yml, per --registry).",
+    )
     parser.add_argument("--base-ref", type=str, default=None)
     parser.add_argument("--paper-id", type=str, default=None)
     parser.add_argument("--local-repo", type=pathlib.Path, default=None)
@@ -306,17 +399,19 @@ def main() -> int:
     parser.add_argument("--report-out", type=pathlib.Path, default=None)
     args = parser.parse_args()
 
-    all_papers = load_papers(args.papers)
+    registry_path = args.papers or pathlib.Path(REGISTRIES[args.registry][1])
+    all_papers = load_entries(registry_path, args.registry)
     if args.paper_id:
         targets = [p for p in all_papers if p.get("id") == args.paper_id]
     else:
-        targets = diff_entries(all_papers, args.base_ref)
+        targets = diff_entries(all_papers, args.base_ref, args.registry, registry_path)
 
     results = []
     all_ok = True
     for entry in targets:
         ok, checks = verify_entry(
             entry,
+            registry=args.registry,
             local_repo=args.local_repo,
             skip_http=args.skip_http,
             skip_cache=args.skip_cache,
@@ -324,7 +419,7 @@ def main() -> int:
         results.append((entry, ok, checks))
         all_ok = all_ok and ok
 
-    report = format_report(results)
+    report = format_report(results, args.registry)
     print(report)
     if args.report_out:
         args.report_out.write_text(report, encoding="utf-8")

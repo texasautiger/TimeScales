@@ -5,12 +5,14 @@ on:
     paths:
       - "papers.yml"
       - "papers.schema.json"
+      - "notes.yml"
+      - "notes.schema.json"
       - "scripts/verify_submission.py"
       - "scripts/audit_repo.py"
   workflow_dispatch:
     inputs:
       paper_id:
-        description: "Optional AFTS paper ID to verify (e.g. AFTS-2026-001)"
+        description: "Optional AFTS paper or note ID to verify (e.g. AFTS-2026-001 or AFTS-N-2026-001)"
         required: false
         default: ""
 
@@ -20,7 +22,7 @@ permissions:
 
 jobs:
   verify:
-    name: Verify papers.yml submission
+    name: Verify papers.yml / notes.yml submission
     runs-on: ubuntu-latest
     steps:
       - name: Checkout AFTS repository
@@ -42,18 +44,25 @@ jobs:
       - name: Run automated verification gate
         id: gate
         continue-on-error: true
+        env:
+          PAPER_ID: ${{ inputs.paper_id }}
         run: |
           EXTRA_ARGS=""
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             git fetch origin "${{ github.base_ref }}" --depth=1
             EXTRA_ARGS="--base-ref origin/${{ github.base_ref }}"
-          elif [ -n "${{ inputs.paper_id }}" ]; then
-            EXTRA_ARGS="--paper-id ${{ inputs.paper_id }}"
+          elif [ -n "$PAPER_ID" ]; then
+            EXTRA_ARGS="--paper-id $PAPER_ID"
           fi
-          python3 scripts/verify_submission.py \
-            --papers papers.yml \
-            $EXTRA_ARGS \
-            --report-out verification_report.md
+          status=0
+          python3 scripts/verify_submission.py --registry papers --papers papers.yml \
+            $EXTRA_ARGS --report-out report_papers.md || status=1
+          python3 scripts/verify_submission.py --registry notes --papers notes.yml \
+            $EXTRA_ARGS --report-out report_notes.md || status=1
+          cat report_papers.md > verification_report.md
+          printf '\n\n' >> verification_report.md
+          cat report_notes.md >> verification_report.md
+          exit $status
 
       - name: Post verification summary on PR
         if: github.event_name == 'pull_request' && always()

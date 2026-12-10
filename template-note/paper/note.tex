@@ -1,0 +1,37 @@
+\documentclass[11pt,letterpaper]{amsart}
+\usepackage{amssymb}
+\usepackage[textwidth=5.65in,textheight=8.55in,centering]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem*{criterion}{Theorem}
+\newcommand{\T}{\mathbb T}
+\title{Title of the note}
+\author{Your Name}
+\date{Draft of \today}
+\begin{document}
+\maketitle
+
+\noindent
+State the question and which result of Bohner and Peterson~\cite{BP} it concerns:
+a result stated without proof, a statement that needs correcting, or a small extension.
+
+\begin{criterion}
+The main statement, with every hypothesis that the Lean proof uses.
+\end{criterion}
+
+\begin{proof}[Sketch]
+A short human-readable proof.
+\end{proof}
+
+\section*{Formal verification}
+Lean 4.36.0 checked the theorem above in the repository
+\href{https://github.com/YOUR_GITHUB_USER/YOUR_REPO}{\texttt{YOUR\_GITHUB\_USER/YOUR\_REPO}},
+built on AFTS (\texttt{timescales-lean/TimeScales}). Name the main Lean declarations here, and say
+which statements in this note are not formalized. Axiom audits reported only \texttt{propext},
+\texttt{Classical.choice}, and \texttt{Quot.sound}.
+
+\begin{thebibliography}{1}
+\bibitem{BP} M. Bohner and A. Peterson,
+\emph{Dynamic Equations on Time Scales: An Introduction with Applications},
+Birkh\"auser, Boston, 2001.
+\end{thebibliography}
+\end{document}
