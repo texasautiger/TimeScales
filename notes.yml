@@ -54,3 +54,31 @@ notes:
       and standard axioms only (60 audited declarations, 8 modules). Definitions 7.39, 7.41 and
       7.42 are taken unchanged from TimeScales. The counterexample is recorded in NOTES.md but is
       not itself formalized.
+
+  - id: AFTS-N-2026-002
+    title: "Backward jumps in time scale continuation: a finite dimensional estimate and a Banach space counterexample"
+    authors:
+      - "John M. Davis"
+    kind: extension
+    bp_reference: "Corollary 8.22"
+    year: 2026
+    status: in-review
+    repo_url: "https://github.com/texasautiger/backward-jumps-822"
+    commit: "a528cc11686b3bc7dcac20687fa26eee86333319"
+    pdf_path: "paper/backward-jumps-822.pdf"
+    doi: pending
+    code_license: "Apache-2.0"
+    text_license: "CC-BY-4.0"
+    lean_version: "v4.36.0"
+    timescales_version: "0.4.0"
+    abstract: >
+      At a backward jump, regressivity gives a unique predecessor. In finite dimension,
+      Brouwer's theorem gives the predecessor estimate used in the continuation argument
+      for Corollary 8.22. On the integer time scale, a bijective jump map on a separable
+      infinite dimensional Banach space has velocity bounded by 3/4 on the unit ball,
+      yet the unique predecessor of zero has norm 2. The solution exists at every integer time.
+    notes: >
+      Lean verifies the scalar and finite dimensional continuation estimates, the jump map's
+      bijectivity, and a maximal solution whose displacement at the preceding integer exceeds
+      the bound. The axiom audit reports only propext, Classical.choice, and Quot.sound.
+      The bundled third-party Brouwer sources retain their MIT license.
