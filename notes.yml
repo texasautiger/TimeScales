@@ -123,3 +123,30 @@ notes:
       time arguments, and compact-image Schauder. The axiom audit reports only propext,
       Classical.choice, and Quot.sound. The bundled third-party Brouwer sources retain their
       MIT license.
+
+  - id: AFTS-N-2026-004
+    title: "A jump-multiplier criterion for Levinson dichotomy on isolated time scales"
+    authors:
+      - "John M. Davis"
+    kind: extension
+    bp_reference: "Chapter 5, §5.4, Examples 5.85–5.87 (especially Example 5.86)"
+    year: 2026
+    status: verified
+    repo_url: "https://github.com/texasautiger/jump-multiplier-criterion"
+    commit: "78f183c48c7998b65d6c9c5c36c51ae95e3ce53b"
+    pdf_path: "paper/jump-multiplier-criterion.pdf"
+    doi: pending
+    code_license: "Apache-2.0"
+    text_license: "CC-BY-4.0"
+    lean_version: "v4.36.0"
+    timescales_version: "0.4.0"
+    abstract: >
+      Bohner and Peterson’s Example 5.86 states the limiting multiplier criterion for Levinson
+      dichotomy on an isolated time scale. We give a direct product proof when only a tail is
+      isolated, with no upper bound on graininess. On the dyadic scale, the contracting solution
+      ratio halves at every jump and equals 1/t. Thus (5.76) and (5.61) hold while uniform
+      cylinder separation (5.75) fails on every tail.
+    notes: >
+      Lean verifies the common-tail dichotomy with m = K = 1, the dyadic solution ratios,
+      and failure of either signed separation bound on every tail. The audit of nine
+      declarations reports only propext, Classical.choice, and Quot.sound.
