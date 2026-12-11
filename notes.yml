@@ -161,11 +161,14 @@ notes:
     kind: extension
     bp_reference: "Chapter 6, Theorem 6.57 (p. 283)"
     year: 2026
+    posted: "2026-12-11"
     status: verified
     repo_url: "https://github.com/texasautiger/nondecreasing-dirichlet-657"
     commit: "f5865bd37d75b0d65c0d4d5308f4280a78ace584"
     pdf_path: "paper/nondecreasing-dirichlet-657.pdf"
-    doi: pending
+    doi: "10.5281/zenodo.25094128"
+    zenodo_id: 25094128
+    doi_commit: "f5865bd37d75b0d65c0d4d5308f4280a78ace584"
     code_license: "Apache-2.0"
     text_license: "CC-BY-4.0"
     lean_version: "v4.36.0"
