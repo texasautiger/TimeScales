@@ -150,3 +150,34 @@ notes:
       Lean verifies the common-tail dichotomy with m = K = 1, the dyadic solution ratios,
       and failure of either signed separation bound on every tail. The audit of nine
       declarations reports only propext, Classical.choice, and Quot.sound.
+
+  - id: AFTS-N-2026-005
+    title: "Uniqueness under ordinary nondecrease for a Dirichlet problem on time scales"
+    authors:
+      - "John M. Davis"
+    kind: extension
+    bp_reference: "Chapter 6, Theorem 6.57 (p. 283)"
+    year: 2026
+    status: verified
+    repo_url: "https://github.com/texasautiger/nondecreasing-dirichlet-657"
+    commit: "f5865bd37d75b0d65c0d4d5308f4280a78ace584"
+    pdf_path: "paper/nondecreasing-dirichlet-657.pdf"
+    doi: pending
+    code_license: "Apache-2.0"
+    text_license: "CC-BY-4.0"
+    lean_version: "v4.36.0"
+    timescales_version: "0.4.0"
+    abstract: >
+      Bohner and Peterson assume strict increase for uniqueness in Theorem 6.57.
+      A delta energy identity gives uniqueness on the entire boundary interval under
+      ordinary nondecrease in the shifted state, even where the forcing is constant.
+      Barriers constructed from one linear Dirichlet problem give existence for each
+      pair of boundary values. A real example exhibits two solutions with the same
+      initial position and velocity, so Cauchy uniqueness can fail under these hypotheses.
+    notes: >
+      Green650.Window.theorem657 gives ambient existence and equality on the boundary
+      interval for jointly continuous forcing nondecreasing in the state and distinct
+      boundary endpoints. It uses Theorem 6.54 for existence and bvp_unique for uniqueness.
+      MonotoneDirichletExample.cauchy_counterexample verifies the example with solutions
+      zero and the fourth power. The axiom audit of five declarations reports only
+      propext, Classical.choice, and Quot.sound.
